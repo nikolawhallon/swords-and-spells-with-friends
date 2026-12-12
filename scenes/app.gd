@@ -315,7 +315,7 @@ func announce_boot_arena(match_id):
 	# to use node paths to sync across the network
 	arena.name = "Arena_%d" % match_id
 	$Matches.add_child(arena, true)
-	arena.leave_requested.connect(_on_arena_leave_requested.bind(arena))
+	arena.exit_requested.connect(_on_arena_exit_requested.bind(arena))
 
 	if multiplayer.is_server():
 		mark_match_ready_for_peer(multiplayer.get_unique_id(), match_id)
@@ -377,7 +377,7 @@ func mark_match_ready_for_peer(peer_id, match_id):
 
 	arena.announce_start_game(random_seed, peers)
 
-func _on_arena_leave_requested(arena):
+func _on_arena_exit_requested(arena):
 	if multiplayer.is_server():
 		remove_peer_from_match(multiplayer.get_unique_id())
 	else:

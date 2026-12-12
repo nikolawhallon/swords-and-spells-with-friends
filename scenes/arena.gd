@@ -4,7 +4,7 @@
 extends SubViewportContainer
 
 
-signal leave_requested
+signal exit_requested
 
 var match_id = null
 
@@ -71,8 +71,8 @@ func _process(_delta: float) -> void:
 	if state == State.STARTING:
 		state = State.PLAYING
 
-	if Input.is_action_just_pressed("leave"):
-		emit_signal("leave_requested")
+	if Input.is_action_just_pressed("exit"):
+		emit_signal("exit_requested")
 
 	# nobody looks through a headless server's camera
 	if DisplayServer.get_name() != "headless":
@@ -96,14 +96,15 @@ func _process(_delta: float) -> void:
 
 func _input(event):
 	if event is InputEventJoypadButton:
-		for knight in NodeUtils.get_nodes_in_group_for_node(self, "Knight"):
-			if knight.device_id == event.device and knight.peer_id == multiplayer.get_unique_id():
-				return
+		if event.button_index == JOY_BUTTON_START:
+			for knight in NodeUtils.get_nodes_in_group_for_node(self, "Knight"):
+				if knight.device_id == event.device and knight.peer_id == multiplayer.get_unique_id():
+					return
 
-		request_spawn_knight.rpc_id(1, event.device)
+			request_spawn_knight.rpc_id(1, event.device)
 
 	if event is InputEventKey and event.is_pressed():
-		if event.keycode == KEY_SPACE or event.keycode == KEY_UP or event.keycode == KEY_DOWN or event.keycode == KEY_LEFT or event.keycode == KEY_RIGHT:
+		if event.keycode == KEY_ENTER:
 			for knight in NodeUtils.get_nodes_in_group_for_node(self, "Knight"):
 				if knight.device_id == -1 and knight.peer_id == multiplayer.get_unique_id():
 					return
