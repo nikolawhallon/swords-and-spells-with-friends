@@ -22,8 +22,13 @@ func _ready():
 
 	var arena = NodeUtils.get_first_ancestor_in_group_for_node(self, "Arena")
 	sword = load("res://scenes/sword.tscn").instantiate()
-	arena.get_node("Replicated").add_child(sword, true)
-	request_sheath.rpc_id(1)
+	arena.get_node("World/Replicated").add_child(sword, true)
+	sheath()
+
+func _exit_tree():
+	# the sword is a sibling under Replicated, not a child, so it has to be freed explicitly
+	if is_instance_valid(sword):
+		sword.queue_free()
 
 func _physics_process(_delta: float) -> void:
 	if direction != Vector2.ZERO:
@@ -96,7 +101,9 @@ func request_update_direction(new_direction):
 	if not multiplayer.is_server():
 		return
 
-	assert(peer_id == multiplayer.get_remote_sender_id())
+	if peer_id != multiplayer.get_remote_sender_id():
+		return
+
 	direction = new_direction
 
 	if direction != Vector2.ZERO:
@@ -114,13 +121,27 @@ func request_sheath():
 	if not multiplayer.is_server():
 		return
 
-	sword.global_position = Vector2(-1024.0, -1024.0)
+	if peer_id != multiplayer.get_remote_sender_id():
+		return
+
+	sheath()
 
 @rpc("any_peer", "call_local", "unreliable")
 func request_unsheath():
 	if not multiplayer.is_server():
 		return
 
+	if peer_id != multiplayer.get_remote_sender_id():
+		return
+
+	unsheath()
+
+func sheath():
+	assert(multiplayer.is_server())
+	sword.global_position = Vector2(-1024.0, -1024.0)
+
+func unsheath():
+	assert(multiplayer.is_server())
 	if facing == "right":
 		sword.get_node("AnimatedSprite2D").frame = 0
 		sword.get_node("AnimatedSprite2D").flip_h = false

@@ -1,4 +1,7 @@
-extends Node2D
+# the arena is a SubViewportContainer whose World SubViewport holds the whole match - every
+# viewport has its own World2D, so each match gets its own physics space and matches on the same
+# server never collide with each other (tiles, bodies and areas included, even ones added later)
+extends SubViewportContainer
 
 
 signal leave_requested
@@ -12,8 +15,57 @@ enum State {
 	GAME_OVER
 }
 
+const SPAWN_RADIUS = 128.0
+const SPAWN_ATTEMPTS = 100
+
 var state = State.VOID
 var score = 0
+
+func get_knights_for_peer(peer_id):
+	var knights_for_peer = []
+	var knights = NodeUtils.get_nodes_in_group_for_node(self, "Knight")
+	for knight in knights:
+		if knight.peer_id == peer_id:
+			knights_for_peer.append(knight)
+	return knights_for_peer
+
+# the knights a peer's center is based on - sending null for peer_id gives all knights,
+# and a peer with no knights yet also gets all knights
+func get_knights_to_center_on(peer_id):
+	if peer_id != null:
+		var knights_for_peer = get_knights_for_peer(peer_id)
+		if not knights_for_peer.is_empty():
+			return knights_for_peer
+
+	return NodeUtils.get_nodes_in_group_for_node(self, "Knight")
+
+# returns null when there are no knights to average
+func get_knight_center_for_peer(peer_id):
+	var knights = get_knights_to_center_on(peer_id)
+	if knights.is_empty():
+		return null
+
+	var knight_center = Vector2.ZERO
+	for knight in knights:
+		knight_center += knight.global_position
+
+	return knight_center / knights.size()
+
+# near the peer's knights (or everyone's, if the peer has none yet), anywhere if the arena is empty
+func get_spawn_position_for_peer(peer_id):
+	var knights = get_knights_to_center_on(peer_id)
+	if knights.is_empty():
+		return $World/Map.get_random_ground_position()
+
+	var center = get_knight_center_for_peer(peer_id)
+	for i in SPAWN_ATTEMPTS:
+		var pos = $World/Map.get_random_ground_position()
+		if pos.distance_to(center) <= SPAWN_RADIUS:
+			return pos
+
+	# the area around the center is all walls - a knight is always standing on ground,
+	# so spawn on top of one of the knights the center was based on
+	return knights.pick_random().global_position
 
 func _process(_delta: float) -> void:
 	if state == State.STARTING:
@@ -22,30 +74,24 @@ func _process(_delta: float) -> void:
 	if Input.is_action_just_pressed("leave"):
 		emit_signal("leave_requested")
 
-	var knights = NodeUtils.get_nodes_in_group_for_node(self, "Knight")
-	var denominator = 0
-	var knight_center = Vector2.ZERO
-	for knight in knights:
-		if knight.peer_id != multiplayer.get_unique_id():
-			continue
-		knight_center.x += knight.global_position.x
-		knight_center.y += knight.global_position.y
-		denominator += 1
-	if denominator > 0:
-		knight_center = knight_center / denominator
-		$Camera2D.global_position = knight_center
+	# nobody looks through a headless server's camera
+	if DisplayServer.get_name() != "headless":
+		var center = get_knight_center_for_peer(multiplayer.get_unique_id())
+		# with no knights in the arena yet, the camera just stays where it is
+		if center != null:
+			$World/Camera2D.global_position = center
 
-	$Camera2D.limit_left   = int($Map.get_map_origin().x)
-	$Camera2D.limit_top    = int($Map.get_map_origin().y)
-	$Camera2D.limit_right  = int($Map.get_map_origin().x + $Map.get_map_size().x)
-	$Camera2D.limit_bottom = int($Map.get_map_origin().y + $Map.get_map_size().y)
+	$World/Camera2D.limit_left   = int($World/Map.get_map_origin().x)
+	$World/Camera2D.limit_top    = int($World/Map.get_map_origin().y)
+	$World/Camera2D.limit_right  = int($World/Map.get_map_origin().x + $World/Map.get_map_size().x)
+	$World/Camera2D.limit_bottom = int($World/Map.get_map_origin().y + $World/Map.get_map_size().y)
 
 	if not multiplayer.is_server():
 		return
 
 	for ghost in NodeUtils.get_nodes_in_group_for_node(self, "Ghost"):
 		# TODO: using just the width is hacky
-		if $Map.get_map_center().distance_to(ghost.global_position) > $Map.get_map_size().x * 2:
+		if $World/Map.get_map_center().distance_to(ghost.global_position) > $World/Map.get_map_size().x * 2:
 			ghost.queue_free()
 
 func _input(event):
@@ -64,21 +110,39 @@ func _input(event):
 
 			request_spawn_knight.rpc_id(1, -1)
 
-@rpc("any_peer", "reliable")
+@rpc("authority", "reliable")
 func announce_start_game(random_seed, _peers):
 	state = State.STARTING
-	$Map.init(random_seed)
+	$World/Map.init(random_seed)
 
-@rpc("any_peer", "call_local", "unreliable")
+@rpc("any_peer", "call_local", "reliable")
 func request_spawn_knight(device_id):
-	var pos = $Map.get_random_ground_position()
-	
-	while pos.distance_to($Camera2D.global_position) > 128:
-		pos = $Map.get_random_ground_position()
+	if not multiplayer.is_server():
+		return
+
+	if state != State.PLAYING:
+		return
+
+	var peer_id = multiplayer.get_remote_sender_id()
+	var app = NodeUtils.get_first_ancestor_in_group_for_node(self, "App")
+	if not app.get_peer_ids_for_match(match_id).has(peer_id):
+		return
+
+	var knights_for_peer = get_knights_for_peer(peer_id)
+
+	# a peer's first knight goes into the slot they've held since joining,
+	# any extra knight needs a free slot
+	if not knights_for_peer.is_empty() and app.get_used_knight_slots(match_id) >= app.MAX_KNIGHTS:
+		return
+
+	# a client can send several requests before its first knight replicates back
+	for knight in knights_for_peer:
+		if knight.device_id == device_id:
+			return
 
 	var knight = load("res://scenes/knight.tscn").instantiate()
-	knight.init(multiplayer.get_remote_sender_id(), device_id, pos)
-	$Replicated.add_child(knight, true)
+	knight.init(peer_id, device_id, get_spawn_position_for_peer(peer_id))
+	$World/Replicated.add_child(knight, true)
 
 func _on_ghost_timer_timeout() -> void:
 	if not multiplayer.is_server():
@@ -89,7 +153,7 @@ func _on_ghost_timer_timeout() -> void:
 	var initial_velocity = (get_random_position_in_map() - initial_global_position).normalized() * 100.0
 	ghost.init(initial_global_position, initial_velocity)
 	ghost.killed.connect(_on_ghost_killed)
-	$Replicated.add_child(ghost, true)
+	$World/Replicated.add_child(ghost, true)
 
 func _on_ghost_killed():
 	if not multiplayer.is_server():
@@ -104,8 +168,8 @@ func _on_ghost_killed():
 	announce_update_score(score)
 
 func get_random_position_in_map() -> Vector2:
-	var size = $Map.get_map_size()
-	var origin = $Map.get_map_origin()
+	var size = $World/Map.get_map_size()
+	var origin = $World/Map.get_map_origin()
 
 	return Vector2(
 		randf_range(origin.x, origin.x + size.x),
@@ -114,8 +178,8 @@ func get_random_position_in_map() -> Vector2:
 
 func get_random_position_around_map() -> Vector2:
 	var margin = 64.0
-	var size = $Map.get_map_size()
-	var origin = $Map.get_map_origin()
+	var size = $World/Map.get_map_size()
+	var origin = $World/Map.get_map_origin()
 
 	match randi() % 4:
 		0: # top
@@ -144,4 +208,4 @@ func get_random_position_around_map() -> Vector2:
 @rpc("authority", "reliable")
 func announce_update_score(new_score: int) -> void:
 	score = new_score
-	$CanvasLayer/MarginContainer/ScoreLabel.text = "SCORE: %d" % score
+	$World/CanvasLayer/MarginContainer/ScoreLabel.text = "SCORE: %d" % score

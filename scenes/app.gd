@@ -1,11 +1,9 @@
 extends Node
 
-const MAX_TEAMS = 2
-const MAX_MATCHES = 5
+const MAX_KNIGHTS = 4
 
 var rng = RandomNumberGenerator.new()
 
-var waiting_peer_ids = []
 var matches = {}
 
 enum State {
@@ -42,6 +40,14 @@ func get_peer_ids_for_match(match_id):
 
 	return peer_ids
 
+# every peer in a match holds at least one knight slot, even before their first knight spawns
+func get_used_knight_slots(match_id):
+	var arena = get_arena_by_match_id(match_id)
+	var used = 0
+	for peer_id in get_peer_ids_for_match(match_id):
+		used += max(1, arena.get_knights_for_peer(peer_id).size())
+	return used
+
 func reset_multiplayer_peer():
 	if multiplayer.multiplayer_peer:
 		multiplayer.multiplayer_peer.close()
@@ -76,7 +82,7 @@ func _process(_delta: float) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 
-	if Input.is_action_just_pressed("cancel"):
+	if state != State.PLAYING and Input.is_action_just_pressed("cancel"):
 		state = State.DEFAULT
 		reset_multiplayer_peer()
 		$LobbyUI/InfoMarginContainer/Label.text = ""
@@ -132,11 +138,19 @@ func _on_peer_connected(peer_id: int) -> void:
 	if not multiplayer.is_server():
 		return
 
-	if waiting_peer_ids.has(peer_id):
-		return
+	if DisplayServer.get_name() != "headless":
+		if matches.size() != 1:
+			multiplayer.multiplayer_peer.disconnect_peer(peer_id)
+			return
+		var used_knight_slots = get_used_knight_slots(matches.keys()[0])
+		if used_knight_slots > MAX_KNIGHTS:
+			# should be impossible - every spawn and join checks the slot count first
+			print("ERROR - match has %d Knights, while MAX_KNIGHTS is %d" % [used_knight_slots, MAX_KNIGHTS])
+		if used_knight_slots >= MAX_KNIGHTS:
+			multiplayer.multiplayer_peer.disconnect_peer(peer_id)
+			return
 
-	waiting_peer_ids.append(peer_id)
-	try_match_making()
+	enter_match(peer_id)
 
 func _on_peer_disconnected(peer_id: int) -> void:
 	print("Peer disconnected with peer id: ", peer_id)
@@ -144,11 +158,7 @@ func _on_peer_disconnected(peer_id: int) -> void:
 	if not multiplayer.is_server():
 		return
 
-	waiting_peer_ids.erase(peer_id)
-
-	var arena = get_arena_for_peer(peer_id)
-	if arena:
-		leave_match_for_peer(arena.match_id)
+	remove_peer_from_match(peer_id)
 
 func _on_connected_to_server() -> void:
 	print("Connected to server")
@@ -171,15 +181,15 @@ func _on_server_disconnected() -> void:
 	for arena in $Matches.get_children():
 		arena.queue_free()
 
+	$LobbyUI.visible = true
 	reset_multiplayer_peer()
 	state = State.DEFAULT
 
 func _on_host_text_submitted(text):
 	if host_game(int(text)):
+		# hosting drops the host straight into a match (announce_boot_arena sets PLAYING)
 		if quick_text_input != null:
 			quick_text_input.queue_free()
-		state = State.WAITING
-		$LobbyUI/InfoMarginContainer/Label.text = "WAITING FOR OPPONENT"
 	else:
 		$LobbyUI/InfoMarginContainer/Label.text = "FAILED TO HOST"
 
@@ -205,17 +215,23 @@ func host_game(port):
 		result = peer.create_server(port)
 	else:
 		peer = ENetMultiplayerPeer.new()
-		result = peer.create_server(port, MAX_TEAMS)
+		# the host takes one slot, and a listen server only ever runs one match
+		# note that the game can fill up with Knights at less than MAX_KNIGHTS - 1
+		# connected peers, so this is an upper limit, and the server must reject
+		# more connections if/when it has filled up on Knights
+		result = peer.create_server(port, MAX_KNIGHTS - 1)
 
 	if result != OK:
 		print("Failed to host: ", result)
+		reset_multiplayer_peer()
 		return false
 
 	multiplayer.multiplayer_peer = peer
 	print("Hosting on port: ", port)
 
-	if DisplayServer.get_name() != "headless" and not waiting_peer_ids.has(1):
-		waiting_peer_ids.append(1)
+	# a dedicated server isn't a player, so it never takes a slot in a match
+	if DisplayServer.get_name() != "headless":
+		enter_match(1)
 
 	return true
 
@@ -243,44 +259,50 @@ func queue_game():
 
 	return true
 
-func try_match_making():
+func enter_match(peer_id):
 	assert(multiplayer.is_server())
-	while waiting_peer_ids.size() >= MAX_TEAMS:
-		var peers = []
-		for i in MAX_TEAMS:
-			peers.append({
-				"peer_id": waiting_peer_ids.pop_front(),
-				"ready": false,
-			})
 
-		var match_id = rng.randi()
-		# ensure no match_id collisions
-		while matches.has(match_id):
-			match_id = rng.randi()
-		var random_seed = rng.randi()
+	if get_arena_for_peer(peer_id) != null:
+		return
 
-		matches[match_id] = {
-			"state": "pending",
-			"peers": peers,
-			"seed": random_seed,
-		}
+	# join the first match that still has room
+	for match_id in matches:
+		var peers = matches[match_id]["peers"]
+		if get_used_knight_slots(match_id) < MAX_KNIGHTS:
+			peers.append({"peer_id": peer_id, "ready": false})
+			# the server already has this arena, only the joining peer needs to boot it
+			if peer_id == 1:
+				announce_boot_arena(match_id)
+			else:
+				announce_boot_arena.rpc_id(peer_id, match_id)
+			return
 
-		var peer_ids = []
-		for peer in peers:
-			if not peer_ids.has(peer["peer_id"]):
-				peer_ids.append(peer["peer_id"])
+	# every match is full (or there are none yet), so start a new one
+	var match_id = rng.randi()
+	# ensure no match_id collisions
+	while matches.has(match_id):
+		match_id = rng.randi()
+	var random_seed = rng.randi()
 
-		for id in peer_ids:
-			if id == 1:
-				continue
-			announce_boot_arena.rpc_id(id, match_id)
+	matches[match_id] = {
+		"state": "pending",
+		"peers": [{"peer_id": peer_id, "ready": false}],
+		"seed": random_seed,
+	}
 
-		announce_boot_arena(match_id)
+	# the server always needs its own copy of the arena
+	announce_boot_arena(match_id)
+	if peer_id != 1:
+		announce_boot_arena.rpc_id(peer_id, match_id)
 
-@rpc("any_peer", "reliable")
+@rpc("authority", "reliable")
 func announce_boot_arena(match_id):
 	$LobbyUI/InfoMarginContainer/Label.text = ""
 	$LobbyUI.visible = false
+
+	# the headless server stays WAITING so it keeps hosting matches
+	if DisplayServer.get_name() != "headless":
+		state = State.PLAYING
 
 	var arena = load("res://scenes/arena.tscn").instantiate()
 	arena.match_id = match_id
@@ -300,7 +322,11 @@ func request_mark_match_ready(match_id):
 	if not multiplayer.is_server():
 		return
 
-	mark_match_ready_for_peer(multiplayer.get_remote_sender_id(), match_id)
+	var peer_id = multiplayer.get_remote_sender_id()
+	if not get_peer_ids_for_match(match_id).has(peer_id):
+		return
+
+	mark_match_ready_for_peer(peer_id, match_id)
 
 func mark_match_ready_for_peer(peer_id, match_id):
 	assert(multiplayer.is_server())
@@ -312,17 +338,27 @@ func mark_match_ready_for_peer(peer_id, match_id):
 
 	for peer in peers:
 		if peer["peer_id"] == peer_id:
+			# already ready - ignore duplicate requests so nobody gets started twice
+			if peer["ready"]:
+				return
 			peer["ready"] = true
 			break
+
+	var random_seed = matches[match_id]["seed"]
+	var arena = get_arena_by_match_id(match_id)
+
+	# a late joiner - the match is already running, so just start it for them
+	if matches[match_id]["state"] == "playing":
+		if peer_id != 1 and multiplayer.get_peers().has(peer_id):
+			arena.announce_start_game.rpc_id(peer_id, random_seed, peers)
+			arena.announce_update_score.rpc_id(peer_id, arena.score)
+		return
 
 	for peer in peers:
 		if not peer["ready"]:
 			return
 
-	var random_seed = matches[match_id]["seed"]
 	matches[match_id]["state"] = "playing"
-
-	var arena = get_arena_by_match_id(match_id)
 
 	var peer_ids = []
 	for peer in peers:
@@ -338,7 +374,7 @@ func mark_match_ready_for_peer(peer_id, match_id):
 
 func _on_arena_leave_requested(arena):
 	if multiplayer.is_server():
-		leave_match_for_peer(arena.match_id)
+		remove_peer_from_match(multiplayer.get_unique_id())
 	else:
 		request_leave_match.rpc_id(1, arena.match_id)
 
@@ -347,25 +383,50 @@ func request_leave_match(match_id):
 	if not multiplayer.is_server():
 		return
 
-	leave_match_for_peer(match_id)
-
-func leave_match_for_peer(match_id):
-	assert(multiplayer.is_server())
-	var arena = get_arena_by_match_id(match_id)
-	if arena == null:
-		print("ERROR - arena does not exist for match_id: ", match_id)
+	var peer_id = multiplayer.get_remote_sender_id()
+	if not get_peer_ids_for_match(match_id).has(peer_id):
 		return
 
-	var peer_ids = get_peer_ids_for_match(match_id)
+	remove_peer_from_match(peer_id)
 
-	for id in peer_ids:
-		if id == 1:
-			continue
-		announce_leave_match.rpc_id(id, match_id)
+# removes one peer from its match - the match keeps going for everyone else,
+# and the server only frees the arena once nobody is left in it
+func remove_peer_from_match(peer_id):
+	assert(multiplayer.is_server())
+	var arena = get_arena_for_peer(peer_id)
+	if arena == null:
+		return
 
-	announce_leave_match(match_id)
+	var match_id = arena.match_id
 
-@rpc("any_peer", "reliable")
+	# the host leaving its own listen server ends everything - announce_leave_match
+	# resets the multiplayer peer, so the clients get server_disconnected
+	# headless servers' peer ids are never added to matches and they only
+	# tear down arenas after all peers have left them, so this only refers
+	# to non-headless servers
+	if peer_id == 1:
+		announce_leave_match(match_id)
+		return
+
+	var peers = matches[match_id]["peers"]
+	for i in peers.size():
+		if peers[i]["peer_id"] == peer_id:
+			peers.remove_at(i)
+			break
+
+	if multiplayer.get_peers().has(peer_id):
+		announce_leave_match.rpc_id(peer_id, match_id)
+
+	# the spawner despawns these for the remaining peers (knights free their own swords)
+	for knight in arena.get_knights_for_peer(peer_id):
+		knight.queue_free()
+
+	if peers.is_empty():
+		print("Freeing empty arena for match_id: ", match_id)
+		matches.erase(match_id)
+		arena.queue_free()
+
+@rpc("authority", "reliable")
 func announce_leave_match(match_id):
 	$LobbyUI.visible = true
 
