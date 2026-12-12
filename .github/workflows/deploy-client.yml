@@ -2,8 +2,19 @@ name: Deploy client
 
 on:
   push:
-    branches: [main]
+    branches: [main]  # Deploy to staging
+  release:
+    types: [published]  # Deploy to production
   workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Environment to deploy to'
+        required: true
+        type: choice
+        options:
+          - staging
+          - production
+        default: 'staging'
 
 env:
   GODOT_VERSION: 4.6.2
@@ -19,6 +30,26 @@ jobs:
       - name: Check out repo
         uses: actions/checkout@v4
 
+      - name: Determine environment
+        id: env
+        run: |
+          EVENT="${{ github.event_name }}"
+          INPUT_ENV="${{ inputs.environment }}"
+
+          if [ "$EVENT" = "release" ]; then
+            echo "environment=production" >> $GITHUB_OUTPUT
+            echo "export_type=release" >> $GITHUB_OUTPUT
+            echo "itch_target=${{ secrets.ITCHIO_GAME }}" >> $GITHUB_OUTPUT
+          elif [ "$EVENT" = "workflow_dispatch" ] && [ "$INPUT_ENV" = "production" ]; then
+            echo "environment=production" >> $GITHUB_OUTPUT
+            echo "export_type=release" >> $GITHUB_OUTPUT
+            echo "itch_target=${{ secrets.ITCHIO_GAME }}" >> $GITHUB_OUTPUT
+          else
+            echo "environment=staging" >> $GITHUB_OUTPUT
+            echo "export_type=debug" >> $GITHUB_OUTPUT
+            echo "itch_target=${{ secrets.ITCHIO_GAME }}-staging" >> $GITHUB_OUTPUT
+          fi
+
       - name: Setup Godot export templates
         run: |
           mkdir -v -p ~/.local/share/godot/export_templates/
@@ -33,7 +64,9 @@ jobs:
         run: mkdir -p build/web
 
       - name: Export Web build
-        run: godot --headless --verbose --export-release "Web" "build/web/index.html"
+        run: |
+          echo "Building Web for ${{ steps.env.outputs.environment }} environment"
+          godot --headless --verbose --export-${{ steps.env.outputs.export_type }} "Web" "build/web/index.html"
 
       - name: Install butler
         run: |
@@ -47,4 +80,5 @@ jobs:
         env:
           BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
         run: |
-          ./butler push build/web ${{ secrets.ITCHIO_USERNAME }}/${{ secrets.ITCHIO_GAME }}:html5
+          echo "Deploying to ${{ secrets.ITCHIO_USERNAME }}/${{ steps.env.outputs.itch_target }}"
+          ./butler push build/web ${{ secrets.ITCHIO_USERNAME }}/${{ steps.env.outputs.itch_target }}:html5
