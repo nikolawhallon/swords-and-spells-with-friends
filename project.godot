@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-config/name="Swords With Friends"
+config/name="Swords And Spells With Friends"
 run/main_scene="uid://bfl0021njiyeq"
 config/features=PackedStringArray("4.6", "GL Compatibility")
 config/icon="res://icon.svg"

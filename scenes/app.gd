@@ -249,13 +249,13 @@ func connect_game(ip, port):
 
 func queue_game():
 	var peer = WebSocketMultiplayerPeer.new()
-	var result = peer.create_client("wss://swordswithfriends.vacuumbrewstudios.com")
+	var result = peer.create_client("wss://swordsandspellswithfriends.vacuumbrewstudios.com")
 	if result != OK:
 		print("Failed to connect: ", result)
 		return false
 
 	multiplayer.multiplayer_peer = peer
-	print("Connected to: wss://swordswithfriends.vacuumbrewstudios.com")
+	print("Connected to: wss://swordsandspellswithfriends.vacuumbrewstudios.com")
 
 	return true
 
