@@ -89,10 +89,10 @@ func _process(_delta: float) -> void:
 	if not multiplayer.is_server():
 		return
 
-	for ghost in NodeUtils.get_nodes_in_group_for_node(self, "Ghost"):
+	for gosoh in NodeUtils.get_nodes_in_group_for_node(self, "Gosoh"):
 		# TODO: using just the width is hacky
-		if $World/Map.get_map_center().distance_to(ghost.global_position) > $World/Map.get_map_size().x * 2:
-			ghost.queue_free()
+		if $World/Map.get_map_center().distance_to(gosoh.global_position) > $World/Map.get_map_size().x * 2:
+			gosoh.queue_free()
 
 func _input(event):
 	if event is InputEventJoypadButton:
@@ -145,18 +145,18 @@ func request_spawn_knight(device_id):
 	knight.init(peer_id, device_id, get_spawn_position_for_peer(peer_id))
 	$World/Replicated.add_child(knight, true)
 
-func _on_ghost_timer_timeout() -> void:
+func _on_gosoh_timer_timeout() -> void:
 	if not multiplayer.is_server():
 		return
 
-	var ghost = load("res://scenes/ghost.tscn").instantiate()
+	var gosoh = load("res://scenes/gosoh.tscn").instantiate()
 	var initial_global_position = get_random_position_around_map()
 	var initial_velocity = (get_random_position_in_map() - initial_global_position).normalized() * 100.0
-	ghost.init(initial_global_position, initial_velocity)
-	ghost.killed.connect(_on_ghost_killed)
-	$World/Replicated.add_child(ghost, true)
+	gosoh.init(initial_global_position, initial_velocity)
+	gosoh.killed.connect(_on_gosoh_killed)
+	$World/Replicated.add_child(gosoh, true)
 
-func _on_ghost_killed():
+func _on_gosoh_killed():
 	if not multiplayer.is_server():
 		return
 

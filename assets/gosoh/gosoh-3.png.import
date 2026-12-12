@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bpc1bx3u77vlj"
-path="res://.godot/imported/ghost-2.png-d736df3b3772002b1561454e955deff1.ctex"
+uid="uid://c8br0rbtd6wjq"
+path="res://.godot/imported/gosoh-3.png-90c75f9fa3c2e66cf4df8d4fc77f4a83.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ghost/ghost-2.png"
-dest_files=["res://.godot/imported/ghost-2.png-d736df3b3772002b1561454e955deff1.ctex"]
+source_file="res://assets/gosoh/gosoh-3.png"
+dest_files=["res://.godot/imported/gosoh-3.png-90c75f9fa3c2e66cf4df8d4fc77f4a83.ctex"]
 
 [params]
 
