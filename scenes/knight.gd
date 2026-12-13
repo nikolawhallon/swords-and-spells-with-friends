@@ -12,6 +12,7 @@ var sword = null
 var item_slots = [
 	{"offset" = Vector2(8, -8), "item" = null}
 ]
+var camera_vote = Vector2.ZERO
 
 var max_health = 3
 @export var health = 3:
@@ -52,6 +53,7 @@ func _exit_tree():
 
 func _physics_process(_delta: float) -> void:
 	if health == 0:
+		camera_vote = Vector2.ZERO
 		return
 
 	if direction != Vector2.ZERO:
@@ -101,7 +103,25 @@ func _physics_process(_delta: float) -> void:
 		return
 
 	velocity = direction * SPEED
+	var was = position
 	move_and_slide()
+
+	# the camera vote: where the Knight is trying to go, minus whatever walls stopped
+	var moved = get_real_velocity()
+	camera_vote = Vector2(
+		0.0 if abs(moved.x) < 0.1 else moved.x,
+		0.0 if abs(moved.y) < 0.1 else moved.y
+	)
+
+	# the following block is analogous to "screen_ok" in Swords With Friends
+	var arena = NodeUtils.get_first_ancestor_in_group_for_node(self, "Arena")
+	var view = arena.get_view_for_peer(peer_id)
+	if view != null:
+		var inner = view.get_inner_rect()
+		if (position.x < was.x and position.x < inner.position.x) or (position.x > was.x and position.x > inner.end.x):
+			position.x = was.x
+		if (position.y < was.y and position.y < inner.position.y) or (position.y > was.y and position.y > inner.end.y):
+			position.y = was.y
 
 	for slot in item_slots:
 		if slot.item != null:

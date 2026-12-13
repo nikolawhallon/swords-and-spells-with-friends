@@ -31,6 +31,9 @@ var score = 0:
 		if is_node_ready():
 			$World/CanvasLayer/MarginContainer/VBoxContainer/ScoreLabel.text = "SCORE: %d" % score
 
+func get_view_for_peer(peer_id):
+	return $World/Replicated.get_node_or_null("View_%d" % peer_id)
+
 func get_living_knights():
 	return NodeUtils.get_nodes_in_group_for_node(self, "Knight").filter(func(knight): return knight.health > 0)
 
@@ -58,15 +61,24 @@ func get_knight_center_for_peer(peer_id):
 
 # near the peer's Knights (or everyone's, if the peer doesn't have any yet), anywhere if the arena is empty
 func get_spawn_position_for_peer(peer_id):
+	var view = get_view_for_peer(peer_id)
+	if view != null:
+		var inner = view.get_inner_rect()
+		for i in SPAWN_ATTEMPTS:
+			var pos = $World/Map.get_random_ground_position()
+			if inner.has_point(pos):
+				return pos
+
 	var knights = get_knights_to_center_on(peer_id)
 	if knights.is_empty():
 		return $World/Map.get_random_ground_position()
 
-	var center = get_knight_center_for_peer(peer_id)
-	for i in SPAWN_ATTEMPTS:
-		var pos = $World/Map.get_random_ground_position()
-		if pos.distance_to(center) <= SPAWN_RADIUS:
-			return pos
+	if view == null:
+		var center = get_knight_center_for_peer(peer_id)
+		for i in SPAWN_ATTEMPTS:
+			var pos = $World/Map.get_random_ground_position()
+			if pos.distance_to(center) <= SPAWN_RADIUS:
+				return pos
 
 	# the area around the center is all walls - a knight is always standing on ground,
 	# so spawn on top of one of the knights the center was based on
@@ -81,10 +93,9 @@ func _process(_delta: float) -> void:
 
 	# nobody looks through a headless server's camera
 	if DisplayServer.get_name() != "headless":
-		var center = get_knight_center_for_peer(multiplayer.get_unique_id())
-		# with no Knights in the arena yet, the camera just stays where it is
-		if center != null:
-			$World/Camera2D.global_position = center
+		var view = get_view_for_peer(multiplayer.get_unique_id())
+		if view != null:
+			$World/Camera2D.global_position = view.position
 
 	$World/Camera2D.limit_left   = int($World/Map.get_map_origin().x)
 	$World/Camera2D.limit_top    = int($World/Map.get_map_origin().y)
@@ -107,6 +118,57 @@ func _process(_delta: float) -> void:
 		elif door.center.y >= map_end.y:
 			door.velocity.y = -abs(door.velocity.y)
 
+func _ready():
+	# run after the Knights' _physics_process, so the camera votes counted are this frame's
+	process_physics_priority = 1
+
+func _physics_process(delta: float) -> void:
+	if not multiplayer.is_server():
+		return
+
+	for view in NodeUtils.get_nodes_in_group_for_node(self, "View"):
+		var knights = get_knights_for_peer(view.peer_id).filter(func(knight): return knight.health > 0)
+		move_view_by_vote(view, knights, delta)
+		clamp_view_to_map(view)
+
+# per axis, a Knight's vote only counts if it's pushing toward the half of the screen it's already in
+# the majority picks the direction, and the fastest Knight voting that way sets the speed
+func move_view_by_vote(view, knights, delta):
+	var inner = view.get_inner_rect()
+	var new_position = view.position
+
+	for axis in 2:
+		var counted = []
+		var votes = 0
+		for knight in knights:
+			var vote = knight.camera_vote[axis]
+			if (vote > 0.0 and knight.position[axis] > view.position[axis]) or (vote < 0.0 and knight.position[axis] < view.position[axis]):
+				counted.append(vote)
+				votes += int(sign(vote))
+
+		var direction = sign(votes)
+		var speed = 0.0
+		for vote in counted:
+			if sign(vote) == direction:
+				speed = max(speed, abs(vote))
+
+		var step = direction * speed * delta
+
+		# the following block is analogous to "cam_ok" in Swords With Friends - the camera
+		# doesn't move if that would push any Knight past the edge it's moving away from
+		if step > 0.0 and knights.all(func(knight): return knight.position[axis] >= inner.position[axis] + step):
+			new_position[axis] += step
+		elif step < 0.0 and knights.all(func(knight): return knight.position[axis] <= inner.end[axis] + step):
+			new_position[axis] += step
+
+	view.position = new_position
+
+func clamp_view_to_map(view):
+	var half = view.view_size / 2.0
+	var map_start = $World/Map.get_map_origin()
+	var map_end = map_start + $World/Map.get_map_size()
+	view.position = view.position.clamp(map_start + half, map_end - half)
+
 func _input(event):
 	if event is InputEventJoypadButton:
 		if event.button_index == JOY_BUTTON_START:
@@ -125,7 +187,7 @@ func _input(event):
 			request_spawn_knight.rpc_id(1, -1)
 
 @rpc("authority", "reliable")
-func announce_start_game(random_seed, _peers):
+func announce_start_game(random_seed, peers):
 	state = State.STARTING
 	$World/Map.init(random_seed)
 
@@ -148,6 +210,11 @@ func announce_start_game(random_seed, _peers):
 	for knight in NodeUtils.get_nodes_in_group_for_node(self, "Knight"):
 		knight.position = get_spawn_position_for_peer(knight.peer_id)
 		knight.health = knight.max_health
+
+	for view in NodeUtils.get_nodes_in_group_for_node(self, "View"):
+		var center = get_knight_center_for_peer(view.peer_id)
+		if center != null:
+			view.position = center
 
 @rpc("any_peer", "call_local", "reliable")
 func request_spawn_knight(device_id):
@@ -174,8 +241,16 @@ func request_spawn_knight(device_id):
 		if knight.device_id == device_id:
 			return
 
+	var spawn_position = get_spawn_position_for_peer(peer_id)
+
+	if get_view_for_peer(peer_id) == null:
+		var view = load("res://scenes/helpers/view.tscn").instantiate()
+		view.name = "View_%d" % peer_id
+		view.position = spawn_position
+		$World/Replicated.add_child(view, true)
+
 	var knight = load("res://scenes/knight.tscn").instantiate()
-	knight.init(peer_id, device_id, get_spawn_position_for_peer(peer_id))
+	knight.init(peer_id, device_id, spawn_position)
 	knight.entered_door.connect(_on_knight_entered_door, CONNECT_DEFERRED)
 	knight.killed.connect(_on_knight_killed, CONNECT_DEFERRED)
 	$World/Replicated.add_child(knight, true)
@@ -186,8 +261,7 @@ func _on_gosoh_timer_timeout() -> void:
 
 	var gosoh = load("res://scenes/gosoh.tscn").instantiate()
 	var initial_global_position = get_random_position_around_map()
-	var initial_velocity = (get_random_position_in_map() - initial_global_position).normalized() * 50.0
-	gosoh.init(initial_global_position, initial_velocity)
+	gosoh.init(initial_global_position)
 	gosoh.killed.connect(_on_gosoh_killed)
 	var living_knights = get_living_knights()
 	if not living_knights.is_empty():

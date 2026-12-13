@@ -459,6 +459,10 @@ func remove_peer_from_match(peer_id):
 	for knight in arena.get_knights_for_peer(peer_id):
 		knight.queue_free()
 
+	var view = arena.get_view_for_peer(peer_id)
+	if view != null:
+		view.queue_free()
+
 	if peers.is_empty():
 		print("Freeing empty arena for match_id: ", match_id)
 		matches.erase(match_id)

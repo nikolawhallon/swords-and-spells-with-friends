@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://bq31ub53ldoid"]
+
+[ext_resource type="Script" uid="uid://chik21rb5h6qr" path="res://scenes/helpers/view.gd" id="1_dyrg6"]
+[ext_resource type="PackedScene" uid="uid://crfcwsne50c0c" path="res://scenes/helpers/match_visibility.tscn" id="2_toa7t"]
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_6pnjg"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_dyrg6"]
+properties/0/path = NodePath(".:view_size")
+properties/0/spawn = false
+properties/0/replication_mode = 2
+
+[node name="View" type="Node2D" unique_id=672549484 groups=["View"]]
+script = ExtResource("1_dyrg6")
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=1384258562]
+replication_config = SubResource("SceneReplicationConfig_6pnjg")
+
+[node name="ClientToServerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=2081820814]
+replication_config = SubResource("SceneReplicationConfig_dyrg6")
+
+[node name="MatchVisibility" parent="." unique_id=459758655 instance=ExtResource("2_toa7t")]
