@@ -1,6 +1,7 @@
 extends CharacterBody2D
 
 signal entered_door
+signal killed
 
 const SPEED = 50.0
 
@@ -12,13 +13,29 @@ var item_slots = [
 	{"offset" = Vector2(8, -8), "item" = null}
 ]
 
+var max_health = 3
+@export var health = 3:
+	set(value):
+		health = value
+		if is_node_ready():
+			update_health_visuals()
+
 func init(initial_peer_id, initial_device_id, initial_global_position):
 	peer_id = initial_peer_id
 	device_id = initial_device_id
 	global_position = initial_global_position
 
+func update_health_visuals():
+	queue_redraw()
+	if health == 0:
+		$AnimatedSprite2D.rotation = PI / 2
+		$AnimatedSprite2D.stop()
+	else:
+		$AnimatedSprite2D.rotation = 0.0
+
 func _ready():
 	$AnimatedSprite2D.play("idle")
+	update_health_visuals()
 
 	if not multiplayer.is_server():
 		return
@@ -34,6 +51,9 @@ func _exit_tree():
 		sword.queue_free()
 
 func _physics_process(_delta: float) -> void:
+	if health == 0:
+		return
+
 	if direction != Vector2.ZERO:
 		$AnimatedSprite2D.play("move")
 	else:
@@ -86,6 +106,14 @@ func _physics_process(_delta: float) -> void:
 	for slot in item_slots:
 		if slot.item != null:
 			slot.item.position = position + slot.offset
+
+func _draw():
+	if health == 0:
+		return
+	var offset = (max_health * 2 + max_health - 1) / 2
+	for i in max_health:
+		var color = Color8(0, 228, 54) if i < health else Color8(95, 87, 79)
+		draw_rect(Rect2(-offset + i * 3, -8, 2, 2), color)
 
 func calculate_new_direction():
 	if device_id == -1:
@@ -175,3 +203,20 @@ func _on_hitbox_area_entered(area: Area2D) -> void:
 				if slot.item.is_in_group("Key"):
 					slot.item = null
 					emit_signal("entered_door")
+
+	if area.is_in_group("Dweller") and health > 0:
+		health -= 1
+		var collision_direction = (area.global_position - global_position).normalized()
+		move_and_collide(-4.0 * collision_direction)
+		area.global_position += 4.0 * collision_direction
+		area.target = null
+
+		if health == 0:
+			# TODO: extract this into a "die" function
+			for slot in item_slots:
+				slot.item = null
+			var arena = NodeUtils.get_first_ancestor_in_group_for_node(self, "Arena")
+			for dweller in NodeUtils.get_nodes_in_group_for_node(arena, "Dweller"):
+				if dweller.target == self:
+					dweller.target = null
+			emit_signal("killed")

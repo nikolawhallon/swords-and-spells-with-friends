@@ -5,6 +5,7 @@ extends SubViewportContainer
 
 signal exit_requested
 signal door_entered
+signal all_knights_killed
 
 var match_id = null
 
@@ -19,28 +20,31 @@ const SPAWN_RADIUS = 128.0
 const SPAWN_ATTEMPTS = 100
 
 var state = State.VOID
-var level = 1
-var score = 0
+var level = 1:
+	set(value):
+		level = value
+		if is_node_ready():
+			$World/CanvasLayer/MarginContainer/VBoxContainer/LevelLabel.text = "LEVEL: %d" % level
+var score = 0:
+	set(value):
+		score = value
+		if is_node_ready():
+			$World/CanvasLayer/MarginContainer/VBoxContainer/ScoreLabel.text = "SCORE: %d" % score
+
+func get_living_knights():
+	return NodeUtils.get_nodes_in_group_for_node(self, "Knight").filter(func(knight): return knight.health > 0)
 
 func get_knights_for_peer(peer_id):
-	var knights_for_peer = []
-	var knights = NodeUtils.get_nodes_in_group_for_node(self, "Knight")
-	for knight in knights:
-		if knight.peer_id == peer_id:
-			knights_for_peer.append(knight)
-	return knights_for_peer
+	return NodeUtils.get_nodes_in_group_for_node(self, "Knight").filter(func(knight): return knight.peer_id == peer_id)
 
-# the knights a peer's center is based on - sending null for peer_id gives all knights,
-# and a peer with no knights yet also gets all knights
 func get_knights_to_center_on(peer_id):
 	if peer_id != null:
-		var knights_for_peer = get_knights_for_peer(peer_id)
+		var knights_for_peer = get_knights_for_peer(peer_id).filter(func(knight): return knight.health > 0)
 		if not knights_for_peer.is_empty():
 			return knights_for_peer
 
-	return NodeUtils.get_nodes_in_group_for_node(self, "Knight")
+	return get_living_knights()
 
-# returns null when there are no knights to average
 func get_knight_center_for_peer(peer_id):
 	var knights = get_knights_to_center_on(peer_id)
 	if knights.is_empty():
@@ -52,7 +56,7 @@ func get_knight_center_for_peer(peer_id):
 
 	return knight_center / knights.size()
 
-# near the peer's knights (or everyone's, if the peer has none yet), anywhere if the arena is empty
+# near the peer's Knights (or everyone's, if the peer doesn't have any yet), anywhere if the arena is empty
 func get_spawn_position_for_peer(peer_id):
 	var knights = get_knights_to_center_on(peer_id)
 	if knights.is_empty():
@@ -78,7 +82,7 @@ func _process(_delta: float) -> void:
 	# nobody looks through a headless server's camera
 	if DisplayServer.get_name() != "headless":
 		var center = get_knight_center_for_peer(multiplayer.get_unique_id())
-		# with no knights in the arena yet, the camera just stays where it is
+		# with no Knights in the arena yet, the camera just stays where it is
 		if center != null:
 			$World/Camera2D.global_position = center
 
@@ -89,11 +93,6 @@ func _process(_delta: float) -> void:
 
 	if not multiplayer.is_server():
 		return
-
-	for gosoh in NodeUtils.get_nodes_in_group_for_node(self, "Gosoh"):
-		# TODO: using just the width is hacky
-		if $World/Map.get_map_center().distance_to(gosoh.global_position) > $World/Map.get_map_size().x * 2:
-			gosoh.queue_free()
 
 	# bounce a wandering door
 	var map_start = $World/Map.get_map_origin()
@@ -148,6 +147,7 @@ func announce_start_game(random_seed, _peers):
 
 	for knight in NodeUtils.get_nodes_in_group_for_node(self, "Knight"):
 		knight.position = get_spawn_position_for_peer(knight.peer_id)
+		knight.health = knight.max_health
 
 @rpc("any_peer", "call_local", "reliable")
 func request_spawn_knight(device_id):
@@ -176,7 +176,8 @@ func request_spawn_knight(device_id):
 
 	var knight = load("res://scenes/knight.tscn").instantiate()
 	knight.init(peer_id, device_id, get_spawn_position_for_peer(peer_id))
-	knight.entered_door.connect(_on_entered_door, CONNECT_DEFERRED)
+	knight.entered_door.connect(_on_knight_entered_door, CONNECT_DEFERRED)
+	knight.killed.connect(_on_knight_killed, CONNECT_DEFERRED)
 	$World/Replicated.add_child(knight, true)
 
 func _on_gosoh_timer_timeout() -> void:
@@ -188,6 +189,9 @@ func _on_gosoh_timer_timeout() -> void:
 	var initial_velocity = (get_random_position_in_map() - initial_global_position).normalized() * 50.0
 	gosoh.init(initial_global_position, initial_velocity)
 	gosoh.killed.connect(_on_gosoh_killed)
+	var living_knights = get_living_knights()
+	if not living_knights.is_empty():
+		gosoh.target = living_knights.pick_random()
 	$World/Replicated.add_child(gosoh, true)
 
 func _on_gosoh_killed():
@@ -200,9 +204,7 @@ func _on_gosoh_killed():
 			continue
 		announce_update_score.rpc_id(peer, score)
 
-	announce_update_score(score)
-
-func _on_entered_door():
+func _on_knight_entered_door():
 	if not multiplayer.is_server():
 		return
 
@@ -211,9 +213,15 @@ func _on_entered_door():
 		if peer == 1:
 			continue
 		announce_update_level.rpc_id(peer, level)
-	announce_update_level(level)
 
 	emit_signal("door_entered")
+
+func _on_knight_killed():
+	if not multiplayer.is_server():
+		return
+
+	if get_living_knights().is_empty():
+		emit_signal("all_knights_killed")
 
 func get_random_position_in_map() -> Vector2:
 	var size = $World/Map.get_map_size()
@@ -256,10 +264,7 @@ func get_random_position_around_map() -> Vector2:
 @rpc("authority", "reliable")
 func announce_update_score(new_score: int) -> void:
 	score = new_score
-	$World/CanvasLayer/MarginContainer/VBoxContainer/ScoreLabel.text = "SCORE: %d" % score
-
 
 @rpc("authority", "reliable")
 func announce_update_level(new_level: int) -> void:
 	level = new_level
-	$World/CanvasLayer/MarginContainer/VBoxContainer/LevelLabel.text = "LEVEL: %d" % level

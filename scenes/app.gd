@@ -317,6 +317,7 @@ func announce_boot_arena(match_id):
 	$Matches.add_child(arena, true)
 	arena.exit_requested.connect(_on_arena_exit_requested.bind(arena))
 	arena.door_entered.connect(_on_arena_door_entered.bind(arena))
+	arena.all_knights_killed.connect(_on_arena_all_knights_killed.bind(arena))
 
 	if multiplayer.is_server():
 		mark_match_ready_for_peer(multiplayer.get_unique_id(), match_id)
@@ -401,6 +402,20 @@ func _on_arena_door_entered(arena):
 
 	arena.announce_start_game(random_seed, peers)
 
+func _on_arena_all_knights_killed(arena):
+	if not multiplayer.is_server():
+		return
+
+	var random_seed = matches[arena.match_id].seed
+	var peers = matches[arena.match_id].peers
+
+	for peer_id in get_peer_ids_for_match(arena.match_id):
+		if peer_id == 1:
+			continue
+		arena.announce_start_game.rpc_id(peer_id, random_seed, peers)
+
+	arena.announce_start_game(random_seed, peers)
+
 @rpc("any_peer", "reliable")
 func request_leave_match(match_id):
 	if not multiplayer.is_server():
@@ -448,6 +463,12 @@ func remove_peer_from_match(peer_id):
 		print("Freeing empty arena for match_id: ", match_id)
 		matches.erase(match_id)
 		arena.queue_free()
+		return
+
+	# the leaving peer's knights are only queued for deletion, so they're still in the group until the end of the frame
+	var remaining_knights = NodeUtils.get_nodes_in_group_for_node(arena, "Knight").filter(func(knight): return not knight.is_queued_for_deletion())
+	if not remaining_knights.is_empty() and remaining_knights.all(func(knight): return knight.health == 0):
+		_on_arena_all_knights_killed(arena)
 
 @rpc("authority", "reliable")
 func announce_leave_match(match_id):
