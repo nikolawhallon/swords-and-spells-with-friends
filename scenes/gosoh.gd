@@ -1,6 +1,5 @@
 extends Area2D
 
-
 signal killed
 
 var velocity = Vector2.ZERO

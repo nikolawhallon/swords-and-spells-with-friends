@@ -1,6 +1,6 @@
 extends TileMapLayer
 
-@export var mapw: int = 64
+@export var mapw: int = 128
 @export var maph: int = 64
 
 const GROUND := 0
@@ -13,6 +13,7 @@ const WALL_ATLAS_COORDS := Vector2i(1, 0)
 const DECORATION_ATLAS_COORDS := Vector2i(2, 0)
 
 var map_data: Array = []
+var rng := RandomNumberGenerator.new()
 
 func get_map_origin():
 	return Vector2(get_used_rect().position * tile_set.tile_size)
@@ -26,14 +27,20 @@ func get_map_size():
 func get_tile_size():
 	return Vector2(tile_set.tile_size)
 
+func is_floor(tile):
+	return tile == GROUND or tile == DECORATION
+
+# the center of a random floor tile (never the border, which is always wall)
 func get_random_ground_position():
 	while true:
-		var pos = Vector2i(randi_range(0, mapw),randi_range(0, maph) )
-		if self.get_cell_atlas_coords(pos) == GROUND_ATLAS_COORDS:
-			return get_map_origin() + Vector2(pos) * get_tile_size()
+		var pos = Vector2i(randi_range(1, mapw - 1), randi_range(1, maph - 1))
+		if is_floor(map_data[pos.x][pos.y]):
+			return to_global(map_to_local(pos))
 
 func init(random_seed):
-	seed(random_seed)
+	rng.seed = random_seed
+	map_data = []
+
 	# fill everything with walls
 	for x in range(mapw + 1):
 		map_data.append([])
@@ -43,7 +50,7 @@ func init(random_seed):
 	# random initial carve
 	for x in range(1, mapw - 1):
 		for y in range(1, maph - 1):
-			if randf() < 0.65:
+			if rng.randf() < 0.65:
 				map_data[x][y] = GROUND
 
 	# smooth
@@ -61,6 +68,10 @@ func init(random_seed):
 
 		map_data = new_map
 
+	# carving and smoothing leave sealed pockets - fill in all but the largest, so anything
+	# spawned on the floor can be reached
+	keep_largest_region()
+
 	# decoration pass
 	for x in range(mapw - 1):
 		for y in range(maph - 1):
@@ -72,8 +83,7 @@ func init(random_seed):
 					Vector2i(x + 1, y + 1),
 				]
 				for p in points:
-					if map_data[p.x][p.y] == GROUND:
-						map_data[p.x][p.y] = DECORATION
+					decorate(p)
 			if (x + 4) % 8 == 0 and (y + 4) % 8 == 0:
 				var points := [
 					Vector2i(x - 1, y - 1), Vector2i(x - 1, y),
@@ -84,10 +94,51 @@ func init(random_seed):
 					Vector2i(x, y + 2), Vector2i(x + 1, y + 2),
 				]
 				for p in points:
-					if map_data[p.x][p.y] == GROUND:
-						map_data[p.x][p.y] = DECORATION
+					decorate(p)
 
 	apply_to_tilemap()
+
+# the x - 1 / y - 1 points go off the map at x = 0 / y = 0, and a negative index would wrap
+# around to the other side, so check bounds first
+func decorate(p):
+	if p.x >= 0 and p.y >= 0 and p.x <= mapw and p.y <= maph and map_data[p.x][p.y] == GROUND:
+		map_data[p.x][p.y] = DECORATION
+
+func keep_largest_region():
+	var region = []
+	for x in range(mapw + 1):
+		region.append([])
+		region[x].resize(maph + 1)
+		region[x].fill(-1)
+
+	# flood fill each connected patch of ground (4-way, like walking), counting its tiles
+	var sizes = []
+	for x in range(1, mapw):
+		for y in range(1, maph):
+			if map_data[x][y] != GROUND or region[x][y] != -1:
+				continue
+			var id = sizes.size()
+			var n = 0
+			var stack = [Vector2i(x, y)]
+			region[x][y] = id
+			while not stack.is_empty():
+				var c = stack.pop_back()
+				n += 1
+				for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+					var q = c + d
+					if q.x > 0 and q.y > 0 and q.x < mapw and q.y < maph and map_data[q.x][q.y] == GROUND and region[q.x][q.y] == -1:
+						region[q.x][q.y] = id
+						stack.append(q)
+			sizes.append(n)
+
+	if sizes.size() <= 1:
+		return
+
+	var biggest = sizes.find(sizes.max())
+	for x in range(1, mapw):
+		for y in range(1, maph):
+			if region[x][y] != -1 and region[x][y] != biggest:
+				map_data[x][y] = WALL
 
 func wall_check(x: int, y: int) -> int:
 	var n := 0
@@ -97,7 +148,7 @@ func wall_check(x: int, y: int) -> int:
 	if map_data[x - 1][y] == WALL: n += 1
 	if map_data[x + 1][y] == WALL: n += 1
 	if map_data[x + 1][y + 1] == WALL: n += 1
-	if map_data[x + 1][y - 2] == WALL: n += 1
+	if map_data[x + 1][y - 1] == WALL: n += 1
 	if map_data[x - 1][y + 1] == WALL: n += 1
 	if map_data[x - 1][y - 1] == WALL: n += 1
 

@@ -1,5 +1,6 @@
 extends CharacterBody2D
 
+signal entered_door
 
 const SPEED = 50.0
 
@@ -7,6 +8,9 @@ const SPEED = 50.0
 @export var device_id = -1
 @export var direction = Vector2.ZERO
 var sword = null
+var item_slots = [
+	{"offset" = Vector2(8, -8), "item" = null}
+]
 
 func init(initial_peer_id, initial_device_id, initial_global_position):
 	peer_id = initial_peer_id
@@ -79,6 +83,10 @@ func _physics_process(_delta: float) -> void:
 	velocity = direction * SPEED
 	move_and_slide()
 
+	for slot in item_slots:
+		if slot.item != null:
+			slot.item.position = position + slot.offset
+
 func calculate_new_direction():
 	if device_id == -1:
 		var keyboard_input = Vector2(
@@ -149,3 +157,21 @@ func unsheath(angle):
 	assert(multiplayer.is_server())
 	sword.rotation = angle
 	sword.global_position = global_position + 8 * Vector2(cos(angle), sin(angle))
+
+func _on_hitbox_area_entered(area: Area2D) -> void:
+	if not multiplayer.is_server():
+		return
+
+	if area.is_in_group("Key"):
+		if area.get_carrier() == null:
+			for slot in item_slots:
+				if slot.item == null:
+					slot.item = area
+					break
+
+	if area.is_in_group("Door"):
+		for slot in item_slots:
+			if slot.item != null:
+				if slot.item.is_in_group("Key"):
+					slot.item = null
+					emit_signal("entered_door")

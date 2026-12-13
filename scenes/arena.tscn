@@ -5,7 +5,6 @@
 [ext_resource type="LabelSettings" uid="uid://bw7f23l3xceoc" path="res://resources/label_8.tres" id="3_olpmc"]
 
 [node name="Arena" type="SubViewportContainer" unique_id=1945760612 groups=["Arena"]]
-layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -25,12 +24,13 @@ render_target_update_mode = 4
 [node name="Replicated" type="Node" parent="World" unique_id=217975276]
 
 [node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="World" unique_id=1350542115]
-_spawnable_scenes = PackedStringArray("uid://nrc03kjriwb7", "uid://c223k7rtmfno5", "uid://b6y2yasupn3v8")
+_spawnable_scenes = PackedStringArray("uid://nrc03kjriwb7", "uid://c223k7rtmfno5", "uid://b6y2yasupn3v8", "uid://dkvvswnec0fqc", "uid://bie77m0flw0j8")
 spawn_path = NodePath("../Replicated")
 
 [node name="Camera2D" type="Camera2D" parent="World" unique_id=1835027083]
 
 [node name="GosohTimer" type="Timer" parent="World" unique_id=315223487]
+wait_time = 4.0
 autostart = true
 
 [node name="CanvasLayer" type="CanvasLayer" parent="World" unique_id=793026886]
@@ -46,7 +46,15 @@ theme_override_constants/margin_top = 4
 theme_override_constants/margin_right = 4
 theme_override_constants/margin_bottom = 4
 
-[node name="ScoreLabel" type="Label" parent="World/CanvasLayer/MarginContainer" unique_id=1037654019]
+[node name="VBoxContainer" type="VBoxContainer" parent="World/CanvasLayer/MarginContainer" unique_id=661850860]
+layout_mode = 2
+
+[node name="LevelLabel" type="Label" parent="World/CanvasLayer/MarginContainer/VBoxContainer" unique_id=870461822]
+layout_mode = 2
+text = "LEVEL: 1"
+label_settings = ExtResource("3_olpmc")
+
+[node name="ScoreLabel" type="Label" parent="World/CanvasLayer/MarginContainer/VBoxContainer" unique_id=1037654019]
 layout_mode = 2
 size_flags_vertical = 0
 text = "SCORE: 0"

@@ -18,7 +18,7 @@ animations = [{
 }],
 "loop": true,
 "name": &"idle",
-"speed": 5.0
+"speed": 4.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -29,7 +29,7 @@ animations = [{
 }],
 "loop": true,
 "name": &"move",
-"speed": 10.0
+"speed": 8.0
 }]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_14u3r"]
@@ -52,7 +52,7 @@ properties/3/path = NodePath(".:direction")
 properties/3/spawn = true
 properties/3/replication_mode = 1
 
-[node name="Knight" type="CharacterBody2D" unique_id=892979916 groups=["Knight"]]
+[node name="Knight" type="CharacterBody2D" unique_id=892979916 groups=["Carrier", "Knight"]]
 collision_layer = 2
 script = ExtResource("1_5fsgc")
 
@@ -74,3 +74,5 @@ shape = SubResource("RectangleShape2D_9jnln")
 replication_config = SubResource("SceneReplicationConfig_5fsgc")
 
 [node name="MatchVisibility" parent="." unique_id=459758655 instance=ExtResource("6_swm0g")]
+
+[connection signal="area_entered" from="Hitbox" to="." method="_on_hitbox_area_entered"]

@@ -3,8 +3,8 @@
 # server never collide with each other (tiles, bodies and areas included, even ones added later)
 extends SubViewportContainer
 
-
 signal exit_requested
+signal door_entered
 
 var match_id = null
 
@@ -19,6 +19,7 @@ const SPAWN_RADIUS = 128.0
 const SPAWN_ATTEMPTS = 100
 
 var state = State.VOID
+var level = 1
 var score = 0
 
 func get_knights_for_peer(peer_id):
@@ -94,6 +95,19 @@ func _process(_delta: float) -> void:
 		if $World/Map.get_map_center().distance_to(gosoh.global_position) > $World/Map.get_map_size().x * 2:
 			gosoh.queue_free()
 
+	# bounce a wandering door
+	var map_start = $World/Map.get_map_origin()
+	var map_end = map_start + $World/Map.get_map_size()
+	for door in NodeUtils.get_nodes_in_group_for_node(self, "Door"):
+		if door.center.x <= map_start.x:
+			door.velocity.x = abs(door.velocity.x)
+		elif door.center.x >= map_end.x:
+			door.velocity.x = -abs(door.velocity.x)
+		if door.center.y <= map_start.y:
+			door.velocity.y = abs(door.velocity.y)
+		elif door.center.y >= map_end.y:
+			door.velocity.y = -abs(door.velocity.y)
+
 func _input(event):
 	if event is InputEventJoypadButton:
 		if event.button_index == JOY_BUTTON_START:
@@ -115,6 +129,25 @@ func _input(event):
 func announce_start_game(random_seed, _peers):
 	state = State.STARTING
 	$World/Map.init(random_seed)
+
+	if not multiplayer.is_server():
+		return
+
+	# a new level - clear out the all objects from the last level except the Knights
+	for group in ["Key", "Door", "Gosoh"]:
+		for node in NodeUtils.get_nodes_in_group_for_node(self, group):
+			node.queue_free()
+
+	var key = load("res://scenes/key.tscn").instantiate()
+	key.global_position = $World/Map.get_random_ground_position()
+	$World/Replicated.add_child(key, true)
+
+	var door = load("res://scenes/door.tscn").instantiate()
+	door.init($World/Map.get_random_ground_position())
+	$World/Replicated.add_child(door, true)
+
+	for knight in NodeUtils.get_nodes_in_group_for_node(self, "Knight"):
+		knight.position = get_spawn_position_for_peer(knight.peer_id)
 
 @rpc("any_peer", "call_local", "reliable")
 func request_spawn_knight(device_id):
@@ -143,6 +176,7 @@ func request_spawn_knight(device_id):
 
 	var knight = load("res://scenes/knight.tscn").instantiate()
 	knight.init(peer_id, device_id, get_spawn_position_for_peer(peer_id))
+	knight.entered_door.connect(_on_entered_door, CONNECT_DEFERRED)
 	$World/Replicated.add_child(knight, true)
 
 func _on_gosoh_timer_timeout() -> void:
@@ -151,7 +185,7 @@ func _on_gosoh_timer_timeout() -> void:
 
 	var gosoh = load("res://scenes/gosoh.tscn").instantiate()
 	var initial_global_position = get_random_position_around_map()
-	var initial_velocity = (get_random_position_in_map() - initial_global_position).normalized() * 100.0
+	var initial_velocity = (get_random_position_in_map() - initial_global_position).normalized() * 50.0
 	gosoh.init(initial_global_position, initial_velocity)
 	gosoh.killed.connect(_on_gosoh_killed)
 	$World/Replicated.add_child(gosoh, true)
@@ -167,6 +201,19 @@ func _on_gosoh_killed():
 		announce_update_score.rpc_id(peer, score)
 
 	announce_update_score(score)
+
+func _on_entered_door():
+	if not multiplayer.is_server():
+		return
+
+	level += 1
+	for peer in NodeUtils.get_first_ancestor_in_group_for_node(self, "App").get_peer_ids_for_match(match_id):
+		if peer == 1:
+			continue
+		announce_update_level.rpc_id(peer, level)
+	announce_update_level(level)
+
+	emit_signal("door_entered")
 
 func get_random_position_in_map() -> Vector2:
 	var size = $World/Map.get_map_size()
@@ -209,4 +256,10 @@ func get_random_position_around_map() -> Vector2:
 @rpc("authority", "reliable")
 func announce_update_score(new_score: int) -> void:
 	score = new_score
-	$World/CanvasLayer/MarginContainer/ScoreLabel.text = "SCORE: %d" % score
+	$World/CanvasLayer/MarginContainer/VBoxContainer/ScoreLabel.text = "SCORE: %d" % score
+
+
+@rpc("authority", "reliable")
+func announce_update_level(new_level: int) -> void:
+	level = new_level
+	$World/CanvasLayer/MarginContainer/VBoxContainer/LevelLabel.text = "LEVEL: %d" % level

@@ -316,6 +316,7 @@ func announce_boot_arena(match_id):
 	arena.name = "Arena_%d" % match_id
 	$Matches.add_child(arena, true)
 	arena.exit_requested.connect(_on_arena_exit_requested.bind(arena))
+	arena.door_entered.connect(_on_arena_door_entered.bind(arena))
 
 	if multiplayer.is_server():
 		mark_match_ready_for_peer(multiplayer.get_unique_id(), match_id)
@@ -357,6 +358,7 @@ func mark_match_ready_for_peer(peer_id, match_id):
 		if peer_id != 1 and multiplayer.get_peers().has(peer_id):
 			arena.announce_start_game.rpc_id(peer_id, random_seed, peers)
 			arena.announce_update_score.rpc_id(peer_id, arena.score)
+			arena.announce_update_level.rpc_id(peer_id, arena.level)
 		return
 
 	for peer in peers:
@@ -382,6 +384,22 @@ func _on_arena_exit_requested(arena):
 		remove_peer_from_match(multiplayer.get_unique_id())
 	else:
 		request_leave_match.rpc_id(1, arena.match_id)
+
+func _on_arena_door_entered(arena):
+	if not multiplayer.is_server():
+		return
+
+	var random_seed = rng.randi()
+	# late joiners get this seed in mark_match_ready_for_peer, so they land on the current level
+	matches[arena.match_id].seed = random_seed
+	var peers = matches[arena.match_id].peers
+
+	for peer_id in get_peer_ids_for_match(arena.match_id):
+		if peer_id == 1:
+			continue
+		arena.announce_start_game.rpc_id(peer_id, random_seed, peers)
+
+	arena.announce_start_game(random_seed, peers)
 
 @rpc("any_peer", "reliable")
 func request_leave_match(match_id):

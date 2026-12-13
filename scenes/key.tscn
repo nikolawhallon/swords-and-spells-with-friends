@@ -1,0 +1,53 @@
+[gd_scene format=3 uid="uid://dkvvswnec0fqc"]
+
+[ext_resource type="Script" uid="uid://bktem28hvefyb" path="res://scenes/key.gd" id="1_b4qnb"]
+[ext_resource type="Texture2D" uid="uid://bqu1uh4c5mprh" path="res://assets/key/key-1.png" id="1_brs3p"]
+[ext_resource type="Texture2D" uid="uid://t7b0v8ogbob3" path="res://assets/key/key-2.png" id="2_jcln5"]
+[ext_resource type="Texture2D" uid="uid://cirmrp3u18dxr" path="res://assets/key/key-3.png" id="3_b4qnb"]
+[ext_resource type="Texture2D" uid="uid://c7xeh2d4j0ae2" path="res://assets/key/key-4.png" id="4_6t41w"]
+[ext_resource type="PackedScene" uid="uid://crfcwsne50c0c" path="res://scenes/helpers/match_visibility.tscn" id="5_jcln5"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_ljj5h"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_brs3p")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_jcln5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_b4qnb")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_6t41w")
+}],
+"loop": true,
+"name": &"default",
+"speed": 5.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_upbuq"]
+size = Vector2(8, 8)
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_b4qnb"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+
+[node name="Key" type="Area2D" unique_id=1878887753 groups=["Key"]]
+collision_layer = 4
+collision_mask = 4
+script = ExtResource("1_b4qnb")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1833497592]
+sprite_frames = SubResource("SpriteFrames_ljj5h")
+autoplay = "default"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=611250232]
+shape = SubResource("RectangleShape2D_upbuq")
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=641850955]
+replication_config = SubResource("SceneReplicationConfig_b4qnb")
+
+[node name="MatchVisibility" parent="." unique_id=459758655 instance=ExtResource("5_jcln5")]
