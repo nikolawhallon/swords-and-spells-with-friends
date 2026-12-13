@@ -1,0 +1,66 @@
+[gd_scene format=3 uid="uid://7c4e26s166id"]
+
+[ext_resource type="Script" uid="uid://b7csji5i0afye" path="res://scenes/body_dweller.gd" id="1_puxsv"]
+[ext_resource type="Texture2D" uid="uid://cn62yqrstnsbd" path="res://assets/blofire/blofire-1.png" id="2_puxsv"]
+[ext_resource type="Texture2D" uid="uid://ygk7f4w8dyqb" path="res://assets/blofire/blofire-2.png" id="3_vir66"]
+[ext_resource type="PackedScene" uid="uid://crfcwsne50c0c" path="res://scenes/helpers/match_visibility.tscn" id="4_xxlpj"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_apxhd"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_puxsv")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_vir66")
+}],
+"loop": true,
+"name": &"default",
+"speed": 3.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pywx0"]
+size = Vector2(7, 7)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_171q0"]
+size = Vector2(8, 8)
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_5bwqt"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath("AnimatedSprite2D:flip_h")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+
+[node name="Blofire" type="CharacterBody2D" unique_id=1933984540 groups=["Dweller"]]
+collision_layer = 2
+collision_mask = 9
+script = ExtResource("1_puxsv")
+speed = 13.0
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=727197179]
+sprite_frames = SubResource("SpriteFrames_apxhd")
+autoplay = "default"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=397106301]
+shape = SubResource("RectangleShape2D_pywx0")
+
+[node name="Hitbox" type="Area2D" parent="." unique_id=1243063214]
+collision_layer = 4
+collision_mask = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=1527444569]
+shape = SubResource("RectangleShape2D_171q0")
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=124579553]
+replication_config = SubResource("SceneReplicationConfig_5bwqt")
+
+[node name="MatchVisibility" parent="." unique_id=459758655 instance=ExtResource("4_xxlpj")]
+
+[node name="TargetTimer" type="Timer" parent="." unique_id=1309714545]
+wait_time = 2.0
+autostart = true
+
+[connection signal="area_entered" from="Hitbox" to="." method="_on_hitbox_area_entered"]
+[connection signal="timeout" from="TargetTimer" to="." method="_on_target_timer_timeout"]

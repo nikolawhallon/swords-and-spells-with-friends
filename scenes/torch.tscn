@@ -1,0 +1,62 @@
+[gd_scene format=3 uid="uid://dh8b6wjwoeadm"]
+
+[ext_resource type="Shader" uid="uid://bmeejl46mixeh" path="res://scenes/shaders/torch.gdshader" id="1_gybtl"]
+[ext_resource type="Texture2D" uid="uid://5iv4mn7fscmi" path="res://assets/torch/torch-1.png" id="1_ktql7"]
+[ext_resource type="Texture2D" uid="uid://bd4e1mlymurit" path="res://assets/torch/torch-2.png" id="2_gybtl"]
+[ext_resource type="Texture2D" uid="uid://ueooheey4m6s" path="res://assets/torch/torch-3.png" id="3_21l5o"]
+[ext_resource type="Texture2D" uid="uid://bgk0yu5thq338" path="res://assets/torch/torch-4.png" id="4_wjrvc"]
+[ext_resource type="PackedScene" uid="uid://crfcwsne50c0c" path="res://scenes/helpers/match_visibility.tscn" id="6_etrdt"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_owu7s"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_ktql7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_gybtl")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_21l5o")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_wjrvc")
+}],
+"loop": true,
+"name": &"default",
+"speed": 10.0
+}]
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_3pjs8"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 2
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ktql7"]
+shader = ExtResource("1_gybtl")
+shader_parameter/size = 40.0
+shader_parameter/pal0 = Color(0.494, 0.145, 0.325, 1)
+shader_parameter/pal1 = Color(1, 0, 0.302, 1)
+
+[node name="Torch" type="AnimatedSprite2D" unique_id=559363496 groups=["Torch"]]
+sprite_frames = SubResource("SpriteFrames_owu7s")
+autoplay = "default"
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=1265256368]
+replication_config = SubResource("SceneReplicationConfig_3pjs8")
+
+[node name="MatchVisibility" parent="." unique_id=459758655 instance=ExtResource("6_etrdt")]
+
+[node name="BackBufferCopy" type="BackBufferCopy" parent="." unique_id=343581914]
+show_behind_parent = true
+z_index = -1
+copy_mode = 2
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=1374380134]
+show_behind_parent = true
+z_index = -1
+material = SubResource("ShaderMaterial_ktql7")
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0

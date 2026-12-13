@@ -224,19 +224,26 @@ func _on_hitbox_area_entered(area: Area2D) -> void:
 					slot.item = null
 					emit_signal("entered_door")
 
-	if area.is_in_group("Dweller") and health > 0:
+	# there are two types of Dwellers - area (don't need move_and_slide) and body (do need move_and_slide)
+	var is_area_dweller = area.is_in_group("Dweller")
+	var is_body_dweller = area.get_parent().is_in_group("Dweller")
+	if (is_area_dweller or is_body_dweller) and health > 0:
+		var dweller = area if area.is_in_group("Dweller") else area.get_parent()
 		health -= 1
-		var collision_direction = (area.global_position - global_position).normalized()
+		var collision_direction = (dweller.global_position - global_position).normalized()
 		move_and_collide(-4.0 * collision_direction)
-		area.global_position += 4.0 * collision_direction
-		area.target = null
+		if is_area_dweller:
+			dweller.global_position += 4.0 * collision_direction
+		if is_body_dweller:
+			dweller.move_and_collide(4.0 * collision_direction)
+		dweller.target = null
 
 		if health == 0:
 			# TODO: extract this into a "die" function
 			for slot in item_slots:
 				slot.item = null
 			var arena = NodeUtils.get_first_ancestor_in_group_for_node(self, "Arena")
-			for dweller in NodeUtils.get_nodes_in_group_for_node(arena, "Dweller"):
-				if dweller.target == self:
-					dweller.target = null
+			for other_dweller in NodeUtils.get_nodes_in_group_for_node(arena, "Dweller"):
+				if other_dweller.target == self:
+					other_dweller.target = null
 			emit_signal("killed")

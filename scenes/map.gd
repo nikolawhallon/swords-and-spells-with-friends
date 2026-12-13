@@ -6,11 +6,19 @@ extends TileMapLayer
 const GROUND := 0
 const WALL := 1
 const DECORATION := 2
+const PIPE_LEFT := 3
+const PIPE_RIGHT := 4
+const PIPE_UP := 5
+const PIPE_DOWN := 6
 
 const TILE_SOURCE_ID := 0
 const GROUND_ATLAS_COORDS := Vector2i(0, 0)
 const WALL_ATLAS_COORDS := Vector2i(1, 0)
 const DECORATION_ATLAS_COORDS := Vector2i(2, 0)
+const PIPE_LEFT_ATLAS_COORDS := Vector2i(3, 0)
+const PIPE_RIGHT_ATLAS_COORDS := Vector2i(4, 0)
+const PIPE_UP_ATLAS_COORDS := Vector2i(5, 0)
+const PIPE_DOWN_ATLAS_COORDS := Vector2i(6, 0)
 
 var map_data: Array = []
 var rng := RandomNumberGenerator.new()
@@ -36,6 +44,23 @@ func get_random_ground_position():
 		var pos = Vector2i(randi_range(1, mapw - 1), randi_range(1, maph - 1))
 		if is_floor(map_data[pos.x][pos.y]):
 			return to_global(map_to_local(pos))
+
+func place_pipe():
+	while true:
+		var pos = Vector2i(rng.randi_range(1, mapw - 1), rng.randi_range(1, maph - 1))
+		if map_data[pos.x][pos.y] == WALL:
+			if is_floor(map_data[pos.x - 1][pos.y]):
+				map_data[pos.x][pos.y] = PIPE_LEFT
+				return
+			if is_floor(map_data[pos.x + 1][pos.y]):
+				map_data[pos.x][pos.y] = PIPE_RIGHT
+				return
+			if is_floor(map_data[pos.x][pos.y -1]):
+				map_data[pos.x][pos.y] = PIPE_UP
+				return
+			if is_floor(map_data[pos.x][pos.y + 1]):
+				map_data[pos.x][pos.y] = PIPE_DOWN
+				return
 
 func init(random_seed):
 	rng.seed = random_seed
@@ -95,6 +120,9 @@ func init(random_seed):
 				]
 				for p in points:
 					decorate(p)
+
+	for i in 12:
+		place_pipe()
 
 	apply_to_tilemap()
 
@@ -174,5 +202,13 @@ func apply_to_tilemap() -> void:
 					atlas_coords = DECORATION_ATLAS_COORDS
 				GROUND:
 					atlas_coords = GROUND_ATLAS_COORDS
+				PIPE_LEFT:
+					atlas_coords = PIPE_LEFT_ATLAS_COORDS
+				PIPE_RIGHT:
+					atlas_coords = PIPE_RIGHT_ATLAS_COORDS
+				PIPE_UP:
+					atlas_coords = PIPE_UP_ATLAS_COORDS
+				PIPE_DOWN:
+					atlas_coords = PIPE_DOWN_ATLAS_COORDS
 
 			self.set_cell(Vector2i(x, y), TILE_SOURCE_ID, atlas_coords)

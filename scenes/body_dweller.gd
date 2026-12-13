@@ -1,18 +1,14 @@
-extends Area2D
+extends CharacterBody2D
 
 signal killed
 
-var speed = 50.0
-var velocity = Vector2.ZERO
+@export var speed = 50.0
 var target = null
 
 func init(initial_global_position):
 	global_position = initial_global_position
 
-func _ready():
-	$AnimatedSprite2D.play("default")
-
-func _process(delta):
+func _physics_process(delta):
 	if not multiplayer.is_server():
 		return
 
@@ -21,9 +17,14 @@ func _process(delta):
 		return
 
 	velocity = speed * (target.global_position - global_position).normalized()
-	position += velocity * delta
+	move_and_slide()
 
-func _on_area_shape_entered(area_rid: RID, area: Area2D, area_shape_index: int, local_shape_index: int) -> void:
+	if velocity.x < 0.0:
+		$AnimatedSprite2D.flip_h = true
+	elif velocity.x > 0.0:
+		$AnimatedSprite2D.flip_h = false
+
+func _on_hitbox_area_entered(area: Area2D) -> void:
 	if not multiplayer.is_server():
 		return
 

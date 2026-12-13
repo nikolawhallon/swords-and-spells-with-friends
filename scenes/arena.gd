@@ -16,7 +16,7 @@ enum State {
 	GAME_OVER
 }
 
-const SPAWN_RADIUS = 128.0
+const SPAWN_RADIUS = 64.0
 const SPAWN_ATTEMPTS = 100
 
 var state = State.VOID
@@ -195,7 +195,7 @@ func announce_start_game(random_seed, peers):
 		return
 
 	# a new level - clear out the all objects from the last level except the Knights
-	for group in ["Key", "Door", "Gosoh"]:
+	for group in ["Key", "Door", "Dweller", "DwellerSpawner", "Torch"]:
 		for node in NodeUtils.get_nodes_in_group_for_node(self, group):
 			node.queue_free()
 
@@ -206,6 +206,33 @@ func announce_start_game(random_seed, peers):
 	var door = load("res://scenes/door.tscn").instantiate()
 	door.init($World/Map.get_random_ground_position())
 	$World/Replicated.add_child(door, true)
+
+	for i in 12:
+		var dweller_spawner = load("res://scenes/cursed_torch.tscn").instantiate()
+		dweller_spawner.global_position = $World/Map.get_random_ground_position()
+		$World/Replicated.add_child(dweller_spawner, true)
+
+	for pipe_tile in $World/Map.get_used_cells_by_id($World/Map.TILE_SOURCE_ID, $World/Map.PIPE_LEFT_ATLAS_COORDS):
+		var dweller_spawner = load("res://scenes/pipe.tscn").instantiate()
+		dweller_spawner.global_position = $World/Map.map_to_local(pipe_tile)
+		$World/Replicated.add_child(dweller_spawner, true)
+	for pipe_tile in $World/Map.get_used_cells_by_id($World/Map.TILE_SOURCE_ID, $World/Map.PIPE_RIGHT_ATLAS_COORDS):
+		var dweller_spawner = load("res://scenes/pipe.tscn").instantiate()
+		dweller_spawner.global_position = $World/Map.map_to_local(pipe_tile)
+		$World/Replicated.add_child(dweller_spawner, true)
+	for pipe_tile in $World/Map.get_used_cells_by_id($World/Map.TILE_SOURCE_ID, $World/Map.PIPE_UP_ATLAS_COORDS):
+		var dweller_spawner = load("res://scenes/pipe.tscn").instantiate()
+		dweller_spawner.global_position = $World/Map.map_to_local(pipe_tile)
+		$World/Replicated.add_child(dweller_spawner, true)
+	for pipe_tile in $World/Map.get_used_cells_by_id($World/Map.TILE_SOURCE_ID, $World/Map.PIPE_DOWN_ATLAS_COORDS):
+		var dweller_spawner = load("res://scenes/pipe.tscn").instantiate()
+		dweller_spawner.global_position = $World/Map.map_to_local(pipe_tile)
+		$World/Replicated.add_child(dweller_spawner, true)
+
+	for i in 12:
+		var torch = load("res://scenes/torch.tscn").instantiate()
+		torch.global_position = $World/Map.get_random_ground_position()
+		$World/Replicated.add_child(torch, true)
 
 	var knights = NodeUtils.get_nodes_in_group_for_node(self, "Knight")
 	for knight in knights:
@@ -267,16 +294,32 @@ func _on_gosoh_timer_timeout() -> void:
 	if not multiplayer.is_server():
 		return
 
-	var gosoh = load("res://scenes/gosoh.tscn").instantiate()
+	var dweller = load("res://scenes/gosoh.tscn").instantiate()
 	var initial_global_position = get_random_position_around_map()
-	gosoh.init(initial_global_position)
-	gosoh.killed.connect(_on_gosoh_killed)
+	dweller.init(initial_global_position)
+	dweller.killed.connect(_on_dweller_killed)
 	var living_knights = get_living_knights()
 	if not living_knights.is_empty():
-		gosoh.target = living_knights.pick_random()
-	$World/Replicated.add_child(gosoh, true)
+		dweller.target = living_knights.pick_random()
+	$World/Replicated.add_child(dweller, true)
 
-func _on_gosoh_killed():
+
+func _on_skele_timer_timeout() -> void:
+	if not multiplayer.is_server():
+		return
+
+	var dweller = load("res://scenes/skele.tscn").instantiate()
+	var initial_global_position = get_random_ground_position_outside_all_views()
+	if initial_global_position == null:
+		return
+	dweller.init(initial_global_position)
+	dweller.killed.connect(_on_dweller_killed)
+	var living_knights = get_living_knights()
+	if not living_knights.is_empty():
+		dweller.target = living_knights.pick_random()
+	$World/Replicated.add_child(dweller, true)
+
+func _on_dweller_killed():
 	if not multiplayer.is_server():
 		return
 
@@ -342,6 +385,20 @@ func get_random_position_around_map() -> Vector2:
 			)
 
 	return origin
+
+func get_random_ground_position_outside_all_views():
+	for i in SPAWN_ATTEMPTS:
+		var pos = $World/Map.get_random_ground_position()
+		var pos_in_some_view = false
+		for view in NodeUtils.get_nodes_in_group_for_node(self, "View"):
+			if view.get_rect().has_point(pos):
+				pos_in_some_view = true
+				break
+		if pos_in_some_view:
+			continue
+		else:
+			return pos
+	return null
 
 @rpc("authority", "reliable")
 func announce_update_score(new_score: int) -> void:
