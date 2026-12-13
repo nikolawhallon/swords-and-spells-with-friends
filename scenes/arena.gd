@@ -207,9 +207,17 @@ func announce_start_game(random_seed, peers):
 	door.init($World/Map.get_random_ground_position())
 	$World/Replicated.add_child(door, true)
 
-	for knight in NodeUtils.get_nodes_in_group_for_node(self, "Knight"):
-		knight.position = get_spawn_position_for_peer(knight.peer_id)
+	var knights = NodeUtils.get_nodes_in_group_for_node(self, "Knight")
+	for knight in knights:
 		knight.health = knight.max_health
+
+	# the first Knight lands anywhere, then every View moves onto it, so everyone else spawns around it
+	if not knights.is_empty():
+		knights[0].position = $World/Map.get_random_ground_position()
+		for view in NodeUtils.get_nodes_in_group_for_node(self, "View"):
+			view.position = knights[0].position
+		for knight in knights.slice(1):
+			knight.position = get_spawn_position_for_peer(knight.peer_id)
 
 	for view in NodeUtils.get_nodes_in_group_for_node(self, "View"):
 		var center = get_knight_center_for_peer(view.peer_id)
