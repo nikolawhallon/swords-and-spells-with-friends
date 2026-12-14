@@ -58,7 +58,7 @@ func _draw():
 	var slice = Geometry2D.clip_polygons(tri, clip)
 
 	for p in slice:
-		draw_colored_polygon(p, Color("29adff"))
+		draw_colored_polygon(p, Color("29ADFF"))
 
 		var wind_tri = PackedVector2Array([Vector2(-16 + offset, -14), Vector2(0 + offset, 0), Vector2(-16 + offset, 14)])
 		var wind_clip = PackedVector2Array([Vector2(-16 + offset, -14), Vector2(-4 + offset, 0), Vector2(-16 + offset, 14)])
@@ -69,7 +69,7 @@ func _draw():
 			for r in wind_slice_slice:
 				if Geometry2D.triangulate_polygon(r).is_empty():
 					continue
-				draw_colored_polygon(r, Color("fff1e8"))
+				draw_colored_polygon(r, Color("FFF1E8"))
 
 func _on_pop_up_timer_timeout() -> void:
 	if not multiplayer.is_server():

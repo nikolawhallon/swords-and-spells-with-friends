@@ -32,6 +32,8 @@ var score = 0:
 		if is_node_ready():
 			$World/CanvasLayer/MarginContainer/VBoxContainer/ScoreLabel.text = "SCORE: %d" % score
 
+var stacked_menu = null
+
 func get_view_for_peer(peer_id):
 	return $World/Replicated.get_node_or_null("View_%d" % peer_id)
 
@@ -171,10 +173,22 @@ func clamp_view_to_map(view):
 	view.position = view.position.clamp(map_start + half, map_end - half)
 
 func _input(event):
-	if event is InputEventJoypadButton:
+	if event is InputEventJoypadButton and event.pressed:
 		if event.button_index == JOY_BUTTON_START:
 			for knight in NodeUtils.get_nodes_in_group_for_node(self, "Knight"):
 				if knight.device_id == event.device and knight.peer_id == multiplayer.get_unique_id():
+					# TODO: make this work for the keyboard too
+					if is_instance_valid(stacked_menu):
+						stacked_menu.queue_free()
+						stacked_menu = null
+					else:
+						stacked_menu = load("res://scenes/menus/stacked_menu.tscn").instantiate()
+						stacked_menu.ui_cancel_pressed.connect(_on_stacked_menu_ui_cancel_pressed)
+						stacked_menu.command.connect(_on_stacked_menu_command)
+						add_child(stacked_menu, true)
+						stacked_menu.init(knight.device_id)
+						stacked_menu.push_menu(load("res://scenes/menus/in_game_menu.tscn"), null)
+						
 					return
 
 			request_spawn_knight.rpc_id(1, event.device)
@@ -182,10 +196,22 @@ func _input(event):
 	if event is InputEventKey and event.is_pressed():
 		if event.keycode == KEY_ENTER:
 			for knight in NodeUtils.get_nodes_in_group_for_node(self, "Knight"):
-				if knight.device_id == -1 and knight.peer_id == multiplayer.get_unique_id():
+				if knight.device_id == event.device and knight.peer_id == multiplayer.get_unique_id():
+
 					return
 
-			request_spawn_knight.rpc_id(1, -1)
+			request_spawn_knight.rpc_id(1, event.device)
+
+func _on_stacked_menu_ui_cancel_pressed():
+	if is_instance_valid(stacked_menu):
+		stacked_menu.queue_free()
+		stacked_menu = null
+
+func _on_stacked_menu_command(command):
+	if is_instance_valid(stacked_menu):
+		stacked_menu.queue_free()
+		stacked_menu = null
+		request_process_command.rpc_id(1, command)
 
 # why is _peers never used?
 @rpc("authority", "reliable")
@@ -301,6 +327,32 @@ func request_spawn_knight(device_id):
 	knight.entered_door.connect(_on_knight_entered_door, CONNECT_DEFERRED)
 	knight.killed.connect(_on_knight_killed, CONNECT_DEFERRED)
 	$World/Replicated.add_child(knight, true)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func request_process_command(command):
+	if not multiplayer.is_server():
+		return
+
+	if state != State.PLAYING:
+		return
+
+	var peer_id = multiplayer.get_remote_sender_id()
+
+	var knights_for_peer = get_knights_for_peer(peer_id)
+
+	for knight in knights_for_peer:
+		if knight.device_id == command.device_id:
+			match command.verb:
+				"DROP":
+					match command.object:
+						"KEY":
+							for slot in knight.item_slots:
+								if is_instance_valid(slot.item) and slot.item.is_in_group("Key"):
+									# TODO: rename all those "collision_direction"s "recoil_direction"
+									var recoil_direction = (knight.global_position - slot.item.global_position).normalized()
+									slot.item.global_position -= 8.0 * recoil_direction
+									slot.item = null
 
 func _on_gosoh_timer_timeout() -> void:
 	if not multiplayer.is_server():

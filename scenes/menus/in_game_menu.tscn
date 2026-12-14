@@ -1,0 +1,67 @@
+[gd_scene format=3 uid="uid://bgl5jdl3eflao"]
+
+[ext_resource type="Script" uid="uid://dhhucd5qavy00" path="res://scenes/menus/in_game_menu.gd" id="1_j7b2m"]
+[ext_resource type="Theme" uid="uid://c2xdl1m41iqqa" path="res://resources/ui_theme.tres" id="1_vtre3"]
+[ext_resource type="Shader" uid="uid://dqdohgmd2nehu" path="res://scenes/shaders/shadow.gdshader" id="3_vtre3"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vtre3"]
+shader = ExtResource("3_vtre3")
+shader_parameter/pal0 = Color(0, 0, 0, 1)
+shader_parameter/pal1 = Color(0.114, 0.169, 0.325, 1)
+shader_parameter/pal2 = Color(0.373, 0.341, 0.31, 1)
+shader_parameter/pal3 = Color(0.761, 0.765, 0.78, 1)
+shader_parameter/pal4 = Color(0.114, 0.169, 0.325, 1)
+shader_parameter/pal5 = Color(0.114, 0.169, 0.325, 1)
+shader_parameter/pal6 = Color(0.114, 0.169, 0.325, 1)
+shader_parameter/pal7 = Color(0.114, 0.169, 0.325, 1)
+shader_parameter/pal8 = Color(0.494, 0.145, 0.325, 1)
+shader_parameter/pal9 = Color(0.494, 0.145, 0.325, 1)
+shader_parameter/pal10 = Color(0.671, 0.322, 0.212, 1)
+shader_parameter/pal11 = Color(0.671, 0.322, 0.212, 1)
+shader_parameter/pal12 = Color(0.373, 0.341, 0.31, 1)
+shader_parameter/pal13 = Color(0, 0, 0, 1)
+
+[node name="InGameMenu" type="Control" unique_id=184319671]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_vtre3")
+script = ExtResource("1_j7b2m")
+
+[node name="OuterContainer" type="MarginContainer" parent="." unique_id=622489505]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -112.0
+offset_top = -12.0
+offset_right = 128.0
+offset_bottom = 28.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ColorRect" type="ColorRect" parent="OuterContainer" unique_id=373906791]
+material = SubResource("ShaderMaterial_vtre3")
+layout_mode = 2
+
+[node name="InnerContainer" type="MarginContainer" parent="OuterContainer" unique_id=606263063]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="LabelAndButtons" type="VBoxContainer" parent="OuterContainer/InnerContainer" unique_id=1667767117]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="OuterContainer/InnerContainer/LabelAndButtons" unique_id=417694797]
+layout_mode = 2
+text = "MENU"
+
+[node name="Buttons" type="VBoxContainer" parent="OuterContainer/InnerContainer/LabelAndButtons" unique_id=1472562594]
+layout_mode = 2

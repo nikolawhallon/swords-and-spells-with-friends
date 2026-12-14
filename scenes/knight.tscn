@@ -100,7 +100,7 @@ replication_config = SubResource("SceneReplicationConfig_5fsgc")
 [node name="MatchVisibility" parent="." unique_id=459758655 instance=ExtResource("6_swm0g")]
 
 [node name="WindCut" parent="." unique_id=683516798 instance=ExtResource("7_k2txo")]
-position = Vector2(10, 0)
+position = Vector2(12, 0)
 
 [node name="Sword" parent="." unique_id=57290248 instance=ExtResource("8_mvyd6")]
 position = Vector2(8, 0)

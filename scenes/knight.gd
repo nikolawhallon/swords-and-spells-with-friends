@@ -10,12 +10,12 @@ const SPEED = 50.0
 @export var direction = Vector2.ZERO
 @export var rolling = false
 var rolling_angular_speed = 20
-var item_slots = [
+@export var item_slots = [
 	{"offset" = Vector2(8, -8), "item" = null}
 ]
 var camera_vote = Vector2.ZERO
 
-var max_health = 3
+@export var max_health = 3
 @export var health = 3:
 	set(value):
 		health = value
@@ -62,22 +62,25 @@ func _physics_process(delta: float) -> void:
 		$AnimatedSprite2D.flip_h = false
 
 	if rolling:
+		if $AnimatedSprite2D.material == null:
+			$AnimatedSprite2D.material = load("res://resources/white_flash_material.tres")
 		if $AnimatedSprite2D.flip_h:
 			$AnimatedSprite2D.rotation -= delta * rolling_angular_speed
 		else:
 			$AnimatedSprite2D.rotation += delta * rolling_angular_speed
 	else:
+		if $AnimatedSprite2D.material != null:
+			$AnimatedSprite2D.material = null
 		$AnimatedSprite2D.rotation = 0
 
 	if multiplayer.get_unique_id() == peer_id:
 		if not rolling:
-			if device_id == -1:
+			if device_id == 0:
 				if Input.is_key_pressed(KEY_SHIFT):
 					request_start_roll.rpc_id(1)
-			else:
-				if (Input.get_joy_axis(device_id, JOY_AXIS_TRIGGER_RIGHT) > 0.5 or
-					Input.get_joy_axis(device_id, JOY_AXIS_TRIGGER_LEFT) > 0.5):
-						request_start_roll.rpc_id(1)
+			if (Input.get_joy_axis(device_id, JOY_AXIS_TRIGGER_RIGHT) > 0.5 or
+				Input.get_joy_axis(device_id, JOY_AXIS_TRIGGER_LEFT) > 0.5):
+					request_start_roll.rpc_id(1)
 
 		var new_direction = calculate_new_direction()
 
@@ -86,7 +89,7 @@ func _physics_process(delta: float) -> void:
 
 		var should_unsheath = false
 		var unsheath_angle = 0.0
-		if device_id == -1:
+		if device_id == 0:
 			var keyboard_input = Vector2(
 				int(Input.is_key_pressed(KEY_L)) - int(Input.is_key_pressed(KEY_J)),
 				int(Input.is_key_pressed(KEY_K)) - int(Input.is_key_pressed(KEY_I))
@@ -94,17 +97,17 @@ func _physics_process(delta: float) -> void:
 			if keyboard_input != Vector2.ZERO:
 				unsheath_angle = keyboard_input.angle()
 				should_unsheath = true
-		else:
-			var stick = Vector2(
-				Input.get_joy_axis(device_id, JOY_AXIS_RIGHT_X),
-				Input.get_joy_axis(device_id, JOY_AXIS_RIGHT_Y)
-			)
 
-			var deadzone = 0.2
+		var stick = Vector2(
+			Input.get_joy_axis(device_id, JOY_AXIS_RIGHT_X),
+			Input.get_joy_axis(device_id, JOY_AXIS_RIGHT_Y)
+		)
 
-			if stick.length() >= deadzone:
-				unsheath_angle = stick.angle()
-				should_unsheath = true
+		var deadzone = 0.2
+
+		if stick.length() >= deadzone:
+			unsheath_angle = stick.angle()
+			should_unsheath = true
 
 		if should_unsheath:
 			request_unsheath.rpc_id(1, unsheath_angle)
@@ -160,16 +163,11 @@ func _draw():
 		draw_rect(Rect2(-offset + i * 3, -8, 2, 2), color)
 
 func calculate_new_direction():
-	if device_id == -1:
+	if device_id == 0:
 		var keyboard_input = Vector2(
 			int(Input.is_key_pressed(KEY_D)) - int(Input.is_key_pressed(KEY_A)),
 			int(Input.is_key_pressed(KEY_S)) - int(Input.is_key_pressed(KEY_W))
 		)
-
-		if keyboard_input != Vector2.ZERO:
-			return keyboard_input.normalized()
-
-		return Vector2.ZERO
 
 	var stick = Vector2(
 		Input.get_joy_axis(device_id, JOY_AXIS_LEFT_X),
