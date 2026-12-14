@@ -9,6 +9,7 @@ const SPEED = 50.0
 @export var device_id = -1
 @export var direction = Vector2.ZERO
 @export var rolling = false
+var rolling_angular_speed = 20
 var item_slots = [
 	{"offset" = Vector2(8, -8), "item" = null}
 ]
@@ -45,7 +46,7 @@ func _ready():
 
 	sheath()
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if health == 0:
 		camera_vote = Vector2.ZERO
 		return
@@ -59,6 +60,14 @@ func _physics_process(_delta: float) -> void:
 		$AnimatedSprite2D.flip_h = true
 	elif direction.x > 0.0:
 		$AnimatedSprite2D.flip_h = false
+
+	if rolling:
+		if $AnimatedSprite2D.flip_h:
+			$AnimatedSprite2D.rotation -= delta * rolling_angular_speed
+		else:
+			$AnimatedSprite2D.rotation += delta * rolling_angular_speed
+	else:
+		$AnimatedSprite2D.rotation = 0
 
 	if multiplayer.get_unique_id() == peer_id:
 		if not rolling:
