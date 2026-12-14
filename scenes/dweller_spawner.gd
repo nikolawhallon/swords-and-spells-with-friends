@@ -2,6 +2,9 @@ extends AnimatedSprite2D
 
 @export var type = "blofire"
 
+# TODO: note that if a dweller spawner spawned a dweller that is afraid
+# of torch light, it could still target Knights in torch light, which is
+# normally illegal
 func _on_dweller_timer_timeout() -> void:
 	if not multiplayer.is_server():
 		return

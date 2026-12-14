@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://bd4e1mlymurit" path="res://assets/torch/torch-2.png" id="2_gybtl"]
 [ext_resource type="Texture2D" uid="uid://ueooheey4m6s" path="res://assets/torch/torch-3.png" id="3_21l5o"]
 [ext_resource type="Texture2D" uid="uid://bgk0yu5thq338" path="res://assets/torch/torch-4.png" id="4_wjrvc"]
+[ext_resource type="Script" uid="uid://dgei218wkbhxw" path="res://scenes/torch.gd" id="5_gybtl"]
 [ext_resource type="PackedScene" uid="uid://crfcwsne50c0c" path="res://scenes/helpers/match_visibility.tscn" id="6_etrdt"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_owu7s"]
@@ -38,9 +39,13 @@ shader_parameter/size = 40.0
 shader_parameter/pal0 = Color(0.494, 0.145, 0.325, 1)
 shader_parameter/pal1 = Color(1, 0, 0.302, 1)
 
+[sub_resource type="CircleShape2D" id="CircleShape2D_gybtl"]
+radius = 16.0
+
 [node name="Torch" type="AnimatedSprite2D" unique_id=559363496 groups=["Torch"]]
 sprite_frames = SubResource("SpriteFrames_owu7s")
 autoplay = "default"
+script = ExtResource("5_gybtl")
 
 [node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=1265256368]
 replication_config = SubResource("SceneReplicationConfig_3pjs8")
@@ -60,3 +65,13 @@ offset_left = -20.0
 offset_top = -20.0
 offset_right = 20.0
 offset_bottom = 20.0
+
+[node name="Area2D" type="Area2D" parent="." unique_id=414965146]
+collision_layer = 4
+collision_mask = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=390672733]
+shape = SubResource("CircleShape2D_gybtl")
+
+[connection signal="area_entered" from="Area2D" to="." method="_on_area_2d_area_entered"]
+[connection signal="area_exited" from="Area2D" to="." method="_on_area_2d_area_exited"]

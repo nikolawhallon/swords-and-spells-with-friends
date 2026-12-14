@@ -20,11 +20,12 @@ const SPAWN_RADIUS = 64.0
 const SPAWN_ATTEMPTS = 100
 
 var state = State.VOID
-var level = 1:
+var campaign_level_number = 1:
 	set(value):
-		level = value
+		campaign_level_number = value
 		if is_node_ready():
-			$World/CanvasLayer/MarginContainer/VBoxContainer/LevelLabel.text = "LEVEL: %d" % level
+			$World/CanvasLayer/MarginContainer/VBoxContainer/LevelLabel.text = "LEVEL: %d" % campaign_level_number
+
 var score = 0:
 	set(value):
 		score = value
@@ -187,9 +188,9 @@ func _input(event):
 			request_spawn_knight.rpc_id(1, -1)
 
 @rpc("authority", "reliable")
-func announce_start_game(random_seed, peers):
+func announce_start_game(random_seed, level, peers):
 	state = State.STARTING
-	$World/Map.init(random_seed)
+	$World/Map.init(random_seed, level)
 
 	if not multiplayer.is_server():
 		return
@@ -207,7 +208,7 @@ func announce_start_game(random_seed, peers):
 	door.init($World/Map.get_random_ground_position())
 	$World/Replicated.add_child(door, true)
 
-	for i in 12:
+	for i in level.random.cursed_torches:
 		var dweller_spawner = load("res://scenes/cursed_torch.tscn").instantiate()
 		dweller_spawner.global_position = $World/Map.get_random_ground_position()
 		$World/Replicated.add_child(dweller_spawner, true)
@@ -229,10 +230,20 @@ func announce_start_game(random_seed, peers):
 		dweller_spawner.global_position = $World/Map.map_to_local(pipe_tile)
 		$World/Replicated.add_child(dweller_spawner, true)
 
-	for i in 12:
+	for i in level.random.torches:
 		var torch = load("res://scenes/torch.tscn").instantiate()
 		torch.global_position = $World/Map.get_random_ground_position()
 		$World/Replicated.add_child(torch, true)
+
+	if level.spawns.gosohs:
+		$World/GosohTimer.start(level.timers.gosoh)
+	else:
+		$World/GosohTimer.stop()
+
+	if level.spawns.skeles:
+		$World/SkeleTimer.start(level.timers.skele)
+	else:
+		$World/SkeleTimer.stop()
 
 	var knights = NodeUtils.get_nodes_in_group_for_node(self, "Knight")
 	for knight in knights:
@@ -298,11 +309,7 @@ func _on_gosoh_timer_timeout() -> void:
 	var initial_global_position = get_random_position_around_map()
 	dweller.init(initial_global_position)
 	dweller.killed.connect(_on_dweller_killed)
-	var living_knights = get_living_knights()
-	if not living_knights.is_empty():
-		dweller.target = living_knights.pick_random()
 	$World/Replicated.add_child(dweller, true)
-
 
 func _on_skele_timer_timeout() -> void:
 	if not multiplayer.is_server():
@@ -314,9 +321,6 @@ func _on_skele_timer_timeout() -> void:
 		return
 	dweller.init(initial_global_position)
 	dweller.killed.connect(_on_dweller_killed)
-	var living_knights = get_living_knights()
-	if not living_knights.is_empty():
-		dweller.target = living_knights.pick_random()
 	$World/Replicated.add_child(dweller, true)
 
 func _on_dweller_killed():
@@ -333,11 +337,11 @@ func _on_knight_entered_door():
 	if not multiplayer.is_server():
 		return
 
-	level += 1
+	campaign_level_number += 1
 	for peer in NodeUtils.get_first_ancestor_in_group_for_node(self, "App").get_peer_ids_for_match(match_id):
 		if peer == 1:
 			continue
-		announce_update_level.rpc_id(peer, level)
+		announce_update_level.rpc_id(peer, campaign_level_number)
 
 	emit_signal("door_entered")
 
@@ -405,5 +409,5 @@ func announce_update_score(new_score: int) -> void:
 	score = new_score
 
 @rpc("authority", "reliable")
-func announce_update_level(new_level: int) -> void:
-	level = new_level
+func announce_update_level(new_campaign_level_number: int) -> void:
+	campaign_level_number = new_campaign_level_number

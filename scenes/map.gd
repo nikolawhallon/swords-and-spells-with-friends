@@ -62,40 +62,56 @@ func place_pipe():
 				map_data[pos.x][pos.y] = PIPE_DOWN
 				return
 
-func init(random_seed):
+func init(random_seed, level):
 	rng.seed = random_seed
 	map_data = []
-
-	# fill everything with walls
 	for x in range(mapw + 1):
 		map_data.append([])
 		for y in range(maph + 1):
-			map_data[x].append(WALL)
+			map_data[x].append(GROUND)
 
-	# random initial carve
-	for x in range(1, mapw - 1):
-		for y in range(1, maph - 1):
-			if rng.randf() < 0.65:
-				map_data[x][y] = GROUND
+	if level.random.walls:
+		# fill everything with walls
+		for x in range(mapw + 1):
+			for y in range(maph + 1):
+				map_data[x][y] = WALL
 
-	# smooth
-	for i in range(11):
-		var new_map := copy_map_data()
-
+		# random initial carve
 		for x in range(1, mapw - 1):
 			for y in range(1, maph - 1):
-				var n := wall_check(x, y)
-				if n > 4:
-					new_map[x][y] = WALL
-				elif n < 3:
-					new_map[x][y] = GROUND
-				# else leave unchanged
+				if rng.randf() < 0.65:
+					map_data[x][y] = GROUND
 
-		map_data = new_map
+		# smooth
+		for i in range(11):
+			var new_map := copy_map_data()
 
-	# carving and smoothing leave sealed pockets - fill in all but the largest, so anything
-	# spawned on the floor can be reached
-	keep_largest_region()
+			for x in range(1, mapw - 1):
+				for y in range(1, maph - 1):
+					var n := wall_check(x, y)
+					if n > 4:
+						new_map[x][y] = WALL
+					elif n < 3:
+						new_map[x][y] = GROUND
+					# else leave unchanged
+
+			map_data = new_map
+
+		# carving and smoothing leave sealed pockets - fill in all but the largest, so anything
+		# spawned on the floor can be reached
+		keep_largest_region()
+	else:
+		assert(level.map.size() == maph)
+		assert(level.map[0].length() == mapw)
+		for y in level.map.size():
+			for x in level.map[y].size():
+				match level.map[y][x]:
+					".": map_data[x][y] = GROUND
+					"#": map_data[x][y] = WALL
+					"<": map_data[x][y] = PIPE_LEFT
+					">": map_data[x][y] = PIPE_RIGHT
+					"^": map_data[x][y] = PIPE_UP
+					"v": map_data[x][y] = PIPE_DOWN
 
 	# decoration pass
 	for x in range(mapw - 1):
@@ -121,7 +137,7 @@ func init(random_seed):
 				for p in points:
 					decorate(p)
 
-	for i in 12:
+	for i in level.random.pipes:
 		place_pipe()
 
 	apply_to_tilemap()

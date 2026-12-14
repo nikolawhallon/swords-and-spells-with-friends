@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://mvb7g0r1jcoc"]
+
+[ext_resource type="Script" uid="uid://cngviu73vyb0x" path="res://scenes/helpers/levels.gd" id="1_0psll"]
+
+[node name="Levels" type="Node" unique_id=276151004]
+script = ExtResource("1_0psll")

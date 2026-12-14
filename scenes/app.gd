@@ -353,13 +353,14 @@ func mark_match_ready_for_peer(peer_id, match_id):
 
 	var random_seed = matches[match_id]["seed"]
 	var arena = get_arena_by_match_id(match_id)
+	var level = Levels.campaign_levels[(arena.campaign_level_number - 1) % Levels.campaign_levels.size()]
 
 	# a late joiner - the match is already running, so just start it for them
 	if matches[match_id]["state"] == "playing":
 		if peer_id != 1 and multiplayer.get_peers().has(peer_id):
-			arena.announce_start_game.rpc_id(peer_id, random_seed, peers)
+			arena.announce_start_game.rpc_id(peer_id, random_seed, level, peers)
 			arena.announce_update_score.rpc_id(peer_id, arena.score)
-			arena.announce_update_level.rpc_id(peer_id, arena.level)
+			arena.announce_update_level.rpc_id(peer_id, arena.campaign_level_number)
 		return
 
 	for peer in peers:
@@ -376,9 +377,9 @@ func mark_match_ready_for_peer(peer_id, match_id):
 	for id in peer_ids:
 		if id == 1:
 			continue
-		arena.announce_start_game.rpc_id(id, random_seed, peers)
+		arena.announce_start_game.rpc_id(id, random_seed, level, peers)
 
-	arena.announce_start_game(random_seed, peers)
+	arena.announce_start_game(random_seed, level, peers)
 
 func _on_arena_exit_requested(arena):
 	if multiplayer.is_server():
@@ -390,31 +391,34 @@ func _on_arena_door_entered(arena):
 	if not multiplayer.is_server():
 		return
 
+	# late joiners get this seed and level in mark_match_ready_for_peer
+	# so they can generate the current level
 	var random_seed = rng.randi()
-	# late joiners get this seed in mark_match_ready_for_peer, so they land on the current level
+	var level = Levels.campaign_levels[(arena.campaign_level_number - 1) % Levels.campaign_levels.size()]
 	matches[arena.match_id].seed = random_seed
 	var peers = matches[arena.match_id].peers
 
 	for peer_id in get_peer_ids_for_match(arena.match_id):
 		if peer_id == 1:
 			continue
-		arena.announce_start_game.rpc_id(peer_id, random_seed, peers)
+		arena.announce_start_game.rpc_id(peer_id, random_seed, level, peers)
 
-	arena.announce_start_game(random_seed, peers)
+	arena.announce_start_game(random_seed, level, peers)
 
 func _on_arena_all_knights_killed(arena):
 	if not multiplayer.is_server():
 		return
 
 	var random_seed = matches[arena.match_id].seed
+	var level = Levels.campaign_levels[(arena.campaign_level_number - 1) % Levels.campaign_levels.size()]
 	var peers = matches[arena.match_id].peers
 
 	for peer_id in get_peer_ids_for_match(arena.match_id):
 		if peer_id == 1:
 			continue
-		arena.announce_start_game.rpc_id(peer_id, random_seed, peers)
+		arena.announce_start_game.rpc_id(peer_id, random_seed, level, peers)
 
-	arena.announce_start_game(random_seed, peers)
+	arena.announce_start_game(random_seed, level, peers)
 
 @rpc("any_peer", "reliable")
 func request_leave_match(match_id):

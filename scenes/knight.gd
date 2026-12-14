@@ -21,6 +21,8 @@ var max_health = 3
 		if is_node_ready():
 			update_health_visuals()
 
+var in_torch_light = false
+
 func init(initial_peer_id, initial_device_id, initial_global_position):
 	peer_id = initial_peer_id
 	device_id = initial_device_id

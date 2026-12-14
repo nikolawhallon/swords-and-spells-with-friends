@@ -31,11 +31,9 @@ spawn_path = NodePath("../Replicated")
 
 [node name="GosohTimer" type="Timer" parent="World" unique_id=315223487]
 wait_time = 4.0
-autostart = true
 
 [node name="SkeleTimer" type="Timer" parent="World" unique_id=238424343]
 wait_time = 4.0
-autostart = true
 
 [node name="CanvasLayer" type="CanvasLayer" parent="World" unique_id=793026886]
 

@@ -20,7 +20,7 @@ func _process(delta):
 	velocity = speed * (target.global_position - global_position).normalized()
 	position += velocity * delta
 
-func _on_area_shape_entered(area_rid: RID, area: Area2D, area_shape_index: int, local_shape_index: int) -> void:
+func _on_area_entered(area: Area2D) -> void:
 	if not multiplayer.is_server():
 		return
 
@@ -33,8 +33,10 @@ func _on_target_timer_timeout():
 		return
 
 	if not is_instance_valid(target):
-		var arena = NodeUtils.get_first_ancestor_in_group_for_node(self, "Arena")
-		var living_knights = arena.get_living_knights()
-		if living_knights.is_empty():
+		var arena = NodeUtils.get_first_ancestor_in_group_for_node(self, "Arena")		
+		var knights = arena.get_living_knights()
+		if is_in_group("ScaredOfTorchLight"):
+			knights = knights.filter(func(knight): return not knight.in_torch_light)
+		if knights.is_empty():
 			return
-		target = living_knights.pick_random()
+		target = knights.pick_random()
