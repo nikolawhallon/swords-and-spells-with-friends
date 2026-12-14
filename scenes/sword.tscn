@@ -1,18 +1,9 @@
 [gd_scene format=3 uid="uid://c223k7rtmfno5"]
 
 [ext_resource type="Texture2D" uid="uid://chu41sdkj1yla" path="res://assets/sword.png" id="1_n355p"]
-[ext_resource type="PackedScene" uid="uid://crfcwsne50c0c" path="res://scenes/helpers/match_visibility.tscn" id="3_s4ec8"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1yp6w"]
 size = Vector2(8, 8)
-
-[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_n355p"]
-properties/0/path = NodePath(".:position")
-properties/0/spawn = true
-properties/0/replication_mode = 1
-properties/1/path = NodePath(".:rotation")
-properties/1/spawn = true
-properties/1/replication_mode = 1
 
 [node name="Sword" type="Area2D" unique_id=57290248 groups=["Sword"]]
 collision_layer = 4
@@ -23,8 +14,3 @@ texture = ExtResource("1_n355p")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2115119771]
 shape = SubResource("RectangleShape2D_1yp6w")
-
-[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=1354226824]
-replication_config = SubResource("SceneReplicationConfig_n355p")
-
-[node name="MatchVisibility" parent="." unique_id=459758655 instance=ExtResource("3_s4ec8")]

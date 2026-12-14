@@ -1,0 +1,32 @@
+[gd_scene format=3 uid="uid://dwk2qfvyhp05c"]
+
+[ext_resource type="Script" uid="uid://dacvje4ga7rkp" path="res://scenes/wind_cut.gd" id="1_pqssm"]
+
+[node name="WindCut" type="Area2D" unique_id=874412133 groups=["Sword"]]
+collision_layer = 4
+collision_mask = 4
+script = ExtResource("1_pqssm")
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="." unique_id=1313497332]
+polygon = PackedVector2Array(-8, -10, 12, 0, -8, 10)
+
+[node name="PopUpTimer" type="Timer" parent="." unique_id=746264158]
+wait_time = 0.12
+one_shot = true
+
+[node name="PopDownTimer" type="Timer" parent="." unique_id=1258437808]
+wait_time = 0.35
+one_shot = true
+
+[node name="HoldTimer" type="Timer" parent="." unique_id=1930254932]
+wait_time = 3.13
+one_shot = true
+
+[node name="ShrinkTimer" type="Timer" parent="." unique_id=2034580780]
+wait_time = 1.6
+one_shot = true
+
+[connection signal="timeout" from="PopUpTimer" to="." method="_on_pop_up_timer_timeout"]
+[connection signal="timeout" from="PopDownTimer" to="." method="_on_pop_down_timer_timeout"]
+[connection signal="timeout" from="HoldTimer" to="." method="_on_hold_timer_timeout"]
+[connection signal="timeout" from="ShrinkTimer" to="." method="_on_shrink_timer_timeout"]

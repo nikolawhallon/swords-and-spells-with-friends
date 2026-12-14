@@ -8,7 +8,7 @@ const SPEED = 50.0
 @export var peer_id = -1
 @export var device_id = -1
 @export var direction = Vector2.ZERO
-var sword = null
+@export var rolling = false
 var item_slots = [
 	{"offset" = Vector2(8, -8), "item" = null}
 ]
@@ -43,15 +43,7 @@ func _ready():
 	if not multiplayer.is_server():
 		return
 
-	var arena = NodeUtils.get_first_ancestor_in_group_for_node(self, "Arena")
-	sword = load("res://scenes/sword.tscn").instantiate()
-	arena.get_node("World/Replicated").add_child(sword, true)
 	sheath()
-
-func _exit_tree():
-	# the sword is a sibling under Replicated, not a child, so it has to be freed explicitly
-	if is_instance_valid(sword):
-		sword.queue_free()
 
 func _physics_process(_delta: float) -> void:
 	if health == 0:
@@ -69,12 +61,21 @@ func _physics_process(_delta: float) -> void:
 		$AnimatedSprite2D.flip_h = false
 
 	if multiplayer.get_unique_id() == peer_id:
+		if not rolling:
+			if device_id == -1:
+				if Input.is_key_pressed(KEY_SHIFT):
+					request_start_roll.rpc_id(1)
+			else:
+				if (Input.get_joy_axis(device_id, JOY_AXIS_TRIGGER_RIGHT) > 0.5 or
+					Input.get_joy_axis(device_id, JOY_AXIS_TRIGGER_LEFT) > 0.5):
+						request_start_roll.rpc_id(1)
+
 		var new_direction = calculate_new_direction()
 
 		if new_direction != direction:
 			request_update_direction.rpc_id(1, new_direction)
 
-		var unsheath = false
+		var should_unsheath = false
 		var unsheath_angle = 0.0
 		if device_id == -1:
 			var keyboard_input = Vector2(
@@ -83,7 +84,7 @@ func _physics_process(_delta: float) -> void:
 			)
 			if keyboard_input != Vector2.ZERO:
 				unsheath_angle = keyboard_input.angle()
-				unsheath = true
+				should_unsheath = true
 		else:
 			var stick = Vector2(
 				Input.get_joy_axis(device_id, JOY_AXIS_RIGHT_X),
@@ -94,9 +95,9 @@ func _physics_process(_delta: float) -> void:
 
 			if stick.length() >= deadzone:
 				unsheath_angle = stick.angle()
-				unsheath = true
+				should_unsheath = true
 
-		if unsheath:
+		if should_unsheath:
 			request_unsheath.rpc_id(1, unsheath_angle)
 		else:
 			request_sheath.rpc_id(1)
@@ -104,7 +105,19 @@ func _physics_process(_delta: float) -> void:
 	if not multiplayer.is_server():
 		return
 
-	velocity = direction * SPEED
+	if rolling:
+		var roll_direction = direction
+		
+		if roll_direction == Vector2.ZERO:
+			if $AnimatedSprite2D.flip_h == true:
+				roll_direction = Vector2.LEFT
+			else:
+				roll_direction = Vector2.RIGHT
+
+		velocity = roll_direction * SPEED * 2.2
+	else:
+		velocity = direction * SPEED
+
 	var was = position
 	move_and_slide()
 
@@ -132,7 +145,7 @@ func _physics_process(_delta: float) -> void:
 func _draw():
 	if health == 0:
 		return
-	var offset = (max_health * 2 + max_health - 1) / 2
+	var offset = int((max_health * 2.0 + max_health - 1.0) / 2.0)
 	for i in max_health:
 		var color = Color8(0, 228, 54) if i < health else Color8(95, 87, 79)
 		draw_rect(Rect2(-offset + i * 3, -8, 2, 2), color)
@@ -180,6 +193,22 @@ func request_update_direction(new_direction):
 	direction = new_direction
 
 @rpc("any_peer", "call_local", "unreliable")
+func request_start_roll():
+	if not multiplayer.is_server():
+		return
+
+	if peer_id != multiplayer.get_remote_sender_id():
+		return
+
+	if not $RollCooldownTimer.is_stopped():
+		return
+
+	if $RollDurationTimer.is_stopped():
+		$RollDurationTimer.start()
+		rolling = true
+		sheath()
+
+@rpc("any_peer", "call_local", "unreliable")
 func request_sheath():
 	if not multiplayer.is_server():
 		return
@@ -197,16 +226,24 @@ func request_unsheath(angle):
 	if peer_id != multiplayer.get_remote_sender_id():
 		return
 
+	if rolling:
+		return
+
 	unsheath(angle)
 
 func sheath():
 	assert(multiplayer.is_server())
-	sword.global_position = Vector2(-1024.0, -1024.0)
+	$Sword.global_position = Vector2(-1024.0, -1024.0)
+	$WindCut.global_position = Vector2(-1024.0, -1024.0)
+	$WindCut.sheath()
 
 func unsheath(angle):
 	assert(multiplayer.is_server())
-	sword.rotation = angle
-	sword.global_position = global_position + 8 * Vector2(cos(angle), sin(angle))
+	$Sword.rotation = angle
+	$Sword.global_position = global_position + 8 * Vector2(cos(angle), sin(angle))
+	$WindCut.rotation = angle
+	$WindCut.global_position = global_position + 12 * Vector2(cos(angle), sin(angle))
+	$WindCut.unsheath()
 
 func _on_hitbox_area_entered(area: Area2D) -> void:
 	if not multiplayer.is_server():
@@ -229,7 +266,7 @@ func _on_hitbox_area_entered(area: Area2D) -> void:
 	# there are two types of Dwellers - area (don't need move_and_slide) and body (do need move_and_slide)
 	var is_area_dweller = area.is_in_group("Dweller")
 	var is_body_dweller = area.get_parent().is_in_group("Dweller")
-	if (is_area_dweller or is_body_dweller) and health > 0:
+	if (is_area_dweller or is_body_dweller) and health > 0 and not rolling:
 		var dweller = area if area.is_in_group("Dweller") else area.get_parent()
 		health -= 1
 		var collision_direction = (dweller.global_position - global_position).normalized()
@@ -249,3 +286,10 @@ func _on_hitbox_area_entered(area: Area2D) -> void:
 				if other_dweller.target == self:
 					other_dweller.target = null
 			emit_signal("killed")
+
+func _on_roll_duration_timer_timeout() -> void:
+	if not multiplayer.is_server():
+		return
+
+	$RollCooldownTimer.start()
+	rolling = false

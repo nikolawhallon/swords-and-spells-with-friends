@@ -187,8 +187,9 @@ func _input(event):
 
 			request_spawn_knight.rpc_id(1, -1)
 
+# why is _peers never used?
 @rpc("authority", "reliable")
-func announce_start_game(random_seed, level, peers):
+func announce_start_game(random_seed, level, _peers):
 	state = State.STARTING
 	$World/Map.init(random_seed, level)
 
@@ -353,42 +354,42 @@ func _on_knight_killed():
 		emit_signal("all_knights_killed")
 
 func get_random_position_in_map() -> Vector2:
-	var size = $World/Map.get_map_size()
-	var origin = $World/Map.get_map_origin()
+	var map_size = $World/Map.get_map_size()
+	var map_origin = $World/Map.get_map_origin()
 
 	return Vector2(
-		randf_range(origin.x, origin.x + size.x),
-		randf_range(origin.y, origin.y + size.y)
+		randf_range(map_origin.x, map_origin.x + map_size.x),
+		randf_range(map_origin.y, map_origin.y + map_size.y)
 	)
 
 func get_random_position_around_map() -> Vector2:
 	var margin = 64.0
-	var size = $World/Map.get_map_size()
-	var origin = $World/Map.get_map_origin()
+	var map_size = $World/Map.get_map_size()
+	var map_origin = $World/Map.get_map_origin()
 
 	match randi() % 4:
 		0: # top
 			return Vector2(
-				randf_range(origin.x - margin, origin.x + size.x + margin),
-				origin.y - margin
+				randf_range(map_origin.x - margin, map_origin.x + map_size.x + margin),
+				map_origin.y - margin
 			)
 		1: # bottom
 			return Vector2(
-				randf_range(origin.x - margin, origin.x + size.x + margin),
-				origin.y + size.y + margin
+				randf_range(map_origin.x - margin, map_origin.x + map_size.x + margin),
+				map_origin.y + map_size.y + margin
 			)
 		2: # left
 			return Vector2(
-				origin.x - margin,
-				randf_range(origin.y - margin, origin.y + size.y + margin)
+				map_origin.x - margin,
+				randf_range(map_origin.y - margin, map_origin.y + map_size.y + margin)
 			)
 		3: # right
 			return Vector2(
-				origin.x + size.x + margin,
-				randf_range(origin.y - margin, origin.y + size.y + margin)
+				map_origin.x + map_size.x + margin,
+				randf_range(map_origin.y - margin, map_origin.y + map_size.y + margin)
 			)
 
-	return origin
+	return map_origin
 
 func get_random_ground_position_outside_all_views():
 	for i in SPAWN_ATTEMPTS:
