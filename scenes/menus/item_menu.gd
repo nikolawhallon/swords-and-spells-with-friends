@@ -11,8 +11,13 @@ func build(_extra):
 					continue
 
 				var button = Button.new()
+				# TODO: see if there is a better way to do this
 				if slot.item.is_in_group("Key"):
 					button.text = "KEY"
+				if slot.item.is_in_group("Cordial"):
+					button.text = "CORDIAL"
+				if slot.item.is_in_group("Elixir"):
+					button.text = "ELIXIR"
 				button.gui_input.connect(_on_button_gui_input.bind(button))
 				buttons.add_child(button)
 

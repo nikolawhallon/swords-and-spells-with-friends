@@ -11,7 +11,8 @@ const SPEED = 50.0
 @export var rolling = false
 var rolling_angular_speed = 20
 @export var item_slots = [
-	{"offset" = Vector2(8, -8), "item" = null}
+	{"offset" = Vector2(8, -8), "item" = null},
+	{"offset" = Vector2(-8, -8), "item" = null}
 ]
 var camera_vote = Vector2.ZERO
 
@@ -262,7 +263,7 @@ func _on_hitbox_area_entered(area: Area2D) -> void:
 	if not multiplayer.is_server():
 		return
 
-	if area.is_in_group("Key"):
+	if area.is_in_group("Item"):
 		if area.get_carrier() == null:
 			for slot in item_slots:
 				if slot.item == null:
@@ -282,6 +283,8 @@ func _on_hitbox_area_entered(area: Area2D) -> void:
 	if (is_area_dweller or is_body_dweller) and health > 0 and not rolling:
 		var dweller = area if area.is_in_group("Dweller") else area.get_parent()
 		health -= 1
+		# TODO: we need all objects that can have knockback implement "knockback"
+		# and "knockback" should have a "source"
 		var collision_direction = (dweller.global_position - global_position).normalized()
 		move_and_collide(-4.0 * collision_direction)
 		if is_area_dweller:

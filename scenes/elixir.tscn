@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://cnibn3yxwfmb2"]
+
+[ext_resource type="PackedScene" uid="uid://1ei6adg26fhc" path="res://scenes/item.tscn" id="1_lm3ca"]
+[ext_resource type="Texture2D" uid="uid://b6xe7ln8ynkmv" path="res://assets/elixir/elixir-1.png" id="2_t65yw"]
+[ext_resource type="Texture2D" uid="uid://ckc61e6ubqmu5" path="res://assets/elixir/elixir-2.png" id="3_g5vob"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_1yw8p"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_t65yw")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_g5vob")
+}],
+"loop": true,
+"name": &"default",
+"speed": 5.0
+}]
+
+[node name="Elixir" unique_id=1878887753 groups=["Elixir"] instance=ExtResource("1_lm3ca")]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." index="3" unique_id=211536589]
+sprite_frames = SubResource("SpriteFrames_1yw8p")
+autoplay = "default"

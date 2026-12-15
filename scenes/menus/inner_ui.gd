@@ -1,7 +1,10 @@
 extends Control
 
+# these signals are only used by scenes that inherit this one
+@warning_ignore("unused_signal")
 signal next(scene, extra)
 signal back
+@warning_ignore("unused_signal")
 signal action(payload)
 
 const MAX_W = 240

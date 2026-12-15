@@ -1,0 +1,91 @@
+[gd_scene format=3 uid="uid://dxospke5ivto8"]
+
+[ext_resource type="Script" uid="uid://dabphiknr2ubp" path="res://scenes/hero.gd" id="1_n40cg"]
+[ext_resource type="PackedScene" uid="uid://crfcwsne50c0c" path="res://scenes/helpers/match_visibility.tscn" id="6_6mqrs"]
+[ext_resource type="PackedScene" uid="uid://dwk2qfvyhp05c" path="res://scenes/wind_cut.tscn" id="7_k8rms"]
+[ext_resource type="PackedScene" uid="uid://c223k7rtmfno5" path="res://scenes/sword.tscn" id="8_lunib"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_14u3r"]
+size = Vector2(7, 7)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_9jnln"]
+size = Vector2(8, 8)
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_5fsgc"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath(".:peer_id")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+properties/2/path = NodePath(".:device_id")
+properties/2/spawn = true
+properties/2/replication_mode = 1
+properties/3/path = NodePath(".:direction")
+properties/3/spawn = true
+properties/3/replication_mode = 1
+properties/4/path = NodePath(".:health")
+properties/4/spawn = true
+properties/4/replication_mode = 1
+properties/5/path = NodePath("WindCut:position")
+properties/5/spawn = true
+properties/5/replication_mode = 1
+properties/6/path = NodePath("WindCut:rotation")
+properties/6/spawn = true
+properties/6/replication_mode = 1
+properties/7/path = NodePath("WindCut:scale")
+properties/7/spawn = true
+properties/7/replication_mode = 1
+properties/8/path = NodePath("Sword:position")
+properties/8/spawn = true
+properties/8/replication_mode = 1
+properties/9/path = NodePath("Sword:rotation")
+properties/9/spawn = true
+properties/9/replication_mode = 1
+properties/10/path = NodePath(".:rolling")
+properties/10/spawn = true
+properties/10/replication_mode = 1
+
+[node name="Hero" type="CharacterBody2D" unique_id=892979916 groups=["Carrier", "Hero"]]
+collision_layer = 2
+collision_mask = 9
+script = ExtResource("1_n40cg")
+peer_id = null
+device_id = null
+direction = null
+rolling = null
+item_slots = null
+max_health = null
+health = null
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=357245551]
+shape = SubResource("RectangleShape2D_14u3r")
+
+[node name="Hitbox" type="Area2D" parent="." unique_id=1740140947]
+collision_layer = 4
+collision_mask = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=217226550]
+shape = SubResource("RectangleShape2D_9jnln")
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=149977796]
+replication_config = SubResource("SceneReplicationConfig_5fsgc")
+
+[node name="MatchVisibility" parent="." unique_id=459758655 instance=ExtResource("6_6mqrs")]
+
+[node name="WindCut" parent="." unique_id=683516798 instance=ExtResource("7_k8rms")]
+position = Vector2(12, 0)
+
+[node name="Sword" parent="." unique_id=57290248 instance=ExtResource("8_lunib")]
+position = Vector2(8, 0)
+
+[node name="RollDurationTimer" type="Timer" parent="." unique_id=1810348289]
+wait_time = 0.35
+one_shot = true
+
+[node name="RollCooldownTimer" type="Timer" parent="." unique_id=24317645]
+wait_time = 0.1
+one_shot = true
+
+[connection signal="area_entered" from="Hitbox" to="." method="_on_hitbox_area_entered"]
+[connection signal="timeout" from="RollDurationTimer" to="." method="_on_roll_duration_timer_timeout"]

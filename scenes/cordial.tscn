@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://bxi6ruhc77xq"]
+
+[ext_resource type="PackedScene" uid="uid://1ei6adg26fhc" path="res://scenes/item.tscn" id="1_as6ki"]
+[ext_resource type="Texture2D" uid="uid://cubyd1n15y277" path="res://assets/cordial/cordial-1.png" id="2_kma3q"]
+[ext_resource type="Texture2D" uid="uid://r42yac8vxpjd" path="res://assets/cordial/cordial-2.png" id="3_2sk3g"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_kd64x"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_kma3q")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_2sk3g")
+}],
+"loop": true,
+"name": &"default",
+"speed": 5.0
+}]
+
+[node name="Cordial" unique_id=1878887753 groups=["Cordial"] instance=ExtResource("1_as6ki")]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." index="3" unique_id=1638440845]
+sprite_frames = SubResource("SpriteFrames_kd64x")
+autoplay = "default"

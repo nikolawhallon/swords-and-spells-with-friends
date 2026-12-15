@@ -31,7 +31,7 @@ properties/0/path = NodePath(".:position")
 properties/0/spawn = true
 properties/0/replication_mode = 1
 
-[node name="Gosoh" type="Area2D" unique_id=1467546590 groups=["Dweller", "ScaredOfTorchLight"]]
+[node name="Gosoh" type="Area2D" unique_id=1467546590 groups=["Carrier", "Dweller", "ScaredOfTorchLight"]]
 z_index = 2
 collision_layer = 4
 collision_mask = 4

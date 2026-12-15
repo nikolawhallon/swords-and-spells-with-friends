@@ -361,6 +361,7 @@ func request_process_command(command):
 							var recoil_direction = (knight.global_position - slot.item.global_position).normalized()
 							slot.item.global_position -= 8.0 * recoil_direction
 							slot.item = null
+							return
 				"GIVE":
 					var object_group_name = command.object.to_pascal_case()
 					for slot in knight.item_slots:
@@ -371,6 +372,18 @@ func request_process_command(command):
 										if recipient_slot.item == null:
 											recipient_slot.item = slot.item
 											slot.item = null
+											return
+				"DRINK":
+					var object_group_name = command.object.to_pascal_case()
+					for slot in knight.item_slots:
+						if is_instance_valid(slot.item) and slot.item.is_in_group(object_group_name):
+							slot.item.queue_free()
+							slot.item = null
+							if command.object == "CORDIAL":
+								# TODO: have the knight handle this, including triggering some
+								# animation and some shader flashes?
+								knight.health = knight.max_health
+								return
 
 func _on_gosoh_timer_timeout() -> void:
 	if not multiplayer.is_server():
@@ -381,6 +394,17 @@ func _on_gosoh_timer_timeout() -> void:
 	dweller.init(initial_global_position)
 	dweller.killed.connect(_on_dweller_killed)
 	$World/Replicated.add_child(dweller, true)
+
+	if randf() < 0.25:
+		var item_name = null
+		match randi() % 2:
+			0:
+				item_name = "cordial"
+			1:
+				item_name = "elixir"
+		var item = load("res://scenes/%s.tscn" % item_name).instantiate()
+		dweller.item_slots[0].item = item
+		$World/Replicated.add_child(item, true)
 
 func _on_skele_timer_timeout() -> void:
 	if not multiplayer.is_server():

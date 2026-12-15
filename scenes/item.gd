@@ -7,3 +7,6 @@ func get_carrier():
 			if slot.item == self:
 				return carrier
 	return null
+
+# TODO: add a check where if the item is in a wall
+# it blinks and respawns at a random ground tile
