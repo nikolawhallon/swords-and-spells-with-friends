@@ -1,67 +1,7 @@
 [gd_scene format=3 uid="uid://ctfpy12hlyywx"]
 
 [ext_resource type="Script" uid="uid://c0pwmblrmagk8" path="res://scenes/menus/item_menu.gd" id="1_8axoq"]
-[ext_resource type="Theme" uid="uid://c2xdl1m41iqqa" path="res://resources/ui_theme.tres" id="1_65os6"]
-[ext_resource type="Shader" uid="uid://dqdohgmd2nehu" path="res://scenes/shaders/shadow.gdshader" id="3_s5hli"]
+[ext_resource type="PackedScene" uid="uid://dd0oksgjbnhnb" path="res://scenes/menus/inner_ui.tscn" id="1_65os6"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_nfeaj"]
-shader = ExtResource("3_s5hli")
-shader_parameter/pal0 = Color(0, 0, 0, 1)
-shader_parameter/pal1 = Color(0.114, 0.169, 0.325, 1)
-shader_parameter/pal2 = Color(0.373, 0.341, 0.31, 1)
-shader_parameter/pal3 = Color(0.761, 0.765, 0.78, 1)
-shader_parameter/pal4 = Color(0.114, 0.169, 0.325, 1)
-shader_parameter/pal5 = Color(0.114, 0.169, 0.325, 1)
-shader_parameter/pal6 = Color(0.114, 0.169, 0.325, 1)
-shader_parameter/pal7 = Color(0.114, 0.169, 0.325, 1)
-shader_parameter/pal8 = Color(0.494, 0.145, 0.325, 1)
-shader_parameter/pal9 = Color(0.494, 0.145, 0.325, 1)
-shader_parameter/pal10 = Color(0.671, 0.322, 0.212, 1)
-shader_parameter/pal11 = Color(0.671, 0.322, 0.212, 1)
-shader_parameter/pal12 = Color(0.373, 0.341, 0.31, 1)
-shader_parameter/pal13 = Color(0, 0, 0, 1)
-
-[node name="ItemMenu" type="Control" unique_id=184319671]
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme = ExtResource("1_65os6")
+[node name="ItemMenu" unique_id=1965905795 instance=ExtResource("1_65os6")]
 script = ExtResource("1_8axoq")
-
-[node name="OuterContainer" type="MarginContainer" parent="." unique_id=1458944927]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -120.0
-offset_top = -20.0
-offset_right = 120.0
-offset_bottom = 20.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="ColorRect" type="ColorRect" parent="OuterContainer" unique_id=1409324703]
-material = SubResource("ShaderMaterial_nfeaj")
-layout_mode = 2
-
-[node name="InnerContainer" type="MarginContainer" parent="OuterContainer" unique_id=606263063]
-layout_mode = 2
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 8
-
-[node name="LabelAndButtons" type="VBoxContainer" parent="OuterContainer/InnerContainer" unique_id=1667767117]
-layout_mode = 2
-
-[node name="Label" type="Label" parent="OuterContainer/InnerContainer/LabelAndButtons" unique_id=1214333918]
-layout_mode = 2
-text = "ITEMS"
-
-[node name="Buttons" type="VBoxContainer" parent="OuterContainer/InnerContainer/LabelAndButtons" unique_id=1847467967]
-layout_mode = 2

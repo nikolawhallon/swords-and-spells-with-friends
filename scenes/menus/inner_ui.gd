@@ -1,0 +1,45 @@
+extends Control
+
+signal next(scene, extra)
+signal back
+signal action(payload)
+
+const MAX_W = 240
+const MAX_H = 114
+var device_id = -1 
+
+@onready var scroll := $OuterContainer/InnerContainer/LabelAndButtons/ScrollContainer
+@onready var buttons := $OuterContainer/InnerContainer/LabelAndButtons/ScrollContainer/ButtonsMargin/Buttons
+@onready var label := $OuterContainer/InnerContainer/LabelAndButtons/Label
+
+func _input(event: InputEvent) -> void:
+	if event.device != device_id:
+		if (event.is_action("ui_up") or event.is_action("ui_down") or
+			event.is_action("ui_left") or event.is_action("ui_right") or
+			event.is_action("ui_accept") or event.is_action("ui_cancel")):
+			get_viewport().set_input_as_handled()
+			return
+
+	if event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		emit_signal("back")
+
+func default_focus():
+	if get_viewport().gui_get_focus_owner() == null and buttons.get_child_count() > 0:
+		buttons.get_child(0).grab_focus()
+		scroll.ensure_control_visible(buttons.get_child(0))
+
+func clamp_size():
+	scroll.custom_minimum_size.y = min(buttons.get_parent().get_combined_minimum_size().y, MAX_H - $OuterContainer.get_combined_minimum_size().y)
+	if $OuterContainer.size.x > MAX_W:
+		scroll.custom_minimum_size.x = max(0, scroll.size.x - ($OuterContainer.size.x - MAX_W))
+
+func init(initial_device_id, extra):
+	device_id = initial_device_id
+	build(extra)
+	default_focus()
+	await get_tree().process_frame
+	clamp_size()
+
+func build(_extra):
+	pass

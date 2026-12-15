@@ -104,7 +104,7 @@ func init(random_seed, level):
 		assert(level.map.size() == maph)
 		assert(level.map[0].length() == mapw)
 		for y in level.map.size():
-			for x in level.map[y].size():
+			for x in len(level.map[y]):
 				match level.map[y][x]:
 					".": map_data[x][y] = GROUND
 					"#": map_data[x][y] = WALL

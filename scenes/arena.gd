@@ -183,8 +183,8 @@ func _input(event):
 						stacked_menu = null
 					else:
 						stacked_menu = load("res://scenes/menus/stacked_menu.tscn").instantiate()
-						stacked_menu.ui_cancel_pressed.connect(_on_stacked_menu_ui_cancel_pressed)
-						stacked_menu.command.connect(_on_stacked_menu_command)
+						stacked_menu.closed.connect(_on_stacked_menu_closed)
+						stacked_menu.action.connect(_on_stacked_menu_action)
 						add_child(stacked_menu, true)
 						stacked_menu.init(knight.device_id)
 						stacked_menu.push_menu(load("res://scenes/menus/in_game_menu.tscn"), null)
@@ -202,12 +202,12 @@ func _input(event):
 
 			request_spawn_knight.rpc_id(1, event.device)
 
-func _on_stacked_menu_ui_cancel_pressed():
+func _on_stacked_menu_closed():
 	if is_instance_valid(stacked_menu):
 		stacked_menu.queue_free()
 		stacked_menu = null
 
-func _on_stacked_menu_command(command):
+func _on_stacked_menu_action(command):
 	if is_instance_valid(stacked_menu):
 		stacked_menu.queue_free()
 		stacked_menu = null

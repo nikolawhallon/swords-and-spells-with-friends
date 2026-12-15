@@ -1,7 +1,7 @@
 extends Control
 
-signal ui_cancel_pressed
-signal command
+signal closed
+signal action(payload)
 
 var menu_stack: Array[Control] = []
 
@@ -21,19 +21,19 @@ func push_menu(menu_scene, extra):
 	new_menu.init(device_id, extra)
 	menu_stack.append(new_menu)
 	new_menu.next.connect(_on_menu_next)
-	new_menu.ui_cancel_pressed.connect(_on_menu_ui_cancel_pressed)
-	new_menu.command.connect(_on_menu_command)
+	new_menu.back.connect(_on_menu_back)
+	new_menu.action.connect(_on_menu_action)
 
 func _on_menu_next(menu_scene, extra):
 	push_menu(menu_scene, extra)
 
-func _on_menu_ui_cancel_pressed():
+func _on_menu_back():
 	pop_menu()
 	if menu_stack.is_empty():
-		emit_signal("ui_cancel_pressed")
+		closed.emit()
 
-func _on_menu_command(command):
-	emit_signal("command", command)
+func _on_menu_action(payload):
+	action.emit(payload)
 
 func pop_menu() -> void:
 	if menu_stack.is_empty():

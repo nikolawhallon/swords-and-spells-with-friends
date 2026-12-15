@@ -1,0 +1,77 @@
+[gd_scene format=3 uid="uid://dd0oksgjbnhnb"]
+
+[ext_resource type="Script" uid="uid://bym8kks2jaq1t" path="res://scenes/menus/inner_ui.gd" id="1_8cokx"]
+[ext_resource type="Shader" uid="uid://dqdohgmd2nehu" path="res://scenes/shaders/shadow.gdshader" id="1_cgb2o"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_8cokx"]
+shader = ExtResource("1_cgb2o")
+shader_parameter/pal0 = Color(0, 0, 0, 1)
+shader_parameter/pal1 = Color(0.114, 0.169, 0.325, 1)
+shader_parameter/pal2 = Color(0.373, 0.341, 0.31, 1)
+shader_parameter/pal3 = Color(0.761, 0.765, 0.78, 1)
+shader_parameter/pal4 = Color(0.114, 0.169, 0.325, 1)
+shader_parameter/pal5 = Color(0.114, 0.169, 0.325, 1)
+shader_parameter/pal6 = Color(0.114, 0.169, 0.325, 1)
+shader_parameter/pal7 = Color(0.114, 0.169, 0.325, 1)
+shader_parameter/pal8 = Color(0.494, 0.145, 0.325, 1)
+shader_parameter/pal9 = Color(0.494, 0.145, 0.325, 1)
+shader_parameter/pal10 = Color(0.671, 0.322, 0.212, 1)
+shader_parameter/pal11 = Color(0.671, 0.322, 0.212, 1)
+shader_parameter/pal12 = Color(0.373, 0.341, 0.31, 1)
+shader_parameter/pal13 = Color(0, 0, 0, 1)
+
+[node name="InnerUI" type="Control" unique_id=1965905795]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_8cokx")
+
+[node name="OuterContainer" type="MarginContainer" parent="." unique_id=379908608]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -120.0
+offset_top = -20.0
+offset_right = 120.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ColorRect" type="ColorRect" parent="OuterContainer" unique_id=370715226]
+material = SubResource("ShaderMaterial_8cokx")
+layout_mode = 2
+
+[node name="InnerContainer" type="MarginContainer" parent="OuterContainer" unique_id=2073776251]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="LabelAndButtons" type="VBoxContainer" parent="OuterContainer/InnerContainer" unique_id=1398016880]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="OuterContainer/InnerContainer/LabelAndButtons" unique_id=1593392353]
+layout_mode = 2
+
+[node name="ScrollContainer" type="ScrollContainer" parent="OuterContainer/InnerContainer/LabelAndButtons" unique_id=29399219]
+layout_mode = 2
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="ButtonsMargin" type="MarginContainer" parent="OuterContainer/InnerContainer/LabelAndButtons/ScrollContainer" unique_id=1284730592]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 2
+theme_override_constants/margin_top = 2
+theme_override_constants/margin_right = 2
+theme_override_constants/margin_bottom = 2
+
+[node name="Buttons" type="VBoxContainer" parent="OuterContainer/InnerContainer/LabelAndButtons/ScrollContainer/ButtonsMargin" unique_id=762886427]
+layout_mode = 2
