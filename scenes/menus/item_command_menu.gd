@@ -16,10 +16,7 @@ func build(extra):
 func _on_button_gui_input(event, button):
 	if event.is_action_pressed("ui_accept") and button.text == "GIVE":
 		accept_event()
-		print("should give")
-		print(label.text)
+		next.emit(load("res://scenes/menus/item_give_menu.tscn"), label.text)
 	if event.is_action_pressed("ui_accept") and button.text == "DROP":
 		accept_event()
-		print("should drop")
-		print(label.text)
 		action.emit({"device_id": device_id, "verb": "DROP", "object": label.text})
