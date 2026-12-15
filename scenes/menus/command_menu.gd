@@ -4,10 +4,13 @@ func build(_extra):
 	label.text = "COMMANDS"
 
 	var has_items = false
+	var read_spells = false
 	var arena = NodeUtils.get_first_ancestor_in_group_for_node(self, "Arena")
-	for knight in NodeUtils.get_nodes_in_group_for_node(arena, "Knight"):
-		if knight.device_id == device_id:
-			for slot in knight.item_slots:
+	for hero in NodeUtils.get_nodes_in_group_for_node(arena, "Hero"):
+		if hero.device_id == device_id:
+			if not hero.spells_read.is_empty():
+				read_spells = true
+			for slot in hero.item_slots:
 				if is_instance_valid(slot.item):
 					has_items = true
 
@@ -21,7 +24,10 @@ func build(_extra):
 
 	var spells_button = Button.new()
 	spells_button.text = "SPELLS"
-	spells_button.gui_input.connect(_on_button_gui_input.bind(spells_button))
+	if not read_spells:
+		spells_button.disabled = true
+	else:
+		spells_button.gui_input.connect(_on_button_gui_input.bind(spells_button))
 	buttons.add_child(spells_button)
 
 func _on_button_gui_input(event, button):

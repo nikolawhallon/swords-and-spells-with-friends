@@ -1,6 +1,6 @@
 extends Node
 
-const MAX_KNIGHTS = 4
+const MAX_HEROES = 4
 
 var rng = RandomNumberGenerator.new()
 
@@ -40,12 +40,12 @@ func get_peer_ids_for_match(match_id):
 
 	return peer_ids
 
-# every peer in a match holds at least one knight slot, even before their first knight spawns
-func get_used_knight_slots(match_id):
+# every peer in a match holds at least one hero slot, even before their first hero spawns
+func get_used_hero_slots(match_id):
 	var arena = get_arena_by_match_id(match_id)
 	var used = 0
 	for peer_id in get_peer_ids_for_match(match_id):
-		used += max(1, arena.get_knights_for_peer(peer_id).size())
+		used += max(1, arena.get_heroes_for_peer(peer_id).size())
 	return used
 
 func reset_multiplayer_peer():
@@ -142,11 +142,11 @@ func _on_peer_connected(peer_id: int) -> void:
 		if matches.size() != 1:
 			multiplayer.multiplayer_peer.disconnect_peer(peer_id)
 			return
-		var used_knight_slots = get_used_knight_slots(matches.keys()[0])
-		if used_knight_slots > MAX_KNIGHTS:
+		var used_hero_slots = get_used_hero_slots(matches.keys()[0])
+		if used_hero_slots > MAX_HEROES:
 			# should be impossible - every spawn and join checks the slot count first
-			print("ERROR - match has %d Knights, while MAX_KNIGHTS is %d" % [used_knight_slots, MAX_KNIGHTS])
-		if used_knight_slots >= MAX_KNIGHTS:
+			print("ERROR - match has %d Heroes, while MAX_HEROES is %d" % [used_hero_slots, MAX_HEROES])
+		if used_hero_slots >= MAX_HEROES:
 			multiplayer.multiplayer_peer.disconnect_peer(peer_id)
 			return
 
@@ -216,10 +216,10 @@ func host_game(port):
 	else:
 		peer = ENetMultiplayerPeer.new()
 		# the host takes one slot, and a listen server only ever runs one match
-		# note that the game can fill up with Knights at less than MAX_KNIGHTS - 1
+		# note that the game can fill up with Heroes at less than MAX_HEROES - 1
 		# connected peers, so this is an upper limit, and the server must reject
-		# more connections if/when it has filled up on Knights
-		result = peer.create_server(port, MAX_KNIGHTS - 1)
+		# more connections if/when it has filled up on Heroes
+		result = peer.create_server(port, MAX_HEROES - 1)
 
 	if result != OK:
 		print("Failed to host: ", result)
@@ -273,7 +273,7 @@ func enter_match(peer_id):
 	# join the first match that still has room
 	for match_id in matches:
 		var peers = matches[match_id]["peers"]
-		if get_used_knight_slots(match_id) < MAX_KNIGHTS:
+		if get_used_hero_slots(match_id) < MAX_HEROES:
 			peers.append({"peer_id": peer_id, "ready": false})
 			# the server already has this arena, only the joining peer needs to boot it
 			if peer_id == 1:
@@ -317,7 +317,7 @@ func announce_boot_arena(match_id):
 	$Matches.add_child(arena, true)
 	arena.exit_requested.connect(_on_arena_exit_requested.bind(arena))
 	arena.door_entered.connect(_on_arena_door_entered.bind(arena))
-	arena.all_knights_killed.connect(_on_arena_all_knights_killed.bind(arena))
+	arena.all_heroes_killed.connect(_on_arena_all_heroes_killed.bind(arena))
 
 	if multiplayer.is_server():
 		mark_match_ready_for_peer(multiplayer.get_unique_id(), match_id)
@@ -405,7 +405,7 @@ func _on_arena_door_entered(arena):
 
 	arena.announce_start_game(random_seed, level, peers)
 
-func _on_arena_all_knights_killed(arena):
+func _on_arena_all_heroes_killed(arena):
 	if not multiplayer.is_server():
 		return
 
@@ -459,9 +459,9 @@ func remove_peer_from_match(peer_id):
 	if multiplayer.get_peers().has(peer_id):
 		announce_leave_match.rpc_id(peer_id, match_id)
 
-	# the spawner despawns these for the remaining peers (knights free their own swords)
-	for knight in arena.get_knights_for_peer(peer_id):
-		knight.queue_free()
+	# the spawner despawns these for the remaining peers (heroes free their own swords)
+	for hero in arena.get_heroes_for_peer(peer_id):
+		hero.queue_free()
 
 	var view = arena.get_view_for_peer(peer_id)
 	if view != null:
@@ -473,10 +473,10 @@ func remove_peer_from_match(peer_id):
 		arena.queue_free()
 		return
 
-	# the leaving peer's knights are only queued for deletion, so they're still in the group until the end of the frame
-	var remaining_knights = NodeUtils.get_nodes_in_group_for_node(arena, "Knight").filter(func(knight): return not knight.is_queued_for_deletion())
-	if not remaining_knights.is_empty() and remaining_knights.all(func(knight): return knight.health == 0):
-		_on_arena_all_knights_killed(arena)
+	# the leaving peer's heroes are only queued for deletion, so they're still in the group until the end of the frame
+	var remaining_heroes = NodeUtils.get_nodes_in_group_for_node(arena, "Hero").filter(func(hero): return not hero.is_queued_for_deletion())
+	if not remaining_heroes.is_empty() and remaining_heroes.all(func(hero): return hero.health == 0):
+		_on_arena_all_heroes_killed(arena)
 
 @rpc("authority", "reliable")
 func announce_leave_match(match_id):

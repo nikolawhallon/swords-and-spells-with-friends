@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://6q20ghqeiwts"]
+
+[ext_resource type="PackedScene" uid="uid://1ei6adg26fhc" path="res://scenes/item.tscn" id="1_fsrnd"]
+[ext_resource type="Texture2D" uid="uid://c2rt1m0tgdec7" path="res://assets/poem/poem-1.png" id="2_rspee"]
+[ext_resource type="Texture2D" uid="uid://cgiuax7l05rbl" path="res://assets/poem/poem-2.png" id="3_d6iy5"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_o0d08"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_rspee")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_d6iy5")
+}],
+"loop": true,
+"name": &"default",
+"speed": 5.0
+}]
+
+[node name="Poem" unique_id=1878887753 groups=["Poem"] instance=ExtResource("1_fsrnd")]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." index="3" unique_id=920036856]
+sprite_frames = SubResource("SpriteFrames_o0d08")
+autoplay = "default"

@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://cynrueec0fvdb"]
+
+[ext_resource type="Script" uid="uid://ctbqhltqjku6v" path="res://scenes/helpers/spell_definitions.gd" id="1_0r3e8"]
+
+[node name="SpellDefinitions" type="Node" unique_id=1829001499]
+script = ExtResource("1_0r3e8")

@@ -1,7 +1,3 @@
-# TODO: like items and the way I use them for inherited scenes,
-# I need to figure out how acceptable it is that I just leave
-# the AnimatedSprite2D out here - scenes that inherit must
-# supply that
 extends CharacterBody2D
 
 signal entered_door
@@ -11,12 +7,13 @@ const SPEED = 50.0
 
 @export var peer_id = -1
 @export var device_id = -1
+@export var hero_class = "BARBARIAN"
+@export var spells_read = []
 @export var direction = Vector2.ZERO
 @export var rolling = false
 var rolling_angular_speed = 20
-@export var item_slots = [
+var item_slots = [
 	{"offset" = Vector2(8, -8), "item" = null},
-	{"offset" = Vector2(-8, -8), "item" = null}
 ]
 var camera_vote = Vector2.ZERO
 
@@ -30,9 +27,10 @@ var camera_vote = Vector2.ZERO
 # TODO: change this to a torch counter
 var in_torch_light = false
 
-func init(initial_peer_id, initial_device_id, initial_global_position):
+func init(initial_peer_id, initial_device_id, initial_class, initial_global_position):
 	peer_id = initial_peer_id
 	device_id = initial_device_id
+	hero_class = initial_class
 	global_position = initial_global_position
 
 func update_health_visuals():
@@ -44,6 +42,27 @@ func update_health_visuals():
 		$AnimatedSprite2D.rotation = 0.0
 
 func _ready():
+	$AnimatedSprite2D.play(hero_class.to_lower())
+	if hero_class == "BARBARIAN":
+		max_health = 4
+		health = max_health
+		item_slots = [
+			{"offset" = Vector2(8, 8), "item" = null}
+		]
+	elif hero_class == "RANGER":
+		item_slots = [
+			{"offset" = Vector2(8, -8), "item" = null},
+			{"offset" = Vector2(-8, -8), "item" = null}
+		]
+	elif hero_class == "ROGUE":
+		item_slots = [
+			{"offset" = Vector2(8, -8), "item" = null},
+			{"offset" = Vector2(-8, -8), "item" = null},
+			{"offset" = Vector2(-8, 8), "item" = null},
+			{"offset" = Vector2(8, 8), "item" = null}
+		]
+	print(SpellDefinitions.spells.filter(func(spell): return spell.class == hero_class))
+
 	update_health_visuals()
 
 	if not multiplayer.is_server():
@@ -62,7 +81,7 @@ func _physics_process(delta: float) -> void:
 		$AnimatedSprite2D.flip_h = false
 
 	if rolling:
-		if $AnimatedSprite2D.material == null:AnimatedSprite2D
+		if $AnimatedSprite2D.material == null:
 			$AnimatedSprite2D.material = load("res://resources/white_flash_material.tres")
 		if $AnimatedSprite2D.flip_h:
 			$AnimatedSprite2D.rotation -= delta * rolling_angular_speed
@@ -73,7 +92,10 @@ func _physics_process(delta: float) -> void:
 			$AnimatedSprite2D.material = null
 		$AnimatedSprite2D.rotation = 0
 
-	if multiplayer.get_unique_id() == peer_id:
+	var arena = NodeUtils.get_first_ancestor_in_group_for_node(self, "Arena")
+
+	# handle input as long as there is no menu open in this client's arena
+	if multiplayer.get_unique_id() == peer_id and arena.stacked_menu == null:
 		if not rolling:
 			if device_id == 0:
 				if Input.is_key_pressed(KEY_SHIFT):
@@ -133,7 +155,7 @@ func _physics_process(delta: float) -> void:
 	var was = position
 	move_and_slide()
 
-	# the camera vote: where the Knight is trying to go, minus whatever walls stopped
+	# the camera vote: where the Hero is trying to go, minus whatever walls stopped
 	var moved = get_real_velocity()
 	camera_vote = Vector2(
 		0.0 if abs(moved.x) < 0.1 else moved.x,
@@ -141,7 +163,6 @@ func _physics_process(delta: float) -> void:
 	)
 
 	# the following block is analogous to "screen_ok" in Swords With Friends
-	var arena = NodeUtils.get_first_ancestor_in_group_for_node(self, "Arena")
 	var view = arena.get_view_for_peer(peer_id)
 	if view != null:
 		var inner = view.get_inner_rect()

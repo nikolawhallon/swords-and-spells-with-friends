@@ -13,16 +13,16 @@ func _on_area_2d_area_entered(area: Area2D) -> void:
 				dweller.move_and_collide(4.0 * collision_direction)
 			dweller.target = null
 
-	if area.get_parent().is_in_group("Knight"):
-		var knight = area.get_parent()
-		knight.in_torch_light = true
+	if area.get_parent().is_in_group("Hero"):
+		var hero = area.get_parent()
+		hero.in_torch_light = true
 
 		var arena = NodeUtils.get_first_ancestor_in_group_for_node(self, "Arena")
 		for dweller in NodeUtils.get_nodes_in_group_for_node(arena, "ScaredOfTorchLight"):
-			if dweller.target == knight:
+			if dweller.target == hero:
 				dweller.target = null
 
 func _on_area_2d_area_exited(area: Area2D) -> void:
-	if area.get_parent().is_in_group("Knight"):
-		var knight = area.get_parent()
-		knight.in_torch_light = false
+	if area.get_parent().is_in_group("Hero"):
+		var hero = area.get_parent()
+		hero.in_torch_light = false

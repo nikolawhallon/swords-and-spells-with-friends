@@ -4,9 +4,9 @@ func build(_extra):
 	label.text = "ITEMS"
 
 	var arena = NodeUtils.get_first_ancestor_in_group_for_node(self, "Arena")
-	for knight in NodeUtils.get_nodes_in_group_for_node(arena, "Knight"):
-		if knight.device_id == device_id:
-			for slot in knight.item_slots:
+	for hero in NodeUtils.get_nodes_in_group_for_node(arena, "Hero"):
+		if hero.device_id == device_id:
+			for slot in hero.item_slots:
 				if not is_instance_valid(slot.item):
 					continue
 
@@ -18,6 +18,8 @@ func build(_extra):
 					button.text = "CORDIAL"
 				if slot.item.is_in_group("Elixir"):
 					button.text = "ELIXIR"
+				if slot.item.is_in_group("Poem"):
+					button.text = "POEM"
 				button.gui_input.connect(_on_button_gui_input.bind(button))
 				buttons.add_child(button)
 

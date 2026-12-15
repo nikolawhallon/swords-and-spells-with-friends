@@ -38,9 +38,9 @@ func _on_target_timer_timeout():
 
 	if not is_instance_valid(target):
 		var arena = NodeUtils.get_first_ancestor_in_group_for_node(self, "Arena")
-		var knights = arena.get_living_knights()
+		var heroes = arena.get_living_heroes()
 		if is_in_group("ScaredOfTorchLight"):
-			knights = knights.filter(func(knight): return not knight.in_torch_light)
-		if knights.is_empty():
+			heroes = heroes.filter(func(hero): return not hero.in_torch_light)
+		if heroes.is_empty():
 			return
-		target = knights.pick_random()
+		target = heroes.pick_random()

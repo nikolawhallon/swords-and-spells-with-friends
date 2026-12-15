@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 
 NodeUtils="*uid://dlwa6205ehpop"
 Levels="*uid://mvb7g0r1jcoc"
+SpellDefinitions="*uid://cynrueec0fvdb"
 
 [display]
 

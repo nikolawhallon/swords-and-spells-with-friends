@@ -1,9 +1,138 @@
-[gd_scene format=3 uid="uid://dxospke5ivto8"]
+[gd_scene format=3 uid="uid://nrc03kjriwb7"]
 
-[ext_resource type="Script" uid="uid://dabphiknr2ubp" path="res://scenes/hero.gd" id="1_n40cg"]
+[ext_resource type="Script" uid="uid://bn45nuw308gry" path="res://scenes/hero.gd" id="1_n40cg"]
+[ext_resource type="Texture2D" uid="uid://ctfxv4k6b4b1e" path="res://assets/heroes/barbarian/barbarian-1.png" id="2_61g13"]
+[ext_resource type="Texture2D" uid="uid://cjf1snttb04hg" path="res://assets/heroes/barbarian/barbarian-2.png" id="3_7l7r2"]
+[ext_resource type="Texture2D" uid="uid://cxv60iwhekypp" path="res://assets/heroes/barbarian/barbarian-3.png" id="4_nh6g3"]
+[ext_resource type="Texture2D" uid="uid://bboriod1kq26l" path="res://assets/heroes/barbarian/barbarian-4.png" id="5_8v78m"]
 [ext_resource type="PackedScene" uid="uid://crfcwsne50c0c" path="res://scenes/helpers/match_visibility.tscn" id="6_6mqrs"]
+[ext_resource type="Texture2D" uid="uid://cgjsfxhwsvp0l" path="res://assets/heroes/dancer/dancer-1.png" id="6_48qaf"]
+[ext_resource type="Texture2D" uid="uid://d1schyhv17q5n" path="res://assets/heroes/dancer/dancer-2.png" id="7_delsk"]
 [ext_resource type="PackedScene" uid="uid://dwk2qfvyhp05c" path="res://scenes/wind_cut.tscn" id="7_k8rms"]
+[ext_resource type="Texture2D" uid="uid://btxs6v1h72hbx" path="res://assets/heroes/dancer/dancer-3.png" id="8_158md"]
 [ext_resource type="PackedScene" uid="uid://c223k7rtmfno5" path="res://scenes/sword.tscn" id="8_lunib"]
+[ext_resource type="Texture2D" uid="uid://b4wyrsrwmfhay" path="res://assets/heroes/dancer/dancer-4.png" id="9_j0f64"]
+[ext_resource type="Texture2D" uid="uid://dji4kshvq2abf" path="res://assets/heroes/paladin/paladin-1.png" id="10_akksl"]
+[ext_resource type="Texture2D" uid="uid://c0mjnvwydp0nk" path="res://assets/heroes/paladin/paladin-2.png" id="11_u7rdq"]
+[ext_resource type="Texture2D" uid="uid://3x34llx8tmtm" path="res://assets/heroes/paladin/paladin-3.png" id="12_pku1t"]
+[ext_resource type="Texture2D" uid="uid://bqtpr4b13grcc" path="res://assets/heroes/paladin/paladin-4.png" id="13_fd06a"]
+[ext_resource type="Texture2D" uid="uid://bg4k4ae3tlorj" path="res://assets/heroes/ranger/ranger-1.png" id="14_dvtb3"]
+[ext_resource type="Texture2D" uid="uid://4m6xq60a7vlt" path="res://assets/heroes/ranger/ranger-2.png" id="15_u7y3v"]
+[ext_resource type="Texture2D" uid="uid://ci3hkc1e5gkij" path="res://assets/heroes/ranger/ranger-3.png" id="16_u7ksq"]
+[ext_resource type="Texture2D" uid="uid://hwn6lwkk2uie" path="res://assets/heroes/ranger/ranger-4.png" id="17_lyirt"]
+[ext_resource type="Texture2D" uid="uid://di6st60ymydhl" path="res://assets/heroes/rogue/rogue-1.png" id="18_pasmt"]
+[ext_resource type="Texture2D" uid="uid://b8vshodog2d1m" path="res://assets/heroes/rogue/rogue-2.png" id="19_tsxnk"]
+[ext_resource type="Texture2D" uid="uid://bjry6a8jahba8" path="res://assets/heroes/rogue/rogue-3.png" id="20_6xrt3"]
+[ext_resource type="Texture2D" uid="uid://ccub06qbux7ly" path="res://assets/heroes/rogue/rogue-4.png" id="21_54d4v"]
+[ext_resource type="Texture2D" uid="uid://edhr5jqo5r1t" path="res://assets/heroes/wizard/wizard-1.png" id="22_m72ym"]
+[ext_resource type="Texture2D" uid="uid://c4od2j1svy2g3" path="res://assets/heroes/wizard/wizard-2.png" id="23_5e70t"]
+[ext_resource type="Texture2D" uid="uid://b1du78mmwhip0" path="res://assets/heroes/wizard/wizard-3.png" id="24_5dxqo"]
+[ext_resource type="Texture2D" uid="uid://bvkglofvxrp62" path="res://assets/heroes/wizard/wizard-4.png" id="25_4v2qv"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_mvyd6"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_61g13")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_7l7r2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_nh6g3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_8v78m")
+}],
+"loop": true,
+"name": &"barbarian",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("6_48qaf")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_delsk")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_158md")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_j0f64")
+}],
+"loop": true,
+"name": &"dancer",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("10_akksl")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_u7rdq")
+}, {
+"duration": 1.0,
+"texture": ExtResource("12_pku1t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("13_fd06a")
+}],
+"loop": true,
+"name": &"paladin",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("14_dvtb3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("15_u7y3v")
+}, {
+"duration": 1.0,
+"texture": ExtResource("16_u7ksq")
+}, {
+"duration": 1.0,
+"texture": ExtResource("17_lyirt")
+}],
+"loop": true,
+"name": &"ranger",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("18_pasmt")
+}, {
+"duration": 1.0,
+"texture": ExtResource("19_tsxnk")
+}, {
+"duration": 1.0,
+"texture": ExtResource("20_6xrt3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("21_54d4v")
+}],
+"loop": true,
+"name": &"rogue",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("22_m72ym")
+}, {
+"duration": 1.0,
+"texture": ExtResource("23_5e70t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("24_5dxqo")
+}, {
+"duration": 1.0,
+"texture": ExtResource("25_4v2qv")
+}],
+"loop": true,
+"name": &"wizard",
+"speed": 5.0
+}]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_14u3r"]
 size = Vector2(7, 7)
@@ -45,18 +174,24 @@ properties/9/replication_mode = 1
 properties/10/path = NodePath(".:rolling")
 properties/10/spawn = true
 properties/10/replication_mode = 1
+properties/11/path = NodePath(".:max_health")
+properties/11/spawn = true
+properties/11/replication_mode = 1
+properties/12/path = NodePath(".:hero_class")
+properties/12/spawn = true
+properties/12/replication_mode = 1
+properties/13/path = NodePath(".:spells_learned")
+properties/13/spawn = true
+properties/13/replication_mode = 1
 
 [node name="Hero" type="CharacterBody2D" unique_id=892979916 groups=["Carrier", "Hero"]]
 collision_layer = 2
 collision_mask = 9
 script = ExtResource("1_n40cg")
-peer_id = null
-device_id = null
-direction = null
-rolling = null
-item_slots = null
-max_health = null
-health = null
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=240989202]
+sprite_frames = SubResource("SpriteFrames_mvyd6")
+animation = &"rogue"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=357245551]
 shape = SubResource("RectangleShape2D_14u3r")

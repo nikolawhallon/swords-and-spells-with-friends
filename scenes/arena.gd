@@ -5,7 +5,7 @@ extends SubViewportContainer
 
 signal exit_requested
 signal door_entered
-signal all_knights_killed
+signal all_heroes_killed
 
 var match_id = null
 
@@ -37,32 +37,32 @@ var stacked_menu = null
 func get_view_for_peer(peer_id):
 	return $World/Replicated.get_node_or_null("View_%d" % peer_id)
 
-func get_living_knights():
-	return NodeUtils.get_nodes_in_group_for_node(self, "Knight").filter(func(knight): return knight.health > 0)
+func get_living_heroes():
+	return NodeUtils.get_nodes_in_group_for_node(self, "Hero").filter(func(hero): return hero.health > 0)
 
-func get_knights_for_peer(peer_id):
-	return NodeUtils.get_nodes_in_group_for_node(self, "Knight").filter(func(knight): return knight.peer_id == peer_id)
+func get_heroes_for_peer(peer_id):
+	return NodeUtils.get_nodes_in_group_for_node(self, "Hero").filter(func(hero): return hero.peer_id == peer_id)
 
-func get_knights_to_center_on(peer_id):
+func get_heroes_to_center_on(peer_id):
 	if peer_id != null:
-		var knights_for_peer = get_knights_for_peer(peer_id).filter(func(knight): return knight.health > 0)
-		if not knights_for_peer.is_empty():
-			return knights_for_peer
+		var heroes_for_peer = get_heroes_for_peer(peer_id).filter(func(hero): return hero.health > 0)
+		if not heroes_for_peer.is_empty():
+			return heroes_for_peer
 
-	return get_living_knights()
+	return get_living_heroes()
 
-func get_knight_center_for_peer(peer_id):
-	var knights = get_knights_to_center_on(peer_id)
-	if knights.is_empty():
+func get_hero_center_for_peer(peer_id):
+	var heroes = get_heroes_to_center_on(peer_id)
+	if heroes.is_empty():
 		return null
 
-	var knight_center = Vector2.ZERO
-	for knight in knights:
-		knight_center += knight.global_position
+	var hero_center = Vector2.ZERO
+	for hero in heroes:
+		hero_center += hero.global_position
 
-	return knight_center / knights.size()
+	return hero_center / heroes.size()
 
-# near the peer's Knights (or everyone's, if the peer doesn't have any yet), anywhere if the arena is empty
+# near the peer's Heroes (or everyone's, if the peer doesn't have any yet), anywhere if the arena is empty
 func get_spawn_position_for_peer(peer_id):
 	var view = get_view_for_peer(peer_id)
 	if view != null:
@@ -72,20 +72,20 @@ func get_spawn_position_for_peer(peer_id):
 			if inner.has_point(pos):
 				return pos
 
-	var knights = get_knights_to_center_on(peer_id)
-	if knights.is_empty():
+	var heroes = get_heroes_to_center_on(peer_id)
+	if heroes.is_empty():
 		return $World/Map.get_random_ground_position()
 
 	if view == null:
-		var center = get_knight_center_for_peer(peer_id)
+		var center = get_hero_center_for_peer(peer_id)
 		for i in SPAWN_ATTEMPTS:
 			var pos = $World/Map.get_random_ground_position()
 			if pos.distance_to(center) <= SPAWN_RADIUS:
 				return pos
 
-	# the area around the center is all walls - a knight is always standing on ground,
-	# so spawn on top of one of the knights the center was based on
-	return knights.pick_random().global_position
+	# the area around the center is all walls - a hero is always standing on ground,
+	# so spawn on top of one of the heroes the center was based on
+	return heroes.pick_random().global_position
 
 func _process(_delta: float) -> void:
 	if state == State.STARTING:
@@ -122,7 +122,7 @@ func _process(_delta: float) -> void:
 			door.velocity.y = -abs(door.velocity.y)
 
 func _ready():
-	# run after the Knights' _physics_process, so the camera votes counted are this frame's
+	# run after the Heroes' _physics_process, so the camera votes counted are this frame's
 	process_physics_priority = 1
 
 func _physics_process(delta: float) -> void:
@@ -130,22 +130,22 @@ func _physics_process(delta: float) -> void:
 		return
 
 	for view in NodeUtils.get_nodes_in_group_for_node(self, "View"):
-		var knights = get_knights_for_peer(view.peer_id).filter(func(knight): return knight.health > 0)
-		move_view_by_vote(view, knights, delta)
+		var heroes = get_heroes_for_peer(view.peer_id).filter(func(hero): return hero.health > 0)
+		move_view_by_vote(view, heroes, delta)
 		clamp_view_to_map(view)
 
-# per axis, a Knight's vote only counts if it's pushing toward the half of the screen it's already in
-# the majority picks the direction, and the fastest Knight voting that way sets the speed
-func move_view_by_vote(view, knights, delta):
+# per axis, a Hero's vote only counts if it's pushing toward the half of the screen it's already in
+# the majority picks the direction, and the fastest Hero voting that way sets the speed
+func move_view_by_vote(view, heroes, delta):
 	var inner = view.get_inner_rect()
 	var new_position = view.position
 
 	for axis in 2:
 		var counted = []
 		var votes = 0
-		for knight in knights:
-			var vote = knight.camera_vote[axis]
-			if (vote > 0.0 and knight.position[axis] > view.position[axis]) or (vote < 0.0 and knight.position[axis] < view.position[axis]):
+		for hero in heroes:
+			var vote = hero.camera_vote[axis]
+			if (vote > 0.0 and hero.position[axis] > view.position[axis]) or (vote < 0.0 and hero.position[axis] < view.position[axis]):
 				counted.append(vote)
 				votes += int(sign(vote))
 
@@ -158,10 +158,10 @@ func move_view_by_vote(view, knights, delta):
 		var step = direction * speed * delta
 
 		# the following block is analogous to "cam_ok" in Swords With Friends - the camera
-		# doesn't move if that would push any Knight past the edge it's moving away from
-		if step > 0.0 and knights.all(func(knight): return knight.position[axis] >= inner.position[axis] + step):
+		# doesn't move if that would push any Hero past the edge it's moving away from
+		if step > 0.0 and heroes.all(func(hero): return hero.position[axis] >= inner.position[axis] + step):
 			new_position[axis] += step
-		elif step < 0.0 and knights.all(func(knight): return knight.position[axis] <= inner.end[axis] + step):
+		elif step < 0.0 and heroes.all(func(hero): return hero.position[axis] <= inner.end[axis] + step):
 			new_position[axis] += step
 
 	view.position = new_position
@@ -175,29 +175,29 @@ func clamp_view_to_map(view):
 func _input(event):
 	if event is InputEventJoypadButton and event.pressed:
 		if event.button_index == JOY_BUTTON_START:
-			for knight in NodeUtils.get_nodes_in_group_for_node(self, "Knight"):
-				if knight.device_id == event.device and knight.peer_id == multiplayer.get_unique_id():
-					if is_instance_valid(stacked_menu) and stacked_menu.device_id == knight.device_id:
+			for hero in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
+				if hero.device_id == event.device and hero.peer_id == multiplayer.get_unique_id():
+					if is_instance_valid(stacked_menu) and stacked_menu.device_id == hero.device_id:
 						remove_stacked_menu()
 					else:
-						add_stacked_menu(knight.device_id)
+						add_stacked_menu(hero.device_id)
 
 					return
 
-			request_spawn_knight.rpc_id(1, event.device)
+			request_spawn_hero.rpc_id(1, event.device)
 
 	if event is InputEventKey and event.is_pressed():
 		if event.keycode == KEY_ENTER:
-			for knight in NodeUtils.get_nodes_in_group_for_node(self, "Knight"):
-				if knight.device_id == event.device and knight.peer_id == multiplayer.get_unique_id():
+			for hero in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
+				if hero.device_id == event.device and hero.peer_id == multiplayer.get_unique_id():
 					if not is_instance_valid(stacked_menu):
-						add_stacked_menu(knight.device_id)
+						add_stacked_menu(hero.device_id)
 						# don't propagate this event to the menu
 						get_viewport().set_input_as_handled()
 
 					return
 
-			request_spawn_knight.rpc_id(1, event.device)
+			request_spawn_hero.rpc_id(1, event.device)
 
 func add_stacked_menu(device_id):
 	stacked_menu = load("res://scenes/menus/stacked_menu.tscn").instantiate()
@@ -231,7 +231,7 @@ func announce_start_game(random_seed, level, _peers):
 	if not multiplayer.is_server():
 		return
 
-	# a new level - clear out the all objects from the last level except the Knights
+	# a new level - clear out the all objects from the last level except the Heroes
 	for group in ["Key", "Door", "Dweller", "DwellerSpawner", "Torch"]:
 		for node in NodeUtils.get_nodes_in_group_for_node(self, group):
 			node.queue_free()
@@ -281,25 +281,25 @@ func announce_start_game(random_seed, level, _peers):
 	else:
 		$World/SkeleTimer.stop()
 
-	var knights = NodeUtils.get_nodes_in_group_for_node(self, "Knight")
-	for knight in knights:
-		knight.health = knight.max_health
+	var heroes = NodeUtils.get_nodes_in_group_for_node(self, "Hero")
+	for hero in heroes:
+		hero.health = hero.max_health
 
-	# the first Knight lands anywhere, then every View moves onto it, so everyone else spawns around it
-	if not knights.is_empty():
-		knights[0].position = $World/Map.get_random_ground_position()
+	# the first Hero lands anywhere, then every View moves onto it, so everyone else spawns around it
+	if not heroes.is_empty():
+		heroes[0].position = $World/Map.get_random_ground_position()
 		for view in NodeUtils.get_nodes_in_group_for_node(self, "View"):
-			view.position = knights[0].position
-		for knight in knights.slice(1):
-			knight.position = get_spawn_position_for_peer(knight.peer_id)
+			view.position = heroes[0].position
+		for hero in heroes.slice(1):
+			hero.position = get_spawn_position_for_peer(hero.peer_id)
 
 	for view in NodeUtils.get_nodes_in_group_for_node(self, "View"):
-		var center = get_knight_center_for_peer(view.peer_id)
+		var center = get_hero_center_for_peer(view.peer_id)
 		if center != null:
 			view.position = center
 
 @rpc("any_peer", "call_local", "reliable")
-func request_spawn_knight(device_id):
+func request_spawn_hero(device_id):
 	if not multiplayer.is_server():
 		return
 
@@ -311,16 +311,16 @@ func request_spawn_knight(device_id):
 	if not app.get_peer_ids_for_match(match_id).has(peer_id):
 		return
 
-	var knights_for_peer = get_knights_for_peer(peer_id)
+	var heroes_for_peer = get_heroes_for_peer(peer_id)
 
-	# a peer's first knight goes into the slot they've held since joining,
-	# any extra knight needs a free slot
-	if not knights_for_peer.is_empty() and app.get_used_knight_slots(match_id) >= app.MAX_KNIGHTS:
+	# a peer's first hero goes into the slot they've held since joining,
+	# any extra hero needs a free slot
+	if not heroes_for_peer.is_empty() and app.get_used_hero_slots(match_id) >= app.MAX_HEROES:
 		return
 
-	# a client can send several requests before its first knight replicates back
-	for knight in knights_for_peer:
-		if knight.device_id == device_id:
+	# a client can send several requests before its first hero replicates back
+	for hero in heroes_for_peer:
+		if hero.device_id == device_id:
 			return
 
 	var spawn_position = get_spawn_position_for_peer(peer_id)
@@ -331,11 +331,15 @@ func request_spawn_knight(device_id):
 		view.position = spawn_position
 		$World/Replicated.add_child(view, true)
 
-	var knight = load("res://scenes/knight.tscn").instantiate()
-	knight.init(peer_id, device_id, spawn_position)
-	knight.entered_door.connect(_on_knight_entered_door, CONNECT_DEFERRED)
-	knight.killed.connect(_on_knight_killed, CONNECT_DEFERRED)
-	$World/Replicated.add_child(knight, true)
+	var available_classes = ["BARBARIAN", "PALADIN", "RANGER", "ROGUE", "WIZARD", "DANCER"]
+	for hero in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
+		available_classes.erase(hero.hero_class)
+
+	var hero = load("res://scenes/hero.tscn").instantiate()
+	hero.init(peer_id, device_id, available_classes.pick_random(), spawn_position)
+	hero.entered_door.connect(_on_hero_entered_door, CONNECT_DEFERRED)
+	hero.killed.connect(_on_hero_killed, CONNECT_DEFERRED)
+	$World/Replicated.add_child(hero, true)
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -348,25 +352,25 @@ func request_process_command(command):
 
 	var peer_id = multiplayer.get_remote_sender_id()
 
-	var knights_for_peer = get_knights_for_peer(peer_id)
+	var heroes_for_peer = get_heroes_for_peer(peer_id)
 
-	for knight in knights_for_peer:
-		if knight.device_id == command.device_id:
+	for hero in heroes_for_peer:
+		if hero.device_id == command.device_id:
 			match command.verb:
 				"DROP":
 					var object_group_name = command.object.to_pascal_case()
-					for slot in knight.item_slots:
+					for slot in hero.item_slots:
 						if is_instance_valid(slot.item) and slot.item.is_in_group(object_group_name):
 							# TODO: rename all those "collision_direction"s "recoil_direction"
-							var recoil_direction = (knight.global_position - slot.item.global_position).normalized()
+							var recoil_direction = (hero.global_position - slot.item.global_position).normalized()
 							slot.item.global_position -= 8.0 * recoil_direction
 							slot.item = null
 							return
 				"GIVE":
 					var object_group_name = command.object.to_pascal_case()
-					for slot in knight.item_slots:
+					for slot in hero.item_slots:
 						if is_instance_valid(slot.item) and slot.item.is_in_group(object_group_name):
-							for recipient in NodeUtils.get_nodes_in_group_for_node(self, "Knight"):
+							for recipient in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
 								if str(recipient.device_id) == command.location:
 									for recipient_slot in recipient.item_slots:
 										if recipient_slot.item == null:
@@ -375,15 +379,23 @@ func request_process_command(command):
 											return
 				"DRINK":
 					var object_group_name = command.object.to_pascal_case()
-					for slot in knight.item_slots:
+					for slot in hero.item_slots:
 						if is_instance_valid(slot.item) and slot.item.is_in_group(object_group_name):
 							slot.item.queue_free()
 							slot.item = null
 							if command.object == "CORDIAL":
-								# TODO: have the knight handle this, including triggering some
+								# TODO: have the hero handle this, including triggering some
 								# animation and some shader flashes?
-								knight.health = knight.max_health
+								hero.health = hero.max_health
 								return
+				"READ":
+					var object_group_name = command.object.to_pascal_case()
+					for slot in hero.item_slots:
+						if is_instance_valid(slot.item) and slot.item.is_in_group(object_group_name):
+							slot.item.queue_free()
+							slot.item = null
+							# TODO: grab a random command.object (POEM/EPIC/REQUIEM/BLUEPRINT)
+							# that the Hero has not read yet and add it to spells_read
 
 func _on_gosoh_timer_timeout() -> void:
 	if not multiplayer.is_server():
@@ -395,13 +407,15 @@ func _on_gosoh_timer_timeout() -> void:
 	dweller.killed.connect(_on_dweller_killed)
 	$World/Replicated.add_child(dweller, true)
 
-	if randf() < 0.25:
+	if randf() < 1.0:
 		var item_name = null
-		match randi() % 2:
+		match randi() % 3:
 			0:
 				item_name = "cordial"
 			1:
 				item_name = "elixir"
+			2:
+				item_name = "poem"	
 		var item = load("res://scenes/%s.tscn" % item_name).instantiate()
 		dweller.item_slots[0].item = item
 		$World/Replicated.add_child(item, true)
@@ -428,7 +442,7 @@ func _on_dweller_killed():
 			continue
 		announce_update_score.rpc_id(peer, score)
 
-func _on_knight_entered_door():
+func _on_hero_entered_door():
 	if not multiplayer.is_server():
 		return
 
@@ -440,12 +454,12 @@ func _on_knight_entered_door():
 
 	emit_signal("door_entered")
 
-func _on_knight_killed():
+func _on_hero_killed():
 	if not multiplayer.is_server():
 		return
 
-	if get_living_knights().is_empty():
-		emit_signal("all_knights_killed")
+	if get_living_heroes().is_empty():
+		emit_signal("all_heroes_killed")
 
 func get_random_position_in_map() -> Vector2:
 	var map_size = $World/Map.get_map_size()
