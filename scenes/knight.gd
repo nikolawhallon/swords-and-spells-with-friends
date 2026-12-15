@@ -22,6 +22,7 @@ var camera_vote = Vector2.ZERO
 		if is_node_ready():
 			update_health_visuals()
 
+# TODO: change this to a torch counter
 var in_torch_light = false
 
 func init(initial_peer_id, initial_device_id, initial_global_position):
@@ -163,8 +164,10 @@ func _draw():
 		draw_rect(Rect2(-offset + i * 3, -8, 2, 2), color)
 
 func calculate_new_direction():
+	var keyboard_input = Vector2.ZERO
+
 	if device_id == 0:
-		var keyboard_input = Vector2(
+		keyboard_input = Vector2(
 			int(Input.is_key_pressed(KEY_D)) - int(Input.is_key_pressed(KEY_A)),
 			int(Input.is_key_pressed(KEY_S)) - int(Input.is_key_pressed(KEY_W))
 		)
@@ -186,6 +189,9 @@ func calculate_new_direction():
 
 	if dpad != Vector2.ZERO:
 		return dpad.normalized()
+
+	if keyboard_input != Vector2.ZERO:
+		return keyboard_input.normalized()
 
 	return Vector2.ZERO
 

@@ -177,17 +177,10 @@ func _input(event):
 		if event.button_index == JOY_BUTTON_START:
 			for knight in NodeUtils.get_nodes_in_group_for_node(self, "Knight"):
 				if knight.device_id == event.device and knight.peer_id == multiplayer.get_unique_id():
-					# TODO: make this work for the keyboard too
-					if is_instance_valid(stacked_menu):
-						stacked_menu.queue_free()
-						stacked_menu = null
+					if is_instance_valid(stacked_menu) and stacked_menu.device_id == knight.device_id:
+						remove_stacked_menu()
 					else:
-						stacked_menu = load("res://scenes/menus/stacked_menu.tscn").instantiate()
-						stacked_menu.closed.connect(_on_stacked_menu_closed)
-						stacked_menu.action.connect(_on_stacked_menu_action)
-						add_child(stacked_menu, true)
-						stacked_menu.init(knight.device_id)
-						stacked_menu.push_menu(load("res://scenes/menus/in_game_menu.tscn"), null)
+						add_stacked_menu(knight.device_id)
 
 					return
 
@@ -197,10 +190,26 @@ func _input(event):
 		if event.keycode == KEY_ENTER:
 			for knight in NodeUtils.get_nodes_in_group_for_node(self, "Knight"):
 				if knight.device_id == event.device and knight.peer_id == multiplayer.get_unique_id():
+					if not is_instance_valid(stacked_menu):
+						add_stacked_menu(knight.device_id)
+						# don't propagate this event to the menu
+						get_viewport().set_input_as_handled()
 
 					return
 
 			request_spawn_knight.rpc_id(1, event.device)
+
+func add_stacked_menu(device_id):
+	stacked_menu = load("res://scenes/menus/stacked_menu.tscn").instantiate()
+	stacked_menu.closed.connect(_on_stacked_menu_closed)
+	stacked_menu.action.connect(_on_stacked_menu_action)
+	add_child(stacked_menu, true)
+	stacked_menu.init(device_id)
+	stacked_menu.push_menu(load("res://scenes/menus/in_game_menu.tscn"), null)
+
+func remove_stacked_menu():
+	stacked_menu.queue_free()
+	stacked_menu = null
 
 func _on_stacked_menu_closed():
 	if is_instance_valid(stacked_menu):
