@@ -3,9 +3,20 @@ extends "res://scenes/menus/inner_ui.gd"
 func build(_extra):
 	label.text = "COMMANDS"
 
+	var has_items = false
+	var arena = NodeUtils.get_first_ancestor_in_group_for_node(self, "Arena")
+	for knight in NodeUtils.get_nodes_in_group_for_node(arena, "Knight"):
+		if knight.device_id == device_id:
+			for slot in knight.item_slots:
+				if is_instance_valid(slot.item):
+					has_items = true
+
 	var items_button = Button.new()
 	items_button.text = "ITEMS"
-	items_button.gui_input.connect(_on_button_gui_input.bind(items_button))
+	if not has_items:
+		items_button.disabled = true
+	else:
+		items_button.gui_input.connect(_on_button_gui_input.bind(items_button))
 	buttons.add_child(items_button)
 
 	var spells_button = Button.new()

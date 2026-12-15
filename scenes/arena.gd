@@ -345,25 +345,23 @@ func request_process_command(command):
 		if knight.device_id == command.device_id:
 			match command.verb:
 				"DROP":
-					match command.object:
-						"KEY":
-							for slot in knight.item_slots:
-								if is_instance_valid(slot.item) and slot.item.is_in_group("Key"):
-									# TODO: rename all those "collision_direction"s "recoil_direction"
-									var recoil_direction = (knight.global_position - slot.item.global_position).normalized()
-									slot.item.global_position -= 8.0 * recoil_direction
-									slot.item = null
+					var object_group_name = command.object.to_pascal_case()
+					for slot in knight.item_slots:
+						if is_instance_valid(slot.item) and slot.item.is_in_group(object_group_name):
+							# TODO: rename all those "collision_direction"s "recoil_direction"
+							var recoil_direction = (knight.global_position - slot.item.global_position).normalized()
+							slot.item.global_position -= 8.0 * recoil_direction
+							slot.item = null
 				"GIVE":
-					match command.object:
-						"KEY":
-							for slot in knight.item_slots:
-								if is_instance_valid(slot.item) and slot.item.is_in_group("Key"):
-									for recipient in NodeUtils.get_nodes_in_group_for_node(self, "Knight"):
-										if str(recipient.device_id) == command.location:
-											for recipient_slot in recipient.item_slots:
-												if recipient_slot.item == null:
-													recipient_slot.item = slot.item
-													slot.item = null
+					var object_group_name = command.object.to_pascal_case()
+					for slot in knight.item_slots:
+						if is_instance_valid(slot.item) and slot.item.is_in_group(object_group_name):
+							for recipient in NodeUtils.get_nodes_in_group_for_node(self, "Knight"):
+								if str(recipient.device_id) == command.location:
+									for recipient_slot in recipient.item_slots:
+										if recipient_slot.item == null:
+											recipient_slot.item = slot.item
+											slot.item = null
 
 func _on_gosoh_timer_timeout() -> void:
 	if not multiplayer.is_server():

@@ -3,9 +3,21 @@ extends "res://scenes/menus/inner_ui.gd"
 func build(extra):
 	label.text = extra
 
+	var give_recipient_exists = false
+	var arena = NodeUtils.get_first_ancestor_in_group_for_node(self, "Arena")
+	for knight in NodeUtils.get_nodes_in_group_for_node(arena, "Knight"):
+		# TODO: also check if the recipient is in this knight's view
+		# and consider who makes that choice? the menu? the arena? or both?
+		if knight.device_id != device_id and knight.health > 0:
+			give_recipient_exists
+			break
+
 	var give_button = Button.new()
 	give_button.text = "GIVE"
-	give_button.gui_input.connect(_on_button_gui_input.bind(give_button))
+	if not give_recipient_exists:
+		give_button.disabled = true
+	else:
+		give_button.gui_input.connect(_on_button_gui_input.bind(give_button))
 	buttons.add_child(give_button)
 
 	var drop_button = Button.new()
