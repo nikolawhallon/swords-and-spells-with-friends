@@ -8,7 +8,7 @@ var target = null
 func init(initial_global_position):
 	global_position = initial_global_position
 
-func _physics_process(delta):
+func _physics_process(_delta):
 	if not multiplayer.is_server():
 		return
 

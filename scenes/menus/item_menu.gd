@@ -5,67 +5,52 @@ func build(_extra):
 
 	var arena = NodeUtils.get_first_ancestor_in_group_for_node(self, "Arena")
 	for hero in NodeUtils.get_nodes_in_group_for_node(arena, "Hero"):
-		if hero.device_id == device_id:
+		if hero.peer_id == peer_id and hero.device_id == device_id:
 			for slot in hero.item_slots:
 				if not is_instance_valid(slot.item):
 					continue
 
 				var button = Button.new()
 				# TODO: see if there is a better way to do this
+				var item_name = null
 				if slot.item.is_in_group("Key"):
-					button.text = "KEY"
+					item_name = "KEY"
 					button.icon = load("res://assets/key/key-1.png")
-					button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-					button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-					button.add_theme_constant_override("h_separation", 4)
 				if slot.item.is_in_group("Cordial"):
-					button.text = "CORDIAL"
+					item_name = "CORDIAL"
 					button.icon = load("res://assets/cordial/cordial-1.png")
-					button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-					button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-					button.add_theme_constant_override("h_separation", 4)
 				if slot.item.is_in_group("Elixir"):
-					button.text = "ELIXIR"
+					item_name = "ELIXIR"
 					button.icon = load("res://assets/elixir/elixir-1.png")
-					button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-					button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-					button.add_theme_constant_override("h_separation", 4)
 				if slot.item.is_in_group("Poem"):
-					button.text = "POEM"
+					item_name = "POEM"
 					for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
 						button.add_theme_color_override(color, Color("FFF1E8"))
 					button.icon = load("res://assets/poem/poem-1.png")
-					button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-					button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-					button.add_theme_constant_override("h_separation", 4)
 				if slot.item.is_in_group("Epic"):
-					button.text = "EPIC"
+					item_name = "EPIC"
 					for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
 						button.add_theme_color_override(color, Color("FFCCAA"))
 					button.icon = load("res://assets/epic/epic-1.png")
-					button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-					button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-					button.add_theme_constant_override("h_separation", 4)
 				if slot.item.is_in_group("Requiem"):
-					button.text = "REQUIEM"
+					item_name = "REQUIEM"
 					for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
 						button.add_theme_color_override(color, Color("754665"))
 					button.icon = load("res://assets/requiem/requiem-1.png")
-					button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-					button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-					button.add_theme_constant_override("h_separation", 4)
 				if slot.item.is_in_group("Blueprint"):
-					button.text = "BLUEPRINT"
+					item_name = "BLUEPRINT"
 					for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
 						button.add_theme_color_override(color, Color("29ADFF"))
 					button.icon = load("res://assets/blueprint/blueprint-1.png")
-					button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-					button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-					button.add_theme_constant_override("h_separation", 4)
+				button.text = item_name
+				button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+				button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+				button.add_theme_constant_override("h_separation", 4)
+				button.set_meta("item_name", item_name)
 				button.gui_input.connect(_on_button_gui_input.bind(button))
 				buttons.add_child(button)
 
 func _on_button_gui_input(event, button):
 	if event.is_action_pressed("ui_accept"):
 		accept_event()
-		next.emit(load("res://scenes/menus/item_command_menu.tscn"), button.text)
+		next.emit(load("res://scenes/menus/item_command_menu.tscn"), button.get_meta("item_name"))

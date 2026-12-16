@@ -177,10 +177,10 @@ func _input(event):
 		if event.button_index == JOY_BUTTON_START:
 			for hero in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
 				if hero.device_id == event.device and hero.peer_id == multiplayer.get_unique_id():
-					if is_instance_valid(stacked_menu) and stacked_menu.device_id == hero.device_id:
+					if is_instance_valid(stacked_menu) and stacked_menu.peer_id == hero.peer_id and stacked_menu.device_id == hero.device_id:
 						remove_stacked_menu()
 					else:
-						add_stacked_menu(hero.device_id)
+						add_stacked_menu(hero.peer_id, hero.device_id)
 
 					return
 
@@ -191,7 +191,7 @@ func _input(event):
 			for hero in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
 				if hero.device_id == event.device and hero.peer_id == multiplayer.get_unique_id():
 					if not is_instance_valid(stacked_menu):
-						add_stacked_menu(hero.device_id)
+						add_stacked_menu(hero.peer_id, hero.device_id)
 						# don't propagate this event to the menu
 						get_viewport().set_input_as_handled()
 
@@ -199,12 +199,12 @@ func _input(event):
 
 			request_spawn_hero.rpc_id(1, event.device)
 
-func add_stacked_menu(device_id):
+func add_stacked_menu(peer_id, device_id):
 	stacked_menu = load("res://scenes/menus/stacked_menu.tscn").instantiate()
 	stacked_menu.closed.connect(_on_stacked_menu_closed)
 	stacked_menu.action.connect(_on_stacked_menu_action)
 	add_child(stacked_menu, true)
-	stacked_menu.init(device_id)
+	stacked_menu.init(peer_id, device_id)
 	stacked_menu.push_menu(load("res://scenes/menus/in_game_menu.tscn"), null)
 
 func remove_stacked_menu():
@@ -353,6 +353,8 @@ func request_process_command(command):
 	print(command)
 
 	var peer_id = multiplayer.get_remote_sender_id()
+	if command.peer_id != peer_id:
+		return
 
 	var heroes_for_peer = get_heroes_for_peer(peer_id)
 
@@ -373,7 +375,7 @@ func request_process_command(command):
 					for slot in hero.item_slots:
 						if is_instance_valid(slot.item) and slot.item.is_in_group(object_group_name):
 							for recipient in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
-								if str(recipient.device_id) == command.location:
+								if recipient.peer_id == command.location[0] and recipient.device_id == command.location[1]:
 									for recipient_slot in recipient.item_slots:
 										if recipient_slot.item == null:
 											recipient_slot.item = slot.item

@@ -6,10 +6,13 @@ signal next(scene, extra)
 signal back
 @warning_ignore("unused_signal")
 signal action(payload)
+@warning_ignore("unused_signal")
+signal replace(scene, extra)
 
 const MAX_W = 240
 const MAX_H = 114
-var device_id = -1 
+var peer_id = -1
+var device_id = -1
 
 @onready var scroll := $OuterContainer/InnerContainer/LabelAndButtons/ScrollContainer
 @onready var buttons := $OuterContainer/InnerContainer/LabelAndButtons/ScrollContainer/ButtonsMargin/Buttons
@@ -37,7 +40,8 @@ func clamp_size():
 	if $OuterContainer.size.x > MAX_W:
 		scroll.custom_minimum_size.x = max(0, scroll.size.x - ($OuterContainer.size.x - MAX_W))
 
-func init(initial_device_id, extra):
+func init(initial_peer_id, initial_device_id, extra):
+	peer_id = initial_peer_id
 	device_id = initial_device_id
 	build(extra)
 	default_focus()

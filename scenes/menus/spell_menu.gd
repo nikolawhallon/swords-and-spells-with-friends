@@ -5,9 +5,9 @@ func build(_extra):
 
 	var arena = NodeUtils.get_first_ancestor_in_group_for_node(self, "Arena")
 	for hero in NodeUtils.get_nodes_in_group_for_node(arena, "Hero"):
-		if hero.device_id == device_id:
+		if hero.peer_id == peer_id and hero.device_id == device_id:
 			for spell_name in hero.names_of_spells_read:
-				var spell = SpellDefinitions.spells.filter(func(spell): return spell.name == spell_name)[0]
+				var spell = SpellDefinitions.spells.filter(func(s): return s.name == spell_name)[0]
 
 				var button = Button.new()
 				button.text = spell.name
@@ -40,10 +40,11 @@ func build(_extra):
 					button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 					button.add_theme_constant_override("h_separation", 4)
 
+				button.set_meta("spell_name", spell.name)
 				button.gui_input.connect(_on_button_gui_input.bind(button))
 				buttons.add_child(button)
 
 func _on_button_gui_input(event, button):
 	if event.is_action_pressed("ui_accept"):
 		accept_event()
-		next.emit(load("res://scenes/menus/spell_target_menu.tscn"), button.text)
+		next.emit(load("res://scenes/menus/spell_target_menu.tscn"), button.get_meta("spell_name"))
