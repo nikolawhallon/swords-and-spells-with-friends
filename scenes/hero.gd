@@ -305,8 +305,7 @@ func _on_hitbox_area_entered(area: Area2D) -> void:
 	if (is_area_dweller or is_body_dweller) and health > 0 and not rolling:
 		var dweller = area if area.is_in_group("Dweller") else area.get_parent()
 		health -= 1
-		# TODO: we need all objects that can have knockback implement "knockback"
-		# and "knockback" should have a "source"
+		# TODO: make some iframes!!!
 		var collision_direction = (dweller.global_position - global_position).normalized()
 		move_and_collide(-4.0 * collision_direction)
 		if is_area_dweller:

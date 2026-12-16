@@ -6,7 +6,7 @@ func build(extra):
 
 	var spell = SpellDefinitions.spells.filter(func(s): return s.name == extra[0])[0]
 
-	if spell.locations.is_empty():
+	if spell.location_types.is_empty():
 		action.emit({"peer_id": peer_id, "device_id": device_id, "verb": "CAST", "object": extra[0], "target": extra[1], "location": null})
 
 func _on_button_gui_input(event, spell_name, target, button):

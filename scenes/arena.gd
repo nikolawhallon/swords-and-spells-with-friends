@@ -179,7 +179,7 @@ func _input(event):
 				if hero.device_id == event.device and hero.peer_id == multiplayer.get_unique_id():
 					if is_instance_valid(stacked_menu) and stacked_menu.peer_id == hero.peer_id and stacked_menu.device_id == hero.device_id:
 						remove_stacked_menu()
-					else:
+					elif not is_instance_valid(stacked_menu):
 						add_stacked_menu(hero.peer_id, hero.device_id)
 
 					return

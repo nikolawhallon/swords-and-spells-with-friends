@@ -12,7 +12,12 @@ func build(extra):
 		# and consider who makes that choice? the menu? the arena? or both?
 		if not (hero.peer_id == peer_id and hero.device_id == device_id) and hero.health > 0:
 			var button = Button.new()
+			# TODO: consider fallen Heroes or the White Wizard
+			button.icon = load("res://assets/heroes/%s/%s-1.png" % [hero.hero_class.to_lower(), hero.hero_class.to_lower()])
 			button.text = hero.hero_class
+			button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			button.add_theme_constant_override("h_separation", 4)
 			button.set_meta("target", {"type": "HERO", "value": [hero.peer_id, hero.device_id]})
 			button.gui_input.connect(_on_button_gui_input.bind(button))
 			buttons.add_child(button)
