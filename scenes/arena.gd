@@ -350,6 +350,8 @@ func request_process_command(command):
 	if state != State.PLAYING:
 		return
 
+	print(command)
+
 	var peer_id = multiplayer.get_remote_sender_id()
 
 	var heroes_for_peer = get_heroes_for_peer(peer_id)
@@ -395,7 +397,11 @@ func request_process_command(command):
 							slot.item.queue_free()
 							slot.item = null
 							# TODO: grab a random command.object (POEM/EPIC/REQUIEM/BLUEPRINT)
-							# that the Hero has not read yet and add it to spells_read
+							# that the Hero has not read yet and add it to names_of_spells_read
+							var spells_not_read = hero.spells_not_read_in_category(command.object)
+							# TODO: this was verified in the command menu already, consider
+							if not spells_not_read.is_empty():
+								hero.names_of_spells_read.append(spells_not_read.pick_random().name)
 
 func _on_gosoh_timer_timeout() -> void:
 	if not multiplayer.is_server():
@@ -407,18 +413,27 @@ func _on_gosoh_timer_timeout() -> void:
 	dweller.killed.connect(_on_dweller_killed)
 	$World/Replicated.add_child(dweller, true)
 
-	if randf() < 1.0:
+	# TODO: allow other Dwellers to carry items too
+	if randf() < 0.25:
 		var item_name = null
-		match randi() % 3:
+		match randi() % 2:
 			0:
 				item_name = "cordial"
 			1:
 				item_name = "elixir"
-			2:
-				item_name = "poem"	
 		var item = load("res://scenes/%s.tscn" % item_name).instantiate()
 		dweller.item_slots[0].item = item
 		$World/Replicated.add_child(item, true)
+	else:
+		# don't spawn more Poems than could be read
+		var num_poems_in_play = NodeUtils.get_nodes_in_group_for_node(self, "Poem").size()
+		var num_poems_could_be_read = 0
+		for hero in get_living_heroes():
+			num_poems_could_be_read += hero.spells_not_read_in_category("POEM").size()
+		if num_poems_could_be_read > num_poems_in_play:
+			var item = load("res://scenes/poem.tscn").instantiate()
+			dweller.item_slots[0].item = item
+			$World/Replicated.add_child(item, true)
 
 func _on_skele_timer_timeout() -> void:
 	if not multiplayer.is_server():

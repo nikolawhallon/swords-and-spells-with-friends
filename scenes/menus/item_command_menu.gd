@@ -1,15 +1,13 @@
 extends "res://scenes/menus/inner_ui.gd"
 
 func read_all_spells_in_category(category):
-	var read_all_in_category = false
 	var arena = NodeUtils.get_first_ancestor_in_group_for_node(self, "Arena")
 	for hero in NodeUtils.get_nodes_in_group_for_node(arena, "Hero"):
 		if hero.device_id == device_id:
-			var all_spells_in_category_for_hero = SpellDefinitions.spells.filter(func(spell): return spell.class == hero.hero_class and spell.category == category)
-			var spells_in_category_read = hero.spells_read.filter(func(spell): return spell.category == category)
-			if spells_in_category_read.size() == all_spells_in_category_for_hero.size():
-				read_all_in_category = true
-	return read_all_in_category
+			if hero.spells_not_read_in_category(category).is_empty():
+				return true
+
+	return false
 
 func build(extra):
 	label.text = extra

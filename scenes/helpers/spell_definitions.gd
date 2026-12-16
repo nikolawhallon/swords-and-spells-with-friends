@@ -6,6 +6,8 @@ var spells = [
 		"category": "POEM",
 		"name": "TAUNT",
 		"cost": 1,
+		"targets": [],
+		"locations": [],
 		"description": "ALL ENEMIES TARGET YOU",
 		"example": "TAUNT"
 	},
@@ -14,6 +16,8 @@ var spells = [
 		"category": "POEM",
 		"name": "HEAL",
 		"cost": 1,
+		"targets": ["HERO"],
+		"locations": [],
 		"description": "HEAL TARGET HERO",
 		"example": "HEAL THE ROGUE"
 	},
@@ -22,6 +26,8 @@ var spells = [
 		"category": "POEM",
 		"name": "SCOUT",
 		"cost": 1,
+		"targets": ["KEY", "DOOR", "CORDIAL", "ELIXIR", "HERO"],
+		"locations": [],
 		"description": "REVEAL TARGET LOCATION",
 		"example": "SCOUT THE KEY"
 	},
@@ -30,6 +36,8 @@ var spells = [
 		"category": "POEM",
 		"name": "VANISH",
 		"cost": 1,
+		"targets": [],
+		"locations": [],
 		"description": "ENEMIES CAN'T SEE OR TOUCH YOU",
 		"example": "VANISH"
 	},
@@ -38,6 +46,8 @@ var spells = [
 		"category": "POEM",
 		"name": "BLINK",
 		"cost": 1,
+		"targets": ["HERO"],
+		"locations": ["KEY", "DOOR", "TORCH", "HERO", "CARDINAL"],
 		"description": "TELEPORT TARGET HERO TO LOCATION",
 		"example": "BLINK PALADIN TO THE TORCH"
 	},
@@ -46,6 +56,8 @@ var spells = [
 		"category": "POEM",
 		"name": "POISE",
 		"cost": 1,
+		"targets": ["HERO"],
+		"locations": [],
 		"description": "TARGET HERO IMMUNE FROM HAUNT AND GLAZE",
 		"example": "CAST POISE ON THE BARBARIAN"
 	}

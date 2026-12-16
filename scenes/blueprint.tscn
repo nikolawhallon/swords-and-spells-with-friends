@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://ds8uiedp5pos4"]
+
+[ext_resource type="PackedScene" uid="uid://1ei6adg26fhc" path="res://scenes/item.tscn" id="1_ec4wi"]
+[ext_resource type="Texture2D" uid="uid://c46053sviwngp" path="res://assets/blueprint/blueprint-1.png" id="2_esvgx"]
+[ext_resource type="Texture2D" uid="uid://plfsbc22p4kl" path="res://assets/blueprint/blueprint-2.png" id="3_b67ji"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_f344l"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_esvgx")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_b67ji")
+}],
+"loop": true,
+"name": &"default",
+"speed": 5.0
+}]
+
+[node name="Blueprint" unique_id=1878887753 groups=["Blueprint"] instance=ExtResource("1_ec4wi")]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." index="3" unique_id=702098125]
+sprite_frames = SubResource("SpriteFrames_f344l")
+autoplay = "default"

@@ -8,7 +8,7 @@ func build(_extra):
 	var arena = NodeUtils.get_first_ancestor_in_group_for_node(self, "Arena")
 	for hero in NodeUtils.get_nodes_in_group_for_node(arena, "Hero"):
 		if hero.device_id == device_id:
-			if not hero.spells_read.is_empty():
+			if not hero.names_of_spells_read.is_empty():
 				read_spells = true
 			for slot in hero.item_slots:
 				if is_instance_valid(slot.item):
@@ -34,3 +34,6 @@ func _on_button_gui_input(event, button):
 	if event.is_action_pressed("ui_accept") and button.text == "ITEMS":
 		accept_event()
 		next.emit(load("res://scenes/menus/item_menu.tscn"), null)
+	if event.is_action_pressed("ui_accept") and button.text == "SPELLS":
+		accept_event()
+		next.emit(load("res://scenes/menus/spell_menu.tscn"), null)

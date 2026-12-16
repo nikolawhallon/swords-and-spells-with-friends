@@ -8,7 +8,7 @@ const SPEED = 50.0
 @export var peer_id = -1
 @export var device_id = -1
 @export var hero_class = "BARBARIAN"
-@export var spells_read = []
+@export var names_of_spells_read = []
 @export var direction = Vector2.ZERO
 @export var rolling = false
 var rolling_angular_speed = 20
@@ -32,6 +32,9 @@ func init(initial_peer_id, initial_device_id, initial_class, initial_global_posi
 	device_id = initial_device_id
 	hero_class = initial_class
 	global_position = initial_global_position
+
+func spells_not_read_in_category(category):
+	return SpellDefinitions.spells.filter(func(spell): return spell.class == hero_class and spell.category == category and not names_of_spells_read.has(spell.name))
 
 func update_health_visuals():
 	queue_redraw()

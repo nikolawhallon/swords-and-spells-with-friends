@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://cmyywt2qrxeko"]
+
+[ext_resource type="PackedScene" uid="uid://dd0oksgjbnhnb" path="res://scenes/menus/inner_ui.tscn" id="1_emflf"]
+[ext_resource type="Script" uid="uid://c38ypbuooxyhc" path="res://scenes/menus/spell_target_menu.gd" id="2_3d0mm"]
+
+[node name="SpellTargetMenu" unique_id=1965905795 instance=ExtResource("1_emflf")]
+script = ExtResource("2_3d0mm")

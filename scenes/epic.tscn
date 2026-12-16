@@ -1,0 +1,41 @@
+[gd_scene format=3 uid="uid://wtj4x5yi4k5e"]
+
+[ext_resource type="PackedScene" uid="uid://1ei6adg26fhc" path="res://scenes/item.tscn" id="1_bwey7"]
+[ext_resource type="Texture2D" uid="uid://gty7hubfv02r" path="res://assets/epic/epic-1.png" id="2_t4fq0"]
+[ext_resource type="Texture2D" uid="uid://pnip2dtulnop" path="res://assets/epic/epic-2.png" id="3_maqdx"]
+[ext_resource type="Texture2D" uid="uid://cqvpp3ladmqnl" path="res://assets/epic/epic-3.png" id="4_yard6"]
+[ext_resource type="Texture2D" uid="uid://dkco40sx8fjs6" path="res://assets/epic/epic-4.png" id="5_fq1vi"]
+[ext_resource type="Texture2D" uid="uid://c78r8e3wyls2y" path="res://assets/epic/epic-5.png" id="6_a7itp"]
+[ext_resource type="Texture2D" uid="uid://35jtotxhdmbl" path="res://assets/epic/epic-6.png" id="7_43jgp"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_3e52i"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_t4fq0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_maqdx")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_yard6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_fq1vi")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_a7itp")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_43jgp")
+}],
+"loop": true,
+"name": &"default",
+"speed": 5.0
+}]
+
+[node name="Epic" unique_id=1878887753 groups=["Epic"] instance=ExtResource("1_bwey7")]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." index="3" unique_id=1676291185]
+sprite_frames = SubResource("SpriteFrames_3e52i")
+autoplay = "default"
