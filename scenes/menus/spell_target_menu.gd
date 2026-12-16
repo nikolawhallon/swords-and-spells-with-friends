@@ -6,52 +6,57 @@ func build(extra):
 
 	var spell = SpellDefinitions.spells.filter(func(s): return s.name == spell_name)[0]
 
-	if spell.target_types.is_empty():
+	var arena = NodeUtils.get_first_ancestor_in_group_for_node(self, "Arena")
+	var candidates = arena.get_spell_target_candidates(peer_id, spell)
+	if candidates == null:
 		replace.emit(load("res://scenes/menus/spell_location_menu.tscn"), [spell.name, null])
 		return
+	for candidate in candidates:
+		var button = Button.new()
+		button.text = candidate
+		
+		# TODO: feel free to dedup shared logic whenever I feel like it
+		if candidate in ["BARBARIAN", "PALADIN", "RANGER", "ROGUE", "WIZARD", "DANCER"]:
+			button.icon = load("res://assets/heroes/%s/%s-1.png" % [candidate.to_lower(), candidate.to_lower()])
+			button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			button.add_theme_constant_override("h_separation", 4)
 
-	var arena = NodeUtils.get_first_ancestor_in_group_for_node(self, "Arena")
+		if candidate == "POEM":
+			button.icon = load("res://assets/poem/poem-1.png")
+			button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			button.add_theme_constant_override("h_separation", 4)
+			for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
+				button.add_theme_color_override(color, Color("FFF1E8"))
+		if candidate == "EPIC":
+			button.icon = load("res://assets/epic/epic-1.png")
+			button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			button.add_theme_constant_override("h_separation", 4)
+			for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
+				button.add_theme_color_override(color, Color("FFCCAA"))
+		if candidate == "REQUIEM":
+			button.icon = load("res://assets/requiem/requiem-1.png")
+			button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			button.add_theme_constant_override("h_separation", 4)
+			for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
+				button.add_theme_color_override(color, Color("754665"))
+		if candidate == "BLUEPRINT":
+			button.icon = load("res://assets/blueprint/blueprint-1.png")
+			button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			button.add_theme_constant_override("h_separation", 4)
+			for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
+				button.add_theme_color_override(color, Color("29ADFF"))
 
-	for target_type in spell.target_types:
-		if target_type == "HERO":
-			for hero in NodeUtils.get_nodes_in_group_for_node(arena, "Hero"):
-				# TODO: for now skip dead Heroes - we will introduce DEAD_HERO
-				# as a target type for Revive, and could separately have ALIVE_HERO
-				# and HERO (you should be able to Scout dead or alive Heroes,
-				# can only Heal alive Heroes, and can only Revive dead Heroes)
-				if not hero.health > 0:
-					continue
+		# ETC
 
-				# TODO: extract - this will be used over and over again
-				# Arena could have an "in_view(position, view_type)" function
-				# this also means renaming "view" to "view_type" for spells
-				var in_view = false
-				if spell.view == null:
-					in_view = true
-				elif spell.view == "SELF":
-					for view in NodeUtils.get_nodes_in_group_for_node(arena, "View"):
-						if view.peer_id == peer_id:
-							if view.get_rect().has_point(hero.global_position):
-								in_view = true
-								break
-				elif spell.view == "ANY":
-					for view in NodeUtils.get_nodes_in_group_for_node(arena, "View"):
-						if view.get_rect().has_point(hero.global_position):
-							in_view = true
-							break
-				if not in_view:
-					continue
-
-				var button = Button.new()
-				button.icon = load("res://assets/heroes/%s/%s-1.png" % [hero.hero_class.to_lower(), hero.hero_class.to_lower()])
-				button.text = hero.hero_class
-				button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-				button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-				button.add_theme_constant_override("h_separation", 4)
-				button.set_meta("target", {"type": "HERO", "value": [hero.peer_id, hero.device_id]})
-				button.set_meta("spell_name", spell.name)
-				button.gui_input.connect(_on_button_gui_input.bind(button))
-				buttons.add_child(button)
+		button.set_meta("target", candidate)
+		button.set_meta("spell_name", spell.name)
+		button.gui_input.connect(_on_button_gui_input.bind(button))
+		buttons.add_child(button)
 
 func _on_button_gui_input(event, button):
 	if event.is_action_pressed("ui_accept"):

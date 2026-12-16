@@ -377,7 +377,7 @@ func request_process_command(command):
 						var item = get_node_or_null(slot.item_path)
 						if item != null and item.is_in_group(object_group_name):
 							for recipient in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
-								if command.location.type != "HERO":
+								if command.location.type != "ALIVE_HERO":
 									return
 								if recipient.peer_id == command.location.value[0] and recipient.device_id == command.location.value[1]:
 									for recipient_slot in recipient.item_slots:
@@ -402,26 +402,72 @@ func request_process_command(command):
 					for slot in hero.item_slots:
 						var item = get_node_or_null(slot.item_path)
 						if item != null and item.is_in_group(object_group_name):
-							item.queue_free()
-							slot.item_path = NodePath()
-							# TODO: grab a random command.object (POEM/EPIC/REQUIEM/BLUEPRINT)
-							# that the Hero has not read yet and add it to names_of_spells_read
 							var spells_not_read = hero.spells_not_read_in_category(command.object)
 							# TODO: this was verified in the command menu already, consider
 							if not spells_not_read.is_empty():
+								item.queue_free()
+								slot.item_path = NodePath()
 								hero.names_of_spells_read.append(spells_not_read.pick_random().name)
+								return
 				"CAST":
-					if command.object == "TAUNT":
-						hero.start_taunt_timer()
-						for dweller in NodeUtils.get_nodes_in_group_for_node(self, "Dweller"):
-							dweller.target = hero
-					if command.object == "HEAL":
-						if command.target.type != "HERO":
-							return
-						for target in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
-							if target.peer_id == command.target.value[0] and target.device_id == command.target.value[1]:
-								if target.health > 0:
-									target.health = target.max_health
+					var spell = SpellDefinitions.spells.filter(func(s): return s.name == command.object)[0]
+					if spell_command_target_and_location_ok(command, spell):
+						if command.object == "TAUNT":
+							hero.start_taunt_timer()
+							for dweller in NodeUtils.get_nodes_in_group_for_node(self, "Dweller"):
+								dweller.target = hero
+						if command.object == "HEAL":
+							for other in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
+								if other.hero_class == command.target:
+									other.health = other.max_health
+
+func get_spell_target_candidates(peer_id, spell):
+	var candidates = []
+	if spell.target_types.is_empty():
+		return null
+	for target_type in spell.target_types:
+		if target_type == "ALIVE_HERO":
+			for hero in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
+				var in_view = position_in_view(peer_id, hero.global_position, spell.view_type)
+				if not in_view:
+					continue
+				if not hero.health > 0:
+					continue
+				if not candidates.has(hero.hero_class.to_upper()):
+					candidates.push_back(hero.hero_class.to_upper())
+		if target_type == "DEAD_HERO":
+			for hero in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
+				var in_view = position_in_view(peer_id, hero.global_position, spell.view_type)
+				if not in_view:
+					continue
+				if hero.health > 0:
+					continue
+				if not candidates.has(hero.hero_class.to_upper()):
+					candidates.push_back(hero.hero_class.to_upper())
+		if target_type == "HERO":
+			for hero in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
+				var in_view = position_in_view(peer_id, hero.global_position, spell.view_type)
+				if not in_view:
+					continue
+				if not candidates.has(hero.hero_class.to_upper()):
+					candidates.push_back(hero.hero_class.to_upper())
+	return candidates
+
+func spell_command_target_and_location_ok(command, spell):
+	if not multiplayer.is_server():
+		return false
+
+	var target_candidates = get_spell_target_candidates(command.peer_id, spell)
+
+	if command.target == null and target_candidates == null:
+		return true
+	elif command.target == null or target_candidates == null:
+		return false
+
+	if target_candidates.has(command.target):
+		return true
+
+	return false
 
 func _on_gosoh_timer_timeout() -> void:
 	if not multiplayer.is_server():
@@ -547,6 +593,21 @@ func get_random_ground_position_outside_all_views():
 		else:
 			return pos
 	return null
+
+# both clients and servers need to be able to call this
+func position_in_view(peer_id, pos, view_type):
+	if view_type == null:
+		return true
+	elif view_type == "SELF":
+		for view in NodeUtils.get_nodes_in_group_for_node(self, "View"):
+			if view.peer_id == peer_id:
+				if view.get_rect().has_point(pos):
+					return true
+	elif view_type == "ANY":
+		for view in NodeUtils.get_nodes_in_group_for_node(self, "View"):
+			if view.get_rect().has_point(pos):
+				return true
+	return false
 
 @rpc("authority", "reliable")
 func announce_update_score(new_score: int) -> void:

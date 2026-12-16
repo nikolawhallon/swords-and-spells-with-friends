@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dn740gxwq73qm"]
 
-[ext_resource type="Script" uid="uid://pth7wd4f3v3p" path="res://scenes/menus/item_command_menu.gd" id="1_h634r"]
+[ext_resource type="Script" uid="uid://nkqja46dyl4" path="res://scenes/menus/item_command_menu.gd" id="1_h634r"]
 [ext_resource type="PackedScene" uid="uid://dd0oksgjbnhnb" path="res://scenes/menus/inner_ui.tscn" id="1_xaybg"]
 
 [node name="ItemCommandMenu" unique_id=1965905795 instance=ExtResource("1_xaybg")]

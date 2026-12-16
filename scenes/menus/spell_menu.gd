@@ -9,32 +9,38 @@ func build(_extra):
 			for spell_name in hero.names_of_spells_read:
 				var spell = SpellDefinitions.spells.filter(func(s): return s.name == spell_name)[0]
 
+				var candidates = arena.get_spell_target_candidates(peer_id, spell)
+
 				var button = Button.new()
 				button.text = spell.name
+
+				if candidates != null and candidates.is_empty():
+					button.disabled = true
+
 				if spell.category == "POEM":
 					for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
-						button.add_theme_color_override(color, Color("FFF1E8"))
+						if not button.disabled: button.add_theme_color_override(color, Color("FFF1E8"))
 					button.icon = load("res://assets/poem/poem-1.png")
 					button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 					button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 					button.add_theme_constant_override("h_separation", 4)
 				if spell.category == "EPIC":
 					for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
-						button.add_theme_color_override(color, Color("FFCCAA"))
+						if not button.disabled: button.add_theme_color_override(color, Color("FFCCAA"))
 					button.icon = load("res://assets/epic/epic-1.png")
 					button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 					button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 					button.add_theme_constant_override("h_separation", 4)
 				if spell.category == "REQUIEM":
 					for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
-						button.add_theme_color_override(color, Color("754665"))
+						if not button.disabled: button.add_theme_color_override(color, Color("754665"))
 					button.icon = load("res://assets/requiem/requiem-1.png")
 					button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 					button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 					button.add_theme_constant_override("h_separation", 4)
 				if spell.category == "BLUEPRINT":
 					for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
-						button.add_theme_color_override(color, Color("29ADFF"))
+						if not button.disabled: button.add_theme_color_override(color, Color("29ADFF"))
 					button.icon = load("res://assets/blueprint/blueprint-1.png")
 					button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 					button.alignment = HORIZONTAL_ALIGNMENT_LEFT

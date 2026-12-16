@@ -81,7 +81,10 @@ func _ready():
 			{"offset" = Vector2(-8, 8), "item_path" = NodePath()},
 			{"offset" = Vector2(8, 8), "item_path" = NodePath()}
 		]
-	print(SpellDefinitions.spells.filter(func(spell): return spell.class == hero_class))
+	var spells = SpellDefinitions.spells.filter(func(spell): return spell.class == hero_class)
+	print(spells)
+	for spell in spells:
+		names_of_spells_read.push_back(spell.name)
 
 	update_health_visuals()
 
