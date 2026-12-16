@@ -364,31 +364,34 @@ func request_process_command(command):
 				"DROP":
 					var object_group_name = command.object.to_pascal_case()
 					for slot in hero.item_slots:
-						if is_instance_valid(slot.item) and slot.item.is_in_group(object_group_name):
+						var item = get_node_or_null(slot.item_path)
+						if item != null and item.is_in_group(object_group_name):
 							# TODO: rename all those "collision_direction"s "recoil_direction"
-							var recoil_direction = (hero.global_position - slot.item.global_position).normalized()
-							slot.item.global_position -= 8.0 * recoil_direction
-							slot.item = null
+							var recoil_direction = (hero.global_position - item.global_position).normalized()
+							item.global_position -= 8.0 * recoil_direction
+							slot.item_path = NodePath()
 							return
 				"GIVE":
 					var object_group_name = command.object.to_pascal_case()
 					for slot in hero.item_slots:
-						if is_instance_valid(slot.item) and slot.item.is_in_group(object_group_name):
+						var item = get_node_or_null(slot.item_path)
+						if item != null and item.is_in_group(object_group_name):
 							for recipient in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
 								if command.location.type != "HERO":
 									return
 								if recipient.peer_id == command.location.value[0] and recipient.device_id == command.location.value[1]:
 									for recipient_slot in recipient.item_slots:
-										if recipient_slot.item == null:
-											recipient_slot.item = slot.item
-											slot.item = null
+										if recipient_slot.item_path.is_empty():
+											recipient_slot.item_path = slot.item_path
+											slot.item_path = NodePath()
 											return
 				"DRINK":
 					var object_group_name = command.object.to_pascal_case()
 					for slot in hero.item_slots:
-						if is_instance_valid(slot.item) and slot.item.is_in_group(object_group_name):
-							slot.item.queue_free()
-							slot.item = null
+						var item = get_node_or_null(slot.item_path)
+						if item != null and item.is_in_group(object_group_name):
+							item.queue_free()
+							slot.item_path = NodePath()
 							if command.object == "CORDIAL":
 								# TODO: have the hero handle this, including triggering some
 								# animation and some shader flashes?
@@ -397,9 +400,10 @@ func request_process_command(command):
 				"READ":
 					var object_group_name = command.object.to_pascal_case()
 					for slot in hero.item_slots:
-						if is_instance_valid(slot.item) and slot.item.is_in_group(object_group_name):
-							slot.item.queue_free()
-							slot.item = null
+						var item = get_node_or_null(slot.item_path)
+						if item != null and item.is_in_group(object_group_name):
+							item.queue_free()
+							slot.item_path = NodePath()
 							# TODO: grab a random command.object (POEM/EPIC/REQUIEM/BLUEPRINT)
 							# that the Hero has not read yet and add it to names_of_spells_read
 							var spells_not_read = hero.spells_not_read_in_category(command.object)
@@ -407,6 +411,10 @@ func request_process_command(command):
 							if not spells_not_read.is_empty():
 								hero.names_of_spells_read.append(spells_not_read.pick_random().name)
 				"CAST":
+					if command.object == "TAUNT":
+						hero.start_taunt_timer()
+						for dweller in NodeUtils.get_nodes_in_group_for_node(self, "Dweller"):
+							dweller.target = hero
 					if command.object == "HEAL":
 						if command.target.type != "HERO":
 							return
@@ -434,8 +442,8 @@ func _on_gosoh_timer_timeout() -> void:
 			1:
 				item_name = "elixir"
 		var item = load("res://scenes/%s.tscn" % item_name).instantiate()
-		dweller.item_slots[0].item = item
 		$World/Replicated.add_child(item, true)
+		dweller.item_slots[0].item_path = item.get_path()
 	else:
 		# don't spawn more Poems than could be read
 		var num_poems_in_play = NodeUtils.get_nodes_in_group_for_node(self, "Poem").size()
@@ -444,8 +452,8 @@ func _on_gosoh_timer_timeout() -> void:
 			num_poems_could_be_read += hero.spells_not_read_in_category("POEM").size()
 		if num_poems_could_be_read > num_poems_in_play:
 			var item = load("res://scenes/poem.tscn").instantiate()
-			dweller.item_slots[0].item = item
 			$World/Replicated.add_child(item, true)
+			dweller.item_slots[0].item_path = item.get_path()
 
 func _on_skele_timer_timeout() -> void:
 	if not multiplayer.is_server():

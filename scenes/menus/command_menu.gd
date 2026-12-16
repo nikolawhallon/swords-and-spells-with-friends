@@ -11,7 +11,7 @@ func build(_extra):
 			if not hero.names_of_spells_read.is_empty():
 				read_spells = true
 			for slot in hero.item_slots:
-				if is_instance_valid(slot.item):
+				if get_node_or_null(slot.item_path) != null:
 					has_items = true
 
 	var items_button = Button.new()

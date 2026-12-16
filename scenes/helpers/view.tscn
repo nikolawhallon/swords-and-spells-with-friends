@@ -16,7 +16,7 @@ properties/0/replication_mode = 2
 [node name="View" type="Node2D" unique_id=672549484 groups=["View"]]
 script = ExtResource("1_dyrg6")
 
-[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=1384258562]
+[node name="ServerToClientSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=1384258562]
 replication_config = SubResource("SceneReplicationConfig_6pnjg")
 
 [node name="ClientToServerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=2081820814]

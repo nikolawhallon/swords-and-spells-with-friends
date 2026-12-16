@@ -7,37 +7,38 @@ func build(_extra):
 	for hero in NodeUtils.get_nodes_in_group_for_node(arena, "Hero"):
 		if hero.peer_id == peer_id and hero.device_id == device_id:
 			for slot in hero.item_slots:
-				if not is_instance_valid(slot.item):
+				var item = get_node_or_null(slot.item_path)
+				if item == null:
 					continue
 
 				var button = Button.new()
 				# TODO: see if there is a better way to do this
 				var item_name = null
-				if slot.item.is_in_group("Key"):
+				if item.is_in_group("Key"):
 					item_name = "KEY"
 					button.icon = load("res://assets/key/key-1.png")
-				if slot.item.is_in_group("Cordial"):
+				if item.is_in_group("Cordial"):
 					item_name = "CORDIAL"
 					button.icon = load("res://assets/cordial/cordial-1.png")
-				if slot.item.is_in_group("Elixir"):
+				if item.is_in_group("Elixir"):
 					item_name = "ELIXIR"
 					button.icon = load("res://assets/elixir/elixir-1.png")
-				if slot.item.is_in_group("Poem"):
+				if item.is_in_group("Poem"):
 					item_name = "POEM"
 					for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
 						button.add_theme_color_override(color, Color("FFF1E8"))
 					button.icon = load("res://assets/poem/poem-1.png")
-				if slot.item.is_in_group("Epic"):
+				if item.is_in_group("Epic"):
 					item_name = "EPIC"
 					for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
 						button.add_theme_color_override(color, Color("FFCCAA"))
 					button.icon = load("res://assets/epic/epic-1.png")
-				if slot.item.is_in_group("Requiem"):
+				if item.is_in_group("Requiem"):
 					item_name = "REQUIEM"
 					for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
 						button.add_theme_color_override(color, Color("754665"))
 					button.icon = load("res://assets/requiem/requiem-1.png")
-				if slot.item.is_in_group("Blueprint"):
+				if item.is_in_group("Blueprint"):
 					item_name = "BLUEPRINT"
 					for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
 						button.add_theme_color_override(color, Color("29ADFF"))

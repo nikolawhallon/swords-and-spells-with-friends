@@ -12,8 +12,11 @@ const SPEED = 50.0
 @export var direction = Vector2.ZERO
 @export var rolling = false
 var rolling_angular_speed = 20
-var item_slots = [
-	{"offset" = Vector2(8, -8), "item" = null},
+# we are using NodePaths here - the same trick we did in Data Wars
+# in order to have the server and client agree about the object
+# (usually this isn't needed, but here we are)
+@export var item_slots = [
+	{"offset" = Vector2(8, -8), "item_path" = NodePath()},
 ]
 var camera_vote = Vector2.ZERO
 
@@ -24,8 +27,22 @@ var camera_vote = Vector2.ZERO
 		if is_node_ready():
 			update_health_visuals()
 
-# TODO: change this to a torch counter
-var in_torch_light = false
+# I am using this in order to have clients start
+# timers when the server starts timers - servers
+# use the timers for game logic, while the client
+# might rely on the timer for visuals, for example
+@export var taunt_timer_active := false:
+	set(value):
+		if taunt_timer_active != value:
+			taunt_timer_active = value
+			if value == true:
+				$TauntTimer.start()
+			else:
+				$TauntTimer.stop()
+			queue_redraw()
+var taunt_radius = 12.0
+
+var num_torches_in = 0
 
 func init(initial_peer_id, initial_device_id, initial_class, initial_global_position):
 	peer_id = initial_peer_id
@@ -50,19 +67,19 @@ func _ready():
 		max_health = 4
 		health = max_health
 		item_slots = [
-			{"offset" = Vector2(8, 8), "item" = null}
+			{"offset" = Vector2(8, 8), "item_path" = NodePath()}
 		]
 	elif hero_class == "RANGER":
 		item_slots = [
-			{"offset" = Vector2(8, -8), "item" = null},
-			{"offset" = Vector2(-8, -8), "item" = null}
+			{"offset" = Vector2(8, -8), "item_path" = NodePath()},
+			{"offset" = Vector2(-8, -8), "item_path" = NodePath()}
 		]
 	elif hero_class == "ROGUE":
 		item_slots = [
-			{"offset" = Vector2(8, -8), "item" = null},
-			{"offset" = Vector2(-8, -8), "item" = null},
-			{"offset" = Vector2(-8, 8), "item" = null},
-			{"offset" = Vector2(8, 8), "item" = null}
+			{"offset" = Vector2(8, -8), "item_path" = NodePath()},
+			{"offset" = Vector2(-8, -8), "item_path" = NodePath()},
+			{"offset" = Vector2(-8, 8), "item_path" = NodePath()},
+			{"offset" = Vector2(8, 8), "item_path" = NodePath()}
 		]
 	print(SpellDefinitions.spells.filter(func(spell): return spell.class == hero_class))
 
@@ -77,6 +94,10 @@ func _physics_process(delta: float) -> void:
 	if health == 0:
 		camera_vote = Vector2.ZERO
 		return
+
+	if not $TauntTimer.is_stopped():
+		taunt_radius = 12.0 + 4.0 * sin(10.0 * PI * $TauntTimer.time_left / $TauntTimer.wait_time)
+		queue_redraw()
 
 	if direction.x < 0.0:
 		$AnimatedSprite2D.flip_h = true
@@ -175,15 +196,20 @@ func _physics_process(delta: float) -> void:
 			position.y = was.y
 
 	for slot in item_slots:
-		if slot.item != null:
-			slot.item.position = position + slot.offset
+		var item = get_node_or_null(slot.item_path)
+		if item != null:
+			item.position = position + slot.offset
 
 func _draw():
 	if health == 0:
 		return
+
+	if not $TauntTimer.is_stopped():
+		draw_circle(Vector2.ZERO, taunt_radius, Color("#FF004D"), false, 1.0)
+
 	var offset = int((max_health * 2.0 + max_health - 1.0) / 2.0)
 	for i in max_health:
-		var color = Color8(0, 228, 54) if i < health else Color8(95, 87, 79)
+		var color = Color("#00E436") if i < health else Color("#5F574F")
 		draw_rect(Rect2(-offset + i * 3, -8, 2, 2), color)
 
 func calculate_new_direction():
@@ -288,15 +314,16 @@ func _on_hitbox_area_entered(area: Area2D) -> void:
 	if area.is_in_group("Item"):
 		if area.get_carrier() == null:
 			for slot in item_slots:
-				if slot.item == null:
-					slot.item = area
+				if slot.item_path.is_empty():
+					slot.item_path = area.get_path()
 					break
 
 	if area.is_in_group("Door"):
 		for slot in item_slots:
-			if slot.item != null:
-				if slot.item.is_in_group("Key"):
-					slot.item = null
+			var item = get_node_or_null(slot.item_path)
+			if item != null:
+				if item.is_in_group("Key"):
+					slot.item_path = NodePath()
 					emit_signal("entered_door")
 
 	# there are two types of Dwellers - area (don't need move_and_slide) and body (do need move_and_slide)
@@ -317,7 +344,7 @@ func _on_hitbox_area_entered(area: Area2D) -> void:
 		if health == 0:
 			# TODO: extract this into a "die" function
 			for slot in item_slots:
-				slot.item = null
+				slot.item_path = NodePath()
 			var arena = NodeUtils.get_first_ancestor_in_group_for_node(self, "Arena")
 			for other_dweller in NodeUtils.get_nodes_in_group_for_node(arena, "Dweller"):
 				if other_dweller.target == self:
@@ -330,3 +357,20 @@ func _on_roll_duration_timer_timeout() -> void:
 
 	$RollCooldownTimer.start()
 	rolling = false
+
+# TODO: this feels like it will become generic
+# but let's wait until we have a few timers before
+# deciding on how to do that
+func start_taunt_timer():
+	if not multiplayer.is_server():
+		return
+
+	$TauntTimer.start()
+
+	taunt_timer_active = true
+
+func _on_taunt_timer_timeout():
+	if not multiplayer.is_server():
+		return
+
+	taunt_timer_active = false

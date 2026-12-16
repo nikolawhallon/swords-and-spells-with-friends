@@ -27,6 +27,7 @@ func build(extra):
 	if not give_recipient_exists:
 		give_button.disabled = true
 	else:
+		give_button.set_meta("item_name", item_name)
 		give_button.set_meta("next_scene", load("res://scenes/menus/item_give_menu.tscn"))
 		give_button.gui_input.connect(_on_button_gui_input.bind(give_button))
 	buttons.add_child(give_button)

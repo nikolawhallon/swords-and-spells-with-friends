@@ -3,10 +3,11 @@ extends Node
 
 func _ready():
 	if multiplayer.is_server():
-		# MatchVisibility assumed to always be sibling of MultiplayerSynchronizer
-		var sync = get_parent().get_node("MultiplayerSynchronizer")
-		sync.add_visibility_filter(_is_visible_to_peer)
-		sync.update_visibility()
+		# MatchVisibility assumed to always be sibling of the MultiplayerSynchronizers
+		for sync in get_parent().get_children():
+			if sync is MultiplayerSynchronizer:
+				sync.add_visibility_filter(_is_visible_to_peer)
+				sync.update_visibility()
 
 func _is_visible_to_peer(peer_id):
 	var app = get_node("/root/App")

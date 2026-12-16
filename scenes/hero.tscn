@@ -183,6 +183,12 @@ properties/12/replication_mode = 1
 properties/13/path = NodePath(".:names_of_spells_read")
 properties/13/spawn = true
 properties/13/replication_mode = 1
+properties/14/path = NodePath(".:taunt_timer_active")
+properties/14/spawn = true
+properties/14/replication_mode = 1
+properties/15/path = NodePath(".:item_slots")
+properties/15/spawn = true
+properties/15/replication_mode = 1
 
 [node name="Hero" type="CharacterBody2D" unique_id=892979916 groups=["Carrier", "Hero"]]
 collision_layer = 2
@@ -222,5 +228,10 @@ one_shot = true
 wait_time = 0.1
 one_shot = true
 
+[node name="TauntTimer" type="Timer" parent="." unique_id=1590862138]
+wait_time = 10.0
+one_shot = true
+
 [connection signal="area_entered" from="Hitbox" to="." method="_on_hitbox_area_entered"]
 [connection signal="timeout" from="RollDurationTimer" to="." method="_on_roll_duration_timer_timeout"]
+[connection signal="timeout" from="TauntTimer" to="." method="_on_taunt_timer_timeout"]

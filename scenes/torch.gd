@@ -15,7 +15,7 @@ func _on_area_2d_area_entered(area: Area2D) -> void:
 
 	if area.get_parent().is_in_group("Hero"):
 		var hero = area.get_parent()
-		hero.in_torch_light = true
+		hero.num_torches_in += 1
 
 		var arena = NodeUtils.get_first_ancestor_in_group_for_node(self, "Arena")
 		for dweller in NodeUtils.get_nodes_in_group_for_node(arena, "ScaredOfTorchLight"):
@@ -25,4 +25,4 @@ func _on_area_2d_area_entered(area: Area2D) -> void:
 func _on_area_2d_area_exited(area: Area2D) -> void:
 	if area.get_parent().is_in_group("Hero"):
 		var hero = area.get_parent()
-		hero.in_torch_light = false
+		hero.num_torches_in -= 1
