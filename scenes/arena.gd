@@ -375,7 +375,9 @@ func request_process_command(command):
 					for slot in hero.item_slots:
 						if is_instance_valid(slot.item) and slot.item.is_in_group(object_group_name):
 							for recipient in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
-								if recipient.peer_id == command.location[0] and recipient.device_id == command.location[1]:
+								if command.location.type != "HERO":
+									return
+								if recipient.peer_id == command.location.value[0] and recipient.device_id == command.location.value[1]:
 									for recipient_slot in recipient.item_slots:
 										if recipient_slot.item == null:
 											recipient_slot.item = slot.item
@@ -404,6 +406,14 @@ func request_process_command(command):
 							# TODO: this was verified in the command menu already, consider
 							if not spells_not_read.is_empty():
 								hero.names_of_spells_read.append(spells_not_read.pick_random().name)
+				"CAST":
+					if command.object == "HEAL":
+						if command.target.type != "HERO":
+							return
+						for target in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
+							if target.peer_id == command.target.value[0] and target.device_id == command.target.value[1]:
+								if target.health > 0:
+									target.health = target.max_health
 
 func _on_gosoh_timer_timeout() -> void:
 	if not multiplayer.is_server():
