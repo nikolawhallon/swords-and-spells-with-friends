@@ -51,7 +51,75 @@ func build(extra):
 			for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
 				button.add_theme_color_override(color, Color("29ADFF"))
 
-		# ETC
+		if candidate == "GOSOH":
+			button.icon = load("res://assets/gosoh/gosoh-1.png")
+			button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			button.add_theme_constant_override("h_separation", 4)
+			for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
+				button.add_theme_color_override(color, Color("FFF1E8"))
+		if candidate == "SKELE":
+			button.icon = load("res://assets/skele/skele-1.png")
+			button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			button.add_theme_constant_override("h_separation", 4)
+			for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
+				button.add_theme_color_override(color, Color("FFF1E8"))
+		if candidate == "BLOFIRE":
+			button.icon = load("res://assets/blofire/blofire-1.png")
+			button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			button.add_theme_constant_override("h_separation", 4)
+			for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
+				button.add_theme_color_override(color, Color("FFF1E8"))
+		if candidate == "GLOM":
+			button.icon = load("res://assets/blofire/glom-1.png")
+			button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			button.add_theme_constant_override("h_separation", 4)
+			for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
+				button.add_theme_color_override(color, Color("FFF1E8"))
+
+		if candidate == "KEY":
+			button.icon = load("res://assets/key/key-1.png")
+			button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			button.add_theme_constant_override("h_separation", 4)
+			for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
+				button.add_theme_color_override(color, Color("#FFEC27"))
+		if candidate == "DOOR":
+			button.icon = load("res://assets/door.png")
+			button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			button.add_theme_constant_override("h_separation", 4)
+			for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
+				button.add_theme_color_override(color, Color("#FFEC27"))
+
+		if candidate == "CORDIAL":
+			button.icon = load("res://assets/cordial/cordial-1.png")
+			button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			button.add_theme_constant_override("h_separation", 4)
+			for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
+				button.add_theme_color_override(color, Color("#FF004D"))
+		if candidate == "ELIXIR":
+			button.icon = load("res://assets/elixir/elixir-1.png")
+			button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			button.add_theme_constant_override("h_separation", 4)
+			for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
+				button.add_theme_color_override(color, Color("#29ADFF"))
+
+		if candidate == "HEALTH":
+			button.icon = load("res://assets/health.png")
+			button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			button.add_theme_constant_override("h_separation", 4)
+		if candidate == "MANA":
+			button.icon = load("res://assets/mana.png")
+			button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			button.add_theme_constant_override("h_separation", 4)
 
 		button.set_meta("target", candidate)
 		button.set_meta("spell_name", spell.name)

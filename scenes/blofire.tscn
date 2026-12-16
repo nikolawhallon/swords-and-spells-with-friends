@@ -33,7 +33,7 @@ properties/1/path = NodePath("AnimatedSprite2D:flip_h")
 properties/1/spawn = true
 properties/1/replication_mode = 1
 
-[node name="Blofire" type="CharacterBody2D" unique_id=1933984540 groups=["Dweller"]]
+[node name="Blofire" type="CharacterBody2D" unique_id=1933984540 groups=["Blofire", "Dweller"]]
 collision_layer = 2
 collision_mask = 9
 script = ExtResource("1_puxsv")

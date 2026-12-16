@@ -129,7 +129,7 @@ var spells = [
 		"cost": 1,
 		"target_types": ["ITEM", "DOOR", "HERO"],
 		"location_types": [],
-		"view_type": "SELF",
+		"view_type": null,
 		"description": "REVEAL TARGET LOCATION",
 		"example": "SCOUT THE KEY"
 	},

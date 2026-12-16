@@ -37,7 +37,7 @@ properties/1/path = NodePath("AnimatedSprite2D:flip_h")
 properties/1/spawn = true
 properties/1/replication_mode = 1
 
-[node name="Glom" type="CharacterBody2D" unique_id=1933984540 groups=["Dweller"]]
+[node name="Glom" type="CharacterBody2D" unique_id=1933984540 groups=["Dweller", "Glom"]]
 collision_layer = 2
 script = ExtResource("1_1x0ls")
 speed = 25.0

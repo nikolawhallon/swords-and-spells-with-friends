@@ -449,6 +449,95 @@ func get_spell_target_candidates(peer_id, spell):
 					continue
 				if not candidates.has(hero.hero_class.to_upper()):
 					candidates.push_back(hero.hero_class.to_upper())
+		if target_type == "ITEM":
+			for item in NodeUtils.get_nodes_in_group_for_node(self, "Item"):
+				var in_view = position_in_view(peer_id, item.global_position, spell.view_type)
+				if not in_view:
+					continue
+				for item_group_name in ["Key", "Cordial", "Elixir", "Poem", "Epic", "Requiem", "Blueprint"]:
+					if item.is_in_group(item_group_name):
+						if not candidates.has(item_group_name.to_upper()):
+							candidates.push_back(item_group_name.to_upper())
+		if target_type == "ENEMY_HELD_ITEM":
+			for item in NodeUtils.get_nodes_in_group_for_node(self, "Item"):
+				var carrier = item.get_carrier()
+				if not is_instance_valid(carrier):
+					continue
+				for group in ["Dweller", "Riser", "Boss"]:
+					if carrier.is_in_group(group):
+						var in_view = position_in_view(peer_id, item.global_position, spell.view_type)
+						if not in_view:
+							continue
+						for item_group_name in ["Key", "Cordial", "Elixir", "Poem", "Epic", "Requiem", "Blueprint"]:
+							if item.is_in_group(item_group_name):
+								if not candidates.has(item_group_name.to_upper()):
+									candidates.push_back(item_group_name.to_upper())
+						break
+		if target_type == "DWELLER":
+			for dweller in NodeUtils.get_nodes_in_group_for_node(self, "Dweller"):
+				var in_view = position_in_view(peer_id, dweller.global_position, spell.view_type)
+				if not in_view:
+					continue
+				for dweller_group_name in ["Gosoh", "Skele", "Blofire", "Glom"]:
+					if dweller.is_in_group(dweller_group_name):
+						if not candidates.has(dweller_group_name.to_upper()):
+							candidates.push_back(dweller_group_name.to_upper())
+		if target_type == "HEALTH":
+			candidates.push_back("HEALTH")
+		if target_type == "MANA":
+			candidates.push_back("MANA")
+		if target_type == "DOOR":
+			for door in NodeUtils.get_nodes_in_group_for_node(self, "Door"):
+				var in_view = position_in_view(peer_id, door.global_position, spell.view_type)
+				if not in_view:
+					continue
+				if not candidates.has("DOOR"):
+					candidates.push_back("DOOR")
+
+	return candidates
+
+
+func get_spell_location_candidates(peer_id, spell):
+	var candidates = []
+	if spell.location_types.is_empty():
+		return null
+	for location_type in spell.location_types:
+		if location_type == "HERO":
+			for hero in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
+				var in_view = position_in_view(peer_id, hero.global_position, spell.view_type)
+				if not in_view:
+					continue
+				if not candidates.has(hero.hero_class.to_upper()):
+					candidates.push_back(hero.hero_class.to_upper())
+		if location_type == "ITEM":
+			for item in NodeUtils.get_nodes_in_group_for_node(self, "Item"):
+				var in_view = position_in_view(peer_id, item.global_position, spell.view_type)
+				if not in_view:
+					continue
+				for item_group_name in ["Key", "Cordial", "Elixir", "Poem", "Epic", "Requiem", "Blueprint"]:
+					if item.is_in_group(item_group_name):
+						if not candidates.has(item_group_name.to_upper()):
+							candidates.push_back(item_group_name.to_upper())
+		if location_type == "DOOR":
+			for door in NodeUtils.get_nodes_in_group_for_node(self, "Door"):
+				var in_view = position_in_view(peer_id, door.global_position, spell.view_type)
+				if not in_view:
+					continue
+				if not candidates.has("DOOR"):
+					candidates.push_back("DOOR")
+		if location_type == "CARDINAL":
+			candidates.push_back("WEST")
+			candidates.push_back("EAST")
+			candidates.push_back("NORTH")
+			candidates.push_back("SOUTH")
+		if location_type == "TORCH":
+			for torch in NodeUtils.get_nodes_in_group_for_node(self, "Torch"):
+				var in_view = position_in_view(peer_id, torch.global_position, spell.view_type)
+				if not in_view:
+					continue
+				if not candidates.has("TORCH"):
+					candidates.push_back("TORCH")
+
 	return candidates
 
 func spell_command_target_and_location_ok(command, spell):
@@ -456,16 +545,25 @@ func spell_command_target_and_location_ok(command, spell):
 		return false
 
 	var target_candidates = get_spell_target_candidates(command.peer_id, spell)
+	var location_candidates = get_spell_location_candidates(command.peer_id, spell)
 
+	var target_ok = false
 	if command.target == null and target_candidates == null:
-		return true
+		target_ok = true
 	elif command.target == null or target_candidates == null:
-		return false
+		target_ok = false
+	elif target_candidates.has(command.target):
+		target_ok = true
 
-	if target_candidates.has(command.target):
-		return true
+	var location_ok = false
+	if command.location == null and location_candidates == null:
+		location_ok = true
+	elif command.location == null or location_candidates == null:
+		location_ok = false
+	elif location_candidates.has(command.location):
+		location_ok = true
 
-	return false
+	return target_ok and location_ok
 
 func _on_gosoh_timer_timeout() -> void:
 	if not multiplayer.is_server():
