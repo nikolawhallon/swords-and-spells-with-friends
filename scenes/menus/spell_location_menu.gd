@@ -4,7 +4,7 @@ func build(extra):
 	label.text = "LOCATION"
 	var target = extra[1]
 
-	var spell = SpellDefinitions.spells.filter(func(spell): return spell.name == extra[0])[0]
+	var spell = SpellDefinitions.spells.filter(func(s): return s.name == extra[0])[0]
 
 	if spell.locations.is_empty():
 		action.emit({"peer_id": peer_id, "device_id": device_id, "verb": "CAST", "object": extra[0], "target": extra[1], "location": null})

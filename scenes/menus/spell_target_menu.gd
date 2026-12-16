@@ -6,8 +6,9 @@ func build(extra):
 	var spell = SpellDefinitions.spells.filter(func(s): return s.name == extra)[0]
 
 	if spell.targets.is_empty():
-		next.emit(load("res://scenes/menus/spell_location_menu.tscn"), [extra, null])
-
+		replace.emit(load("res://scenes/menus/spell_location_menu.tscn"), [extra, null])
+		return
+	
 func _on_button_gui_input(event, spell_name, button):
 	if event.is_action_pressed("ui_accept"):
 		accept_event()
