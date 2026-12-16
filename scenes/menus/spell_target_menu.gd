@@ -14,7 +14,7 @@ func build(extra):
 	for candidate in candidates:
 		var button = Button.new()
 		button.text = candidate
-		
+
 		# TODO: feel free to dedup shared logic whenever I feel like it
 		if candidate in ["BARBARIAN", "PALADIN", "RANGER", "ROGUE", "WIZARD", "DANCER"]:
 			button.icon = load("res://assets/heroes/%s/%s-1.png" % [candidate.to_lower(), candidate.to_lower()])

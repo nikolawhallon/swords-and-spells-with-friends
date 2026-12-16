@@ -377,9 +377,7 @@ func request_process_command(command):
 						var item = get_node_or_null(slot.item_path)
 						if item != null and item.is_in_group(object_group_name):
 							for recipient in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
-								if command.location.type != "ALIVE_HERO":
-									return
-								if recipient.peer_id == command.location.value[0] and recipient.device_id == command.location.value[1]:
+								if recipient.hero_class.to_upper() == command.location and recipient.health > 0:
 									for recipient_slot in recipient.item_slots:
 										if recipient_slot.item_path.is_empty():
 											recipient_slot.item_path = slot.item_path

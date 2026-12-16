@@ -20,7 +20,7 @@ func build(extra):
 			button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			button.add_theme_constant_override("h_separation", 4)
-			button.set_meta("location", {"type": "ALIVE_HERO", "value": [hero.peer_id, hero.device_id]})
+			button.set_meta("location", hero.hero_class.to_upper())
 			button.set_meta("item_name", item_name)
 			button.gui_input.connect(_on_button_gui_input.bind(button))
 			buttons.add_child(button)
