@@ -17,12 +17,18 @@ func build(_extra):
 				if item.is_in_group("Key"):
 					item_name = "KEY"
 					button.icon = load("res://assets/key/key-1.png")
+					for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
+						button.add_theme_color_override(color, Color("#FFEC27"))
 				if item.is_in_group("Cordial"):
 					item_name = "CORDIAL"
 					button.icon = load("res://assets/cordial/cordial-1.png")
+					for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
+						button.add_theme_color_override(color, Color("#FF004D"))
 				if item.is_in_group("Elixir"):
 					item_name = "ELIXIR"
 					button.icon = load("res://assets/elixir/elixir-1.png")
+					for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
+						button.add_theme_color_override(color, Color("#29ADFF"))
 				if item.is_in_group("Poem"):
 					item_name = "POEM"
 					for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:

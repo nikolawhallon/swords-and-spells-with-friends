@@ -22,6 +22,12 @@ func build(extra):
 			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			button.add_theme_constant_override("h_separation", 4)
 
+		if candidate == "HEROES":
+			button.icon = load("res://assets/heroes/heroes.png")
+			button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			button.add_theme_constant_override("h_separation", 4)
+
 		if candidate == "POEM":
 			button.icon = load("res://assets/poem/poem-1.png")
 			button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT

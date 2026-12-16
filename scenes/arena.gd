@@ -424,6 +424,16 @@ func get_spell_target_candidates(peer_id, spell):
 	if spell.target_types.is_empty():
 		return null
 	for target_type in spell.target_types:
+		if target_type == "HEROES":
+			var all_heroes_in_view = true
+			for hero in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
+				var in_view = position_in_view(peer_id, hero.global_position, spell.view_type)
+				if not in_view:
+					all_heroes_in_view = false
+					break
+			if all_heroes_in_view:
+				if not candidates.has("HEROES"):
+					candidates.push_back("HEROES")
 		if target_type == "ALIVE_HERO":
 			for hero in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
 				var in_view = position_in_view(peer_id, hero.global_position, spell.view_type)

@@ -281,7 +281,7 @@ var spells = [
 		"category": "EPIC",
 		"name": "ZOOM",
 		"cost": null,
-		"target_types": ["HERO", "ALL_HEROES"],
+		"target_types": ["HERO", "HEROES"],
 		"location_types": ["ITEM", "DOOR", "TORCH", "HERO", "HAVEN"],
 		"view_type": "ANY",
 		"description": "TELEPORT TARGET HERO OR ALL HEROES TO LOCATION",
