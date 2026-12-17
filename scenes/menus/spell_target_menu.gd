@@ -101,6 +101,14 @@ func build(extra):
 			for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
 				button.add_theme_color_override(color, Color("#FFEC27"))
 
+		if candidate == "TORCH":
+			button.icon = load("res://assets/torch/torch-1.png")
+			button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			button.add_theme_constant_override("h_separation", 4)
+			for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
+				button.add_theme_color_override(color, Color("FFEC27"))
+
 		if candidate == "CORDIAL":
 			button.icon = load("res://assets/cordial/cordial-1.png")
 			button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT

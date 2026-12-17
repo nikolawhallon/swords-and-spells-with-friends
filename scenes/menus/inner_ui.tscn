@@ -59,6 +59,7 @@ layout_mode = 2
 
 [node name="Label" type="Label" parent="OuterContainer/InnerContainer/LabelAndButtons" unique_id=1593392353]
 layout_mode = 2
+horizontal_alignment = 1
 
 [node name="ScrollContainer" type="ScrollContainer" parent="OuterContainer/InnerContainer/LabelAndButtons" unique_id=29399219]
 layout_mode = 2
