@@ -430,6 +430,12 @@ func request_process_command(command):
 							hero.start_transient("EXHAUSTION", hero.EXHAUSTION_TIME)
 							for other in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
 								other.health = other.max_health
+						if command.object == "RAPTURE":
+							for other in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
+								other.health = other.max_health
+							for dweller in NodeUtils.get_nodes_in_group_for_node(self, "Dweller"):
+								dweller.die(Vector2.ZERO)
+							hero.die()
 						if command.object == "POISE":
 							for other in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
 								if other.hero_class == command.target:

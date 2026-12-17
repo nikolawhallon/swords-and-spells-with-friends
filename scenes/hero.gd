@@ -5,20 +5,11 @@ signal killed
 
 const SPEED = 50.0
 
-const ROLLING_TIME = 0.35
-const TAUNT_TIME = 10
-const SHIELD_TIME = 10
-const POISE_TIME = 10
-const LANTERN_TIME = 10
-const EXHAUSTION_TIME = 5
-const KNOCKED_TIME = 0.25
-
 @export var peer_id = -1
 @export var device_id = -1
 @export var hero_class = "BARBARIAN"
 @export var names_of_spells_read = []
 @export var direction = Vector2.ZERO
-@export var transients = {}
 var rolling_angular_speed = 20
 # we are using NodePaths here - the same trick we did in Data Wars
 # in order to have the server and client agree about the object
@@ -44,22 +35,32 @@ var camera_vote = Vector2.ZERO
 
 var num_torches_in = 0
 
+@export var transients = {}
+
+const ROLLING_TIME = 0.35
+const TAUNT_TIME = 10
+const SHIELD_TIME = 10
+const POISE_TIME = 10
+const LANTERN_TIME = 10
+const EXHAUSTION_TIME = 5
+const KNOCKED_TIME = 0.25
+
+func start_transient(transient_name, seconds):
+	if not multiplayer.is_server():
+		return
+	transients[transient_name] = seconds
+
+func _on_transient_ended(transient_name):
+	if not multiplayer.is_server():
+		return
+	if transient_name == "ROLLING":
+		$RollCooldownTimer.start()
+
 func init(initial_peer_id, initial_device_id, initial_class, initial_global_position):
 	peer_id = initial_peer_id
 	device_id = initial_device_id
 	hero_class = initial_class
 	global_position = initial_global_position
-
-func start_transient(name, seconds):
-	if not multiplayer.is_server():
-		return
-	transients[name] = seconds
-
-func _on_transient_ended(name):
-	if not multiplayer.is_server():
-		return
-	if name == "ROLLING":
-		$RollCooldownTimer.start()
 
 func spells_not_read_in_category(category):
 	return SpellDefinitions.spells.filter(func(spell): return spell.class == hero_class and spell.category == category and not names_of_spells_read.has(spell.name))
@@ -133,14 +134,11 @@ func _physics_process(delta: float) -> void:
 		$AnimatedSprite2D.rotation = 0
 
 	if transients.has("KNOCKED"):
-		if $AnimatedSprite2D.material == null:
-			$AnimatedSprite2D.material = load("res://resources/white_flash_material.tres")
+		$AnimatedSprite2D.material = load("res://resources/white_flash_material.tres")
 	elif transients.has("EXHAUSTION"):
-		if $AnimatedSprite2D.material == null:
-			$AnimatedSprite2D.material = load("res://resources/fade_flash_material.tres")
+		$AnimatedSprite2D.material = load("res://resources/fade_flash_material.tres")
 	elif transients.has("ROLLING"):
-		if $AnimatedSprite2D.material == null:
-			$AnimatedSprite2D.material = load("res://resources/white_flash_material.tres")
+		$AnimatedSprite2D.material = load("res://resources/white_flash_material.tres")
 	else:
 		if $AnimatedSprite2D.material != null:
 			$AnimatedSprite2D.material = null
@@ -432,12 +430,16 @@ func _on_hitbox_area_entered(area: Area2D) -> void:
 		dweller.target = null
 
 		if health == 0:
-			# TODO: extract this into a "die" function
-			transients = {}
-			for slot in item_slots:
-				slot.item_path = NodePath()
-			var arena = NodeUtils.get_first_ancestor_in_group_for_node(self, "Arena")
-			for other_dweller in NodeUtils.get_nodes_in_group_for_node(arena, "Dweller"):
-				if other_dweller.target == self:
-					other_dweller.target = null
-			emit_signal("killed")
+			die()
+
+func die():
+	health = 0
+	transients = {}
+	for slot in item_slots:
+		slot.item_path = NodePath()
+	var arena = NodeUtils.get_first_ancestor_in_group_for_node(self, "Arena")
+	for other_dweller in NodeUtils.get_nodes_in_group_for_node(arena, "Dweller"):
+		if other_dweller.target == self:
+			other_dweller.target = null
+
+	emit_signal("killed")

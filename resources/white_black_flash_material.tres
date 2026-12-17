@@ -1,0 +1,8 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://bnm5g10yadkmv"]
+
+[ext_resource type="Shader" uid="uid://c8cj3q4imdriq" path="res://scenes/shaders/white_black_flash.gdshader" id="1_f564w"]
+
+[resource]
+shader = ExtResource("1_f564w")
+shader_parameter/pal0 = Color(1, 0.9451, 0.9098, 1)
+shader_parameter/pal1 = Color(0, 0, 0, 1)
