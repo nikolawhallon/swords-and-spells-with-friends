@@ -25,7 +25,7 @@ var camera_vote = Vector2.ZERO
 	set(value):
 		health = value
 		if is_node_ready():
-			update_health_visuals()
+			queue_redraw()
 
 @export var max_mana = 3
 @export var mana = 3:
@@ -60,14 +60,6 @@ func init(initial_peer_id, initial_device_id, initial_class, initial_global_posi
 func spells_not_read_in_category(category):
 	return SpellDefinitions.spells.filter(func(spell): return spell.class == hero_class and spell.category == category and not names_of_spells_read.has(spell.name))
 
-func update_health_visuals():
-	queue_redraw()
-	if health == 0:
-		$AnimatedSprite2D.rotation = PI / 2
-		$AnimatedSprite2D.stop()
-	else:
-		$AnimatedSprite2D.rotation = 0.0
-
 func _ready():
 	$AnimatedSprite2D.play(hero_class.to_lower())
 	if hero_class == "BARBARIAN":
@@ -100,7 +92,7 @@ func _ready():
 	for spell in spells:
 		names_of_spells_read.push_back(spell.name)
 
-	update_health_visuals()
+	queue_redraw()
 
 	if not multiplayer.is_server():
 		return
@@ -110,7 +102,11 @@ func _ready():
 func _physics_process(delta: float) -> void:
 	if health == 0:
 		camera_vote = Vector2.ZERO
+		$AnimatedSprite2D.rotation = PI / 2
+		$AnimatedSprite2D.stop()
 		return
+
+	$AnimatedSprite2D.play(hero_class.to_lower())
 
 	if not $TauntTimer.is_stopped():
 		taunt_radius = 12.0 + 4.0 * sin(10.0 * PI * $TauntTimer.time_left / $TauntTimer.wait_time)
@@ -234,7 +230,7 @@ func _draw():
 		var color = Color("#29ADFF")
 		if mana == 0:
 			color = Color("#83769C")
-		elif i > mana:
+		elif i >= mana:
 			color = Color("#5F574F")
 		draw_rect(Rect2(-mana_offset + i * 3, 6, 2, 2), color)
 
