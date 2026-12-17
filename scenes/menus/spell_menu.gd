@@ -20,8 +20,6 @@ func build(_extra):
 				if location_candidates != null and location_candidates.is_empty():
 					button.disabled = true
 
-				var candidates = target_candidates
-
 				if spell.category == "POEM":
 					for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
 						if not button.disabled: button.add_theme_color_override(color, Color("FFF1E8"))

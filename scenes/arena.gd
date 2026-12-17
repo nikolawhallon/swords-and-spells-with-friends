@@ -418,10 +418,19 @@ func request_process_command(command):
 							for other in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
 								if other.hero_class == command.target:
 									other.health = other.max_health
+						if command.object == "SHIELD":
+							hero.start_transient("SHIELD", hero.SHIELD_TIME)
+							for other in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
+								if other.hero_class == command.target:
+									other.start_transient("SHIELD", hero.SHIELD_TIME)
 						if command.object == "REVIVE":
 							for other in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
 								if other.hero_class == command.target:
 									other.health = other.max_health
+						if command.object == "POISE":
+							for other in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
+								if other.hero_class == command.target:
+									other.start_transient("POISE", hero.POISE_TIME)
 						if command.object == "MUSE":
 							for other in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
 								# TODO: technically, by construction, we could also just key off

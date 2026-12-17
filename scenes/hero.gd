@@ -7,6 +7,10 @@ const SPEED = 50.0
 
 const ROLLING_TIME = 0.35
 const TAUNT_TIME = 10
+const SHIELD_TIME = 10
+const POISE_TIME = 10
+const LANTERN_TIME = 10
+const EXHAUSTION_TIME = 5
 
 @export var peer_id = -1
 @export var device_id = -1
@@ -37,8 +41,6 @@ var camera_vote = Vector2.ZERO
 		mana = value
 		if is_node_ready():
 			queue_redraw()
-
-var taunt_radius = 12.0
 
 var num_torches_in = 0
 
@@ -111,7 +113,10 @@ func _physics_process(delta: float) -> void:
 	$AnimatedSprite2D.play(hero_class.to_lower())
 
 	if transients.has("TAUNT"):
-		taunt_radius = 12.0 + 4.0 * sin(10.0 * PI * transients["TAUNT"] / TAUNT_TIME)
+		queue_redraw()
+	if transients.has("SHIELD"):
+		queue_redraw()
+	if transients.has("POISE"):
 		queue_redraw()
 
 	if direction.x < 0.0:
@@ -221,12 +226,50 @@ func _physics_process(delta: float) -> void:
 		if item != null:
 			item.position = position + slot.offset
 
+func get_points_for_square_around_hero_closer():
+	var points = []
+	for x in range(-5, 5, 1):
+		points.push_back(Vector2i(x, -5))
+	for y in range(-4, 5, 1):
+		points.push_back(Vector2i(4, y))
+	for x in range(3, -6, -1):
+		points.push_back(Vector2i(x, 4))
+	for y in range(3, -5, -1):
+		points.push_back(Vector2i(-5, y))
+	return points
+
+func get_points_for_square_around_hero_further():
+	var points = []
+	for x in range(-6, 6, 1):
+		points.push_back(Vector2i(x, -6))
+	for y in range(-5, 6, 1):
+		points.push_back(Vector2i(5, y))
+	for x in range(4, -7, -1):
+		points.push_back(Vector2i(x, 5))
+	for y in range(4, -6, -1):
+		points.push_back(Vector2i(-6, y))
+	return points
+
+func draw_marching_dashes_along_points(points, dash_length, gap_length, phase, color):
+	for i in points.size():
+		if abs((i + phase) % (dash_length + gap_length)) < dash_length:
+			draw_rect(Rect2(points[i].x, points[i].y, 1, 1), color)
+
 func _draw():
 	if health == 0:
 		return
 
 	if transients.has("TAUNT"):
+		var taunt_radius = 12.0 + 4.0 * sin(10.0 * PI * transients["TAUNT"] / TAUNT_TIME)
 		draw_circle(Vector2.ZERO, taunt_radius, Color("#FF004D"), false, 1.0)
+	if transients.has("SHIELD"):
+		var steps_per_second = 10
+		var phase = int(transients["SHIELD"] * steps_per_second)
+		draw_marching_dashes_along_points(get_points_for_square_around_hero_closer(), 2, 2, phase, Color("#29ADFF"))
+	if transients.has("POISE"):
+		var steps_per_second = 10
+		var phase = -int(transients["POISE"] * steps_per_second)
+		draw_marching_dashes_along_points(get_points_for_square_around_hero_further(), 2, 2, phase, Color("#FF77A8"))
 
 	var health_offset = int((max_health * 2.0 + max_health - 1.0) / 2.0)
 	for i in max_health:
@@ -358,7 +401,12 @@ func _on_hitbox_area_entered(area: Area2D) -> void:
 	# there are two types of Dwellers - area (don't need move_and_slide) and body (do need move_and_slide)
 	var is_area_dweller = area.is_in_group("Dweller")
 	var is_body_dweller = area.get_parent().is_in_group("Dweller")
-	if (is_area_dweller or is_body_dweller) and health > 0 and not transients.has("ROLLING"):
+	if (is_area_dweller or is_body_dweller) and health > 0:
+		if transients.has("ROLLING"):
+			return
+		if transients.has("SHIELD"):
+			return
+
 		var dweller = area if area.is_in_group("Dweller") else area.get_parent()
 		health -= 1
 		# TODO: make some iframes!!!
