@@ -406,10 +406,8 @@ func _on_hitbox_area_entered(area: Area2D) -> void:
 					slot.item_path = NodePath()
 					emit_signal("entered_door")
 
-	# there are two types of Dwellers - area (don't need move_and_slide) and body (do need move_and_slide)
-	var is_area_dweller = area.is_in_group("Dweller")
-	var is_body_dweller = area.get_parent().is_in_group("Dweller")
-	if (is_area_dweller or is_body_dweller) and health > 0:
+	var is_dweller = area.get_parent().is_in_group("Dweller")
+	if is_dweller and health > 0:
 		if transients.has("KNOCKED"):
 			return
 		if transients.has("ROLLING"):
@@ -417,16 +415,13 @@ func _on_hitbox_area_entered(area: Area2D) -> void:
 		if transients.has("SHIELD"):
 			return
 
-		var dweller = area if area.is_in_group("Dweller") else area.get_parent()
 		health -= 1
 		start_transient("KNOCKED", KNOCKED_TIME)
 		
+		var dweller = area.get_parent()
 		var collision_direction = (dweller.global_position - global_position).normalized()
 		move_and_collide(-4.0 * collision_direction)
-		if is_area_dweller:
-			dweller.global_position += 4.0 * collision_direction
-		if is_body_dweller:
-			dweller.move_and_collide(4.0 * collision_direction)
+		dweller.move_and_collide(4.0 * collision_direction)
 		dweller.target = null
 
 		if health == 0:

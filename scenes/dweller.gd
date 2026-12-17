@@ -1,14 +1,15 @@
-# TODO: there is quite a bit of duplication with area_dweller
-# and I think the only difference is the use of move_and_slide or not
 extends CharacterBody2D
 
 signal killed
 
-# TODO: why is this export, but area_dweller doesn't use export?
 @export var speed = 50.0
 var drag = 5.0
 
 var target = null
+
+var item_slots = [
+	{"offset" = Vector2(0, -8), "item_path" = NodePath()}
+]
 
 @export var transients = {}
 const DIE_TIME = 1.0
@@ -28,6 +29,11 @@ func _on_transient_ended(transient_name):
 
 func init(initial_global_position):
 	global_position = initial_global_position
+
+func _ready():
+	if is_in_group("Flyer"):
+		collision_layer = 0
+		collision_mask = 0
 
 func _physics_process(delta):
 	if transients.has("DIE"):
@@ -55,6 +61,11 @@ func _physics_process(delta):
 	velocity = speed * (target.global_position - global_position).normalized()
 	move_and_slide()
 
+	for slot in item_slots:
+		var item = get_node_or_null(slot.item_path)
+		if item != null:
+			item.position = position + slot.offset
+
 	if velocity.x < 0.0:
 		$AnimatedSprite2D.flip_h = true
 	elif velocity.x > 0.0:
@@ -64,8 +75,8 @@ func die(slide):
 	if not multiplayer.is_server():
 		return
 
-	collision_layer = 0
-	collision_mask = 0
+	$Hitbox.collision_layer = 0
+	$Hitbox.collision_mask = 0
 	start_transient("DIE", DIE_TIME)
 	velocity = 2.0 * speed * slide
 
@@ -84,6 +95,12 @@ func _on_target_timer_timeout():
 	if not is_instance_valid(target):
 		var arena = NodeUtils.get_first_ancestor_in_group_for_node(self, "Arena")
 		var heroes = arena.get_living_heroes()
+
+		for hero in heroes:
+			if hero.transients.has("TAUNT"):
+				target = hero
+				return
+		
 		if is_in_group("ScaredOfTorchLight"):
 			heroes = heroes.filter(func(hero): return hero.num_torches_in == 0)
 		if heroes.is_empty():

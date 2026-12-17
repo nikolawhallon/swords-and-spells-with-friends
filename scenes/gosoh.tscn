@@ -1,12 +1,11 @@
-[gd_scene format=3 uid="uid://b6y2yasupn3v8"]
+[gd_scene format=3 uid="uid://ctbdnr4ohpn0a"]
 
+[ext_resource type="PackedScene" uid="uid://dp17y0304e" path="res://scenes/dweller.tscn" id="1_05oe2"]
 [ext_resource type="Texture2D" uid="uid://d24y1chgjmhfc" path="res://assets/gosoh/gosoh-1.png" id="1_bbnym"]
-[ext_resource type="Script" uid="uid://cnd84jud5iie3" path="res://scenes/area_dweller.gd" id="1_veat2"]
 [ext_resource type="Texture2D" uid="uid://bpc1bx3u77vlj" path="res://assets/gosoh/gosoh-2.png" id="2_veat2"]
 [ext_resource type="Texture2D" uid="uid://c8br0rbtd6wjq" path="res://assets/gosoh/gosoh-3.png" id="3_5mfnq"]
-[ext_resource type="PackedScene" uid="uid://crfcwsne50c0c" path="res://scenes/helpers/match_visibility.tscn" id="5_5mfnq"]
 
-[sub_resource type="SpriteFrames" id="SpriteFrames_lv6vd"]
+[sub_resource type="SpriteFrames" id="SpriteFrames_k28md"]
 animations = [{
 "frames": [{
 "duration": 1.0,
@@ -23,38 +22,9 @@ animations = [{
 "speed": 10.0
 }]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_sv5gc"]
-size = Vector2(8, 8)
-
-[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_5mfnq"]
-properties/0/path = NodePath(".:position")
-properties/0/spawn = true
-properties/0/replication_mode = 1
-properties/1/path = NodePath(".:transients")
-properties/1/spawn = true
-properties/1/replication_mode = 1
-
-[node name="Gosoh" type="Area2D" unique_id=1467546590 groups=["Carrier", "Dweller", "Gosoh", "ScaredOfTorchLight"]]
+[node name="Gosoh" unique_id=1933984540 groups=["Carrier", "Flyer", "Gosoh", "ScaredOfTorchLight"] instance=ExtResource("1_05oe2")]
 z_index = 2
-collision_layer = 4
-collision_mask = 4
-script = ExtResource("1_veat2")
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1409564961]
-sprite_frames = SubResource("SpriteFrames_lv6vd")
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." index="5" unique_id=1348317879]
+sprite_frames = SubResource("SpriteFrames_k28md")
 autoplay = "default"
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1419640422]
-shape = SubResource("RectangleShape2D_sv5gc")
-
-[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=2063327777]
-replication_config = SubResource("SceneReplicationConfig_5mfnq")
-
-[node name="MatchVisibility" parent="." unique_id=459758655 instance=ExtResource("5_5mfnq")]
-
-[node name="TargetTimer" type="Timer" parent="." unique_id=1477112447]
-wait_time = 2.0
-autostart = true
-
-[connection signal="area_entered" from="." to="." method="_on_area_entered"]
-[connection signal="timeout" from="TargetTimer" to="." method="_on_target_timer_timeout"]

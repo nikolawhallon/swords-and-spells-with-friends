@@ -1,12 +1,11 @@
 [gd_scene format=3 uid="uid://bh3hsqde15rf5"]
 
-[ext_resource type="Script" uid="uid://b7csji5i0afye" path="res://scenes/body_dweller.gd" id="1_1x0ls"]
+[ext_resource type="PackedScene" uid="uid://dp17y0304e" path="res://scenes/dweller.tscn" id="1_1x0ls"]
 [ext_resource type="Texture2D" uid="uid://cn8kvb4yebasi" path="res://assets/glom/glom-1.png" id="2_te02a"]
 [ext_resource type="Texture2D" uid="uid://dm3twoc1dju5o" path="res://assets/glom/glom-2.png" id="3_yi3vo"]
 [ext_resource type="Texture2D" uid="uid://cjqe7orw7ql7j" path="res://assets/glom/glom-3.png" id="4_nd7dx"]
-[ext_resource type="PackedScene" uid="uid://crfcwsne50c0c" path="res://scenes/helpers/match_visibility.tscn" id="4_um1ch"]
 
-[sub_resource type="SpriteFrames" id="SpriteFrames_apxhd"]
+[sub_resource type="SpriteFrames" id="SpriteFrames_te02a"]
 animations = [{
 "frames": [{
 "duration": 1.0,
@@ -20,50 +19,12 @@ animations = [{
 }],
 "loop": true,
 "name": &"default",
-"speed": 8.0
+"speed": 10.0
 }]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_pywx0"]
-size = Vector2(7, 7)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_171q0"]
-size = Vector2(8, 8)
-
-[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_5bwqt"]
-properties/0/path = NodePath(".:position")
-properties/0/spawn = true
-properties/0/replication_mode = 1
-properties/1/path = NodePath("AnimatedSprite2D:flip_h")
-properties/1/spawn = true
-properties/1/replication_mode = 1
-
-[node name="Glom" type="CharacterBody2D" unique_id=1933984540 groups=["Dweller", "Glom"]]
-collision_layer = 2
-script = ExtResource("1_1x0ls")
+[node name="Glom" unique_id=1933984540 groups=["Glom"] instance=ExtResource("1_1x0ls")]
 speed = 25.0
 
-[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=727197179]
-sprite_frames = SubResource("SpriteFrames_apxhd")
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." index="5" unique_id=748883696]
+sprite_frames = SubResource("SpriteFrames_te02a")
 autoplay = "default"
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=397106301]
-shape = SubResource("RectangleShape2D_pywx0")
-
-[node name="Hitbox" type="Area2D" parent="." unique_id=1243063214]
-collision_layer = 4
-collision_mask = 4
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=1527444569]
-shape = SubResource("RectangleShape2D_171q0")
-
-[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=124579553]
-replication_config = SubResource("SceneReplicationConfig_5bwqt")
-
-[node name="MatchVisibility" parent="." unique_id=459758655 instance=ExtResource("4_um1ch")]
-
-[node name="TargetTimer" type="Timer" parent="." unique_id=1309714545]
-wait_time = 2.0
-autostart = true
-
-[connection signal="area_entered" from="Hitbox" to="." method="_on_hitbox_area_entered"]
-[connection signal="timeout" from="TargetTimer" to="." method="_on_target_timer_timeout"]
