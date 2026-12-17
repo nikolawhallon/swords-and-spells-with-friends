@@ -2,6 +2,7 @@ extends TileMapLayer
 
 @export var mapw: int = 128
 @export var maph: int = 64
+@export var border: int = 3
 
 const GROUND := 0
 const WALL := 1
@@ -41,13 +42,13 @@ func is_floor(tile):
 # the center of a random floor tile (never the border, which is always wall)
 func get_random_ground_position():
 	while true:
-		var pos = Vector2i(randi_range(1, mapw - 1), randi_range(1, maph - 1))
+		var pos = Vector2i(randi_range(border, mapw - border - 1), randi_range(border, maph - border - 1))
 		if is_floor(map_data[pos.x][pos.y]):
 			return to_global(map_to_local(pos))
 
 func place_pipe():
 	while true:
-		var pos = Vector2i(rng.randi_range(1, mapw - 1), rng.randi_range(1, maph - 1))
+		var pos = Vector2i(rng.randi_range(border, mapw - border - 1), rng.randi_range(border, maph - border - 1))
 		if map_data[pos.x][pos.y] == WALL:
 			if is_floor(map_data[pos.x - 1][pos.y]):
 				map_data[pos.x][pos.y] = PIPE_LEFT
@@ -55,7 +56,7 @@ func place_pipe():
 			if is_floor(map_data[pos.x + 1][pos.y]):
 				map_data[pos.x][pos.y] = PIPE_RIGHT
 				return
-			if is_floor(map_data[pos.x][pos.y -1]):
+			if is_floor(map_data[pos.x][pos.y - 1]):
 				map_data[pos.x][pos.y] = PIPE_UP
 				return
 			if is_floor(map_data[pos.x][pos.y + 1]):
@@ -65,40 +66,30 @@ func place_pipe():
 func init(random_seed, level):
 	rng.seed = random_seed
 	map_data = []
-	for x in range(mapw + 1):
+	for x in range(mapw):
 		map_data.append([])
-		for y in range(maph + 1):
-			map_data[x].append(GROUND)
+		for y in range(maph):
+			map_data[x].append(WALL)
 
 	if level.random.walls:
-		# fill everything with walls
-		for x in range(mapw + 1):
-			for y in range(maph + 1):
-				map_data[x][y] = WALL
-
-		# random initial carve
-		for x in range(1, mapw - 1):
-			for y in range(1, maph - 1):
+		for x in range(border, mapw - border):
+			for y in range(border, maph - border):
 				if rng.randf() < 0.65:
 					map_data[x][y] = GROUND
 
-		# smooth
 		for i in range(11):
 			var new_map := copy_map_data()
 
-			for x in range(1, mapw - 1):
-				for y in range(1, maph - 1):
+			for x in range(border, mapw - border):
+				for y in range(border, maph - border):
 					var n := wall_check(x, y)
 					if n > 4:
 						new_map[x][y] = WALL
 					elif n < 3:
 						new_map[x][y] = GROUND
-					# else leave unchanged
 
 			map_data = new_map
 
-		# carving and smoothing leave sealed pockets - fill in all but the largest, so anything
-		# spawned on the floor can be reached
 		keep_largest_region()
 	else:
 		assert(level.map.size() == maph)
@@ -114,8 +105,8 @@ func init(random_seed, level):
 					"v": map_data[x][y] = PIPE_DOWN
 
 	# decoration pass
-	for x in range(mapw - 1):
-		for y in range(maph - 1):
+	for x in range(border, mapw - border):
+		for y in range(border, maph - border):
 			if x % 8 == 0 and y % 8 == 0:
 				var points := [
 					Vector2i(x, y),
@@ -142,23 +133,20 @@ func init(random_seed, level):
 
 	apply_to_tilemap()
 
-# the x - 1 / y - 1 points go off the map at x = 0 / y = 0, and a negative index would wrap
-# around to the other side, so check bounds first
 func decorate(p):
-	if p.x >= 0 and p.y >= 0 and p.x <= mapw and p.y <= maph and map_data[p.x][p.y] == GROUND:
+	if p.x >= border and p.y >= border and p.x < mapw - border and p.y < maph - border and map_data[p.x][p.y] == GROUND:
 		map_data[p.x][p.y] = DECORATION
 
 func keep_largest_region():
 	var region = []
-	for x in range(mapw + 1):
+	for x in range(mapw):
 		region.append([])
-		region[x].resize(maph + 1)
+		region[x].resize(maph)
 		region[x].fill(-1)
 
-	# flood fill each connected patch of ground (4-way, like walking), counting its tiles
 	var sizes = []
-	for x in range(1, mapw):
-		for y in range(1, maph):
+	for x in range(border, mapw - border):
+		for y in range(border, maph - border):
 			if map_data[x][y] != GROUND or region[x][y] != -1:
 				continue
 			var id = sizes.size()
@@ -170,7 +158,7 @@ func keep_largest_region():
 				n += 1
 				for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 					var q = c + d
-					if q.x > 0 and q.y > 0 and q.x < mapw and q.y < maph and map_data[q.x][q.y] == GROUND and region[q.x][q.y] == -1:
+					if q.x >= border and q.y >= border and q.x < mapw - border and q.y < maph - border and map_data[q.x][q.y] == GROUND and region[q.x][q.y] == -1:
 						region[q.x][q.y] = id
 						stack.append(q)
 			sizes.append(n)
@@ -179,8 +167,8 @@ func keep_largest_region():
 		return
 
 	var biggest = sizes.find(sizes.max())
-	for x in range(1, mapw):
-		for y in range(1, maph):
+	for x in range(border, mapw - border):
+		for y in range(border, maph - border):
 			if region[x][y] != -1 and region[x][y] != biggest:
 				map_data[x][y] = WALL
 
@@ -207,8 +195,8 @@ func copy_map_data() -> Array:
 func apply_to_tilemap() -> void:
 	self.clear()
 
-	for x in range(mapw + 1):
-		for y in range(maph + 1):
+	for x in range(mapw):
+		for y in range(maph):
 			var atlas_coords := GROUND_ATLAS_COORDS
 
 			match map_data[x][y]:
