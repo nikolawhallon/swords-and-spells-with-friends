@@ -49,17 +49,26 @@ func get_random_ground_position():
 func place_pipe():
 	while true:
 		var pos = Vector2i(rng.randi_range(border, mapw - border - 1), rng.randi_range(border, maph - border - 1))
+		if map_data[pos.x - 1][pos.y] == PIPE_LEFT:
+			continue
+		if map_data[pos.x + 1][pos.y] == PIPE_RIGHT:
+			continue
+		if map_data[pos.x][pos.y - 1] == PIPE_UP:
+			continue
+		if map_data[pos.x][pos.y + 1] == PIPE_DOWN:
+			continue
+
 		if map_data[pos.x][pos.y] == WALL:
-			if is_floor(map_data[pos.x - 1][pos.y]):
+			if is_floor(map_data[pos.x - 1][pos.y]) and map_data[pos.x + 1][pos.y] == WALL:
 				map_data[pos.x][pos.y] = PIPE_LEFT
 				return
-			if is_floor(map_data[pos.x + 1][pos.y]):
+			if is_floor(map_data[pos.x + 1][pos.y]) and map_data[pos.x - 1][pos.y] == WALL:
 				map_data[pos.x][pos.y] = PIPE_RIGHT
 				return
-			if is_floor(map_data[pos.x][pos.y - 1]):
+			if is_floor(map_data[pos.x][pos.y - 1]) and map_data[pos.x][pos.y + 1] == WALL:
 				map_data[pos.x][pos.y] = PIPE_UP
 				return
-			if is_floor(map_data[pos.x][pos.y + 1]):
+			if is_floor(map_data[pos.x][pos.y + 1]) and map_data[pos.x][pos.y - 1] == WALL:
 				map_data[pos.x][pos.y] = PIPE_DOWN
 				return
 

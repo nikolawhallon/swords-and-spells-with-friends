@@ -1,21 +1,17 @@
 [gd_scene format=3 uid="uid://bgk02o36khv4w"]
 
-[ext_resource type="Script" uid="uid://c4cn4an053xeh" path="res://scenes/dweller_spawner.gd" id="5_mfgas"]
+[ext_resource type="Script" uid="uid://c7baxu8ra8tt7" path="res://scenes/pipe.gd" id="1_arpqm"]
 [ext_resource type="PackedScene" uid="uid://crfcwsne50c0c" path="res://scenes/helpers/match_visibility.tscn" id="6_ikulb"]
-
-[sub_resource type="SpriteFrames" id="SpriteFrames_ejsh2"]
 
 [sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_3pjs8"]
 properties/0/path = NodePath(".:position")
 properties/0/spawn = true
 properties/0/replication_mode = 2
 
-[node name="Pipe" type="AnimatedSprite2D" unique_id=180102023 groups=["DwellerSpawner"]]
-sprite_frames = SubResource("SpriteFrames_ejsh2")
-script = ExtResource("5_mfgas")
-type = "glom"
+[node name="Pipe" type="Node2D" unique_id=330108531 groups=["DwellerSpawner", "Pipe"]]
+script = ExtResource("1_arpqm")
 
-[node name="DwellerTimer" type="Timer" parent="." unique_id=1651856911]
+[node name="SpawnTimer" type="Timer" parent="." unique_id=1651856911]
 wait_time = 2.0
 autostart = true
 
@@ -24,4 +20,4 @@ replication_config = SubResource("SceneReplicationConfig_3pjs8")
 
 [node name="MatchVisibility" parent="." unique_id=459758655 instance=ExtResource("6_ikulb")]
 
-[connection signal="timeout" from="DwellerTimer" to="." method="_on_dweller_timer_timeout"]
+[connection signal="timeout" from="SpawnTimer" to="." method="_on_spawn_timer_timeout"]

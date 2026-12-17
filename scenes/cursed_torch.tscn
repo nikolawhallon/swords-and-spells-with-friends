@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://bd4e1mlymurit" path="res://assets/torch/torch-2.png" id="2_oefj4"]
 [ext_resource type="Texture2D" uid="uid://ueooheey4m6s" path="res://assets/torch/torch-3.png" id="3_nhx2w"]
 [ext_resource type="Texture2D" uid="uid://bgk0yu5thq338" path="res://assets/torch/torch-4.png" id="4_3pjs8"]
-[ext_resource type="Script" uid="uid://c4cn4an053xeh" path="res://scenes/dweller_spawner.gd" id="5_oefj4"]
+[ext_resource type="Script" uid="uid://c4cn4an053xeh" path="res://scenes/cursed_torch.gd" id="5_oefj4"]
 [ext_resource type="PackedScene" uid="uid://crfcwsne50c0c" path="res://scenes/helpers/match_visibility.tscn" id="6_nhx2w"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_owu7s"]
@@ -32,12 +32,12 @@ properties/0/path = NodePath(".:position")
 properties/0/spawn = true
 properties/0/replication_mode = 2
 
-[node name="CursedTorch" type="AnimatedSprite2D" unique_id=559363496 groups=["DwellerSpawner"]]
+[node name="CursedTorch" type="AnimatedSprite2D" unique_id=559363496 groups=["CursedTorch", "DwellerSpawner"]]
 sprite_frames = SubResource("SpriteFrames_owu7s")
 autoplay = "default"
 script = ExtResource("5_oefj4")
 
-[node name="DwellerTimer" type="Timer" parent="." unique_id=1651856911]
+[node name="BlofireTimer" type="Timer" parent="." unique_id=1651856911]
 wait_time = 2.0
 autostart = true
 
@@ -46,4 +46,4 @@ replication_config = SubResource("SceneReplicationConfig_3pjs8")
 
 [node name="MatchVisibility" parent="." unique_id=459758655 instance=ExtResource("6_nhx2w")]
 
-[connection signal="timeout" from="DwellerTimer" to="." method="_on_dweller_timer_timeout"]
+[connection signal="timeout" from="BlofireTimer" to="." method="_on_blofire_timer_timeout"]

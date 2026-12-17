@@ -245,26 +245,26 @@ func announce_start_game(random_seed, level, _peers):
 	$World/Replicated.add_child(door, true)
 
 	for i in level.random.cursed_torches:
-		var dweller_spawner = load("res://scenes/cursed_torch.tscn").instantiate()
-		dweller_spawner.global_position = $World/Map.get_random_ground_position()
-		$World/Replicated.add_child(dweller_spawner, true)
+		var cursed_torch = load("res://scenes/cursed_torch.tscn").instantiate()
+		cursed_torch.global_position = $World/Map.get_random_ground_position()
+		$World/Replicated.add_child(cursed_torch, true)
 
 	for pipe_tile in $World/Map.get_used_cells_by_id($World/Map.TILE_SOURCE_ID, $World/Map.PIPE_LEFT_ATLAS_COORDS):
-		var dweller_spawner = load("res://scenes/pipe.tscn").instantiate()
-		dweller_spawner.global_position = $World/Map.map_to_local(pipe_tile)
-		$World/Replicated.add_child(dweller_spawner, true)
+		var pipe = load("res://scenes/pipe.tscn").instantiate()
+		pipe.init($World/Map.map_to_local(pipe_tile), "LEFT")
+		$World/Replicated.add_child(pipe, true)
 	for pipe_tile in $World/Map.get_used_cells_by_id($World/Map.TILE_SOURCE_ID, $World/Map.PIPE_RIGHT_ATLAS_COORDS):
-		var dweller_spawner = load("res://scenes/pipe.tscn").instantiate()
-		dweller_spawner.global_position = $World/Map.map_to_local(pipe_tile)
-		$World/Replicated.add_child(dweller_spawner, true)
+		var pipe = load("res://scenes/pipe.tscn").instantiate()
+		pipe.init($World/Map.map_to_local(pipe_tile), "RIGHT")
+		$World/Replicated.add_child(pipe, true)
 	for pipe_tile in $World/Map.get_used_cells_by_id($World/Map.TILE_SOURCE_ID, $World/Map.PIPE_UP_ATLAS_COORDS):
-		var dweller_spawner = load("res://scenes/pipe.tscn").instantiate()
-		dweller_spawner.global_position = $World/Map.map_to_local(pipe_tile)
-		$World/Replicated.add_child(dweller_spawner, true)
+		var pipe = load("res://scenes/pipe.tscn").instantiate()
+		pipe.init($World/Map.map_to_local(pipe_tile), "UP")
+		$World/Replicated.add_child(pipe, true)
 	for pipe_tile in $World/Map.get_used_cells_by_id($World/Map.TILE_SOURCE_ID, $World/Map.PIPE_DOWN_ATLAS_COORDS):
-		var dweller_spawner = load("res://scenes/pipe.tscn").instantiate()
-		dweller_spawner.global_position = $World/Map.map_to_local(pipe_tile)
-		$World/Replicated.add_child(dweller_spawner, true)
+		var pipe = load("res://scenes/pipe.tscn").instantiate()
+		pipe.init($World/Map.map_to_local(pipe_tile), "DOWN")
+		$World/Replicated.add_child(pipe, true)
 
 	for i in level.random.torches:
 		var torch = load("res://scenes/torch.tscn").instantiate()

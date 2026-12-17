@@ -22,7 +22,6 @@ properties/2/replication_mode = 1
 
 [node name="Dweller" type="CharacterBody2D" unique_id=1933984540 groups=["Dweller"]]
 collision_layer = 2
-collision_mask = 9
 script = ExtResource("1_hlv0e")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=397106301]

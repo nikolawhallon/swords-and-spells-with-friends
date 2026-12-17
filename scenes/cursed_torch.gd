@@ -1,11 +1,6 @@
 extends AnimatedSprite2D
 
-@export var type = "blofire"
-
-# TODO: note that if a dweller spawner spawned a dweller that is afraid
-# of torch light, it could still target Heroes in torch light, which is
-# normally illegal
-func _on_dweller_timer_timeout() -> void:
+func _on_blofire_timer_timeout() -> void:
 	if not multiplayer.is_server():
 		return
 
@@ -16,7 +11,7 @@ func _on_dweller_timer_timeout() -> void:
 
 	for hero in living_heroes:
 		if self.global_position.distance_to(hero.global_position) < 64:
-			var dweller = load("res://scenes/%s.tscn" % type).instantiate()
+			var dweller = load("res://scenes/blofire.tscn").instantiate()
 			dweller.init(global_position)
 			dweller.killed.connect(arena._on_dweller_killed)
 			dweller.target = hero

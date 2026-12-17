@@ -195,7 +195,6 @@ properties/16/replication_mode = 1
 
 [node name="Hero" type="CharacterBody2D" unique_id=892979916 groups=["Carrier", "Hero"]]
 collision_layer = 2
-collision_mask = 9
 script = ExtResource("1_n40cg")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=240989202]

@@ -43,7 +43,7 @@ const SHIELD_TIME = 10
 const POISE_TIME = 10
 const LANTERN_TIME = 10
 const EXHAUSTION_TIME = 5
-const KNOCKED_TIME = 0.25
+const KNOCKED_TIME = 0.5
 
 func start_transient(transient_name, seconds):
 	if not multiplayer.is_server():
