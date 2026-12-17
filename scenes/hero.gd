@@ -372,6 +372,7 @@ func _on_hitbox_area_entered(area: Area2D) -> void:
 
 		if health == 0:
 			# TODO: extract this into a "die" function
+			transients = {}
 			for slot in item_slots:
 				slot.item_path = NodePath()
 			var arena = NodeUtils.get_first_ancestor_in_group_for_node(self, "Arena")
