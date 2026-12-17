@@ -8,7 +8,7 @@ var spells = [
 		"cost": 1,
 		"target_types": [],
 		"location_types": [],
-		"view_type": "SELF",
+		"view_type": null,
 		"description": "ALL ENEMIES TARGET YOU",
 		"example": "TAUNT"
 	},
@@ -195,7 +195,7 @@ var spells = [
 		"cost": 1,
 		"target_types": [],
 		"location_types": [],
-		"view_type": "SELF",
+		"view_type": null,
 		"description": "ENEMIES CAN'T SEE OR TOUCH YOU",
 		"example": "VANISH"
 	},
@@ -272,7 +272,7 @@ var spells = [
 		"cost": 3,
 		"target_types": [],
 		"location_types": [],
-		"view_type": "SELF",
+		"view_type": null,
 		"description": "LIGHTS A LANTERN OF PROTECTION MORE POWERFUL THAN TORCHES",
 		"example": "CAST LANTERN"
 	},

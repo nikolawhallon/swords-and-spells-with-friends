@@ -9,13 +9,18 @@ func build(_extra):
 			for spell_name in hero.names_of_spells_read:
 				var spell = SpellDefinitions.spells.filter(func(s): return s.name == spell_name)[0]
 
-				var candidates = arena.get_spell_target_candidates(peer_id, spell)
+				var target_candidates = arena.get_spell_target_candidates(peer_id, spell)
+				var location_candidates = arena.get_spell_location_candidates(peer_id, spell)
 
 				var button = Button.new()
 				button.text = spell.name
 
-				if candidates != null and candidates.is_empty():
+				if target_candidates != null and target_candidates.is_empty():
 					button.disabled = true
+				if location_candidates != null and location_candidates.is_empty():
+					button.disabled = true
+
+				var candidates = target_candidates
 
 				if spell.category == "POEM":
 					for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
@@ -46,8 +51,13 @@ func build(_extra):
 					button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 					button.add_theme_constant_override("h_separation", 4)
 
+				# TODO: instead of setting meta one by one to send, we could start here to build the spell command itself, e.g.:
+				# { "peer_id": 1, "device_id": 0, "verb": "CAST", "object": "TREMOR", "target": <null>, "location": <null> }
+				# which eventually might get populated to something like:
+				# { "peer_id": 1, "device_id": 0, "verb": "CAST", "object": "TREMOR", "target": <null>, "location": "BARBARIAN" }
 				button.set_meta("spell_name", spell.name)
-				button.gui_input.connect(_on_button_gui_input.bind(button))
+				if not button.disabled:
+					button.gui_input.connect(_on_button_gui_input.bind(button))
 				buttons.add_child(button)
 
 func _on_button_gui_input(event, button):
