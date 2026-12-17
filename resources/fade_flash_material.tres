@@ -1,0 +1,21 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://ppqt8i3l4oua"]
+
+[ext_resource type="Shader" uid="uid://diupm1cr40m6w" path="res://scenes/shaders/fade_flash.gdshader" id="1_rueit"]
+
+[resource]
+shader = ExtResource("1_rueit")
+shader_parameter/pal0 = Color(0, 0, 0, 1)
+shader_parameter/pal1 = Color(0, 0, 0, 1)
+shader_parameter/pal2 = Color(0.114, 0.169, 0.325, 1)
+shader_parameter/pal3 = Color(0.373, 0.341, 0.31, 1)
+shader_parameter/pal4 = Color(0.114, 0.169, 0.325, 1)
+shader_parameter/pal5 = Color(0.114, 0.169, 0.325, 1)
+shader_parameter/pal6 = Color(0.114, 0.169, 0.325, 1)
+shader_parameter/pal7 = Color(0.114, 0.169, 0.325, 1)
+shader_parameter/pal8 = Color(0.494, 0.145, 0.325, 1)
+shader_parameter/pal9 = Color(0.494, 0.145, 0.325, 1)
+shader_parameter/pal10 = Color(0.671, 0.322, 0.212, 1)
+shader_parameter/pal11 = Color(0.494, 0.145, 0.325, 1)
+shader_parameter/pal12 = Color(0.373, 0.341, 0.31, 1)
+shader_parameter/pal13 = Color(0, 0, 0, 1)
+shader_parameter/pal14 = Color(0, 0, 0, 1)

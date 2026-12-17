@@ -11,13 +11,13 @@ const SHIELD_TIME = 10
 const POISE_TIME = 10
 const LANTERN_TIME = 10
 const EXHAUSTION_TIME = 5
+const KNOCKED_TIME = 0.25
 
 @export var peer_id = -1
 @export var device_id = -1
 @export var hero_class = "BARBARIAN"
 @export var names_of_spells_read = []
 @export var direction = Vector2.ZERO
-@export var rolling = false
 @export var transients = {}
 var rolling_angular_speed = 20
 # we are using NodePaths here - the same trick we did in Data Wars
@@ -125,21 +125,32 @@ func _physics_process(delta: float) -> void:
 		$AnimatedSprite2D.flip_h = false
 
 	if transients.has("ROLLING"):
-		if $AnimatedSprite2D.material == null:
-			$AnimatedSprite2D.material = load("res://resources/white_flash_material.tres")
 		if $AnimatedSprite2D.flip_h:
 			$AnimatedSprite2D.rotation -= delta * rolling_angular_speed
 		else:
 			$AnimatedSprite2D.rotation += delta * rolling_angular_speed
 	else:
+		$AnimatedSprite2D.rotation = 0
+
+	if transients.has("KNOCKED"):
+		if $AnimatedSprite2D.material == null:
+			$AnimatedSprite2D.material = load("res://resources/white_flash_material.tres")
+	elif transients.has("EXHAUSTION"):
+		if $AnimatedSprite2D.material == null:
+			$AnimatedSprite2D.material = load("res://resources/fade_flash_material.tres")
+	elif transients.has("ROLLING"):
+		if $AnimatedSprite2D.material == null:
+			$AnimatedSprite2D.material = load("res://resources/white_flash_material.tres")
+	else:
 		if $AnimatedSprite2D.material != null:
 			$AnimatedSprite2D.material = null
-		$AnimatedSprite2D.rotation = 0
 
 	var arena = NodeUtils.get_first_ancestor_in_group_for_node(self, "Arena")
 
 	# handle input as long as there is no menu open in this client's arena
 	if multiplayer.get_unique_id() == peer_id and arena.stacked_menu == null:
+		# TODO: I don't think I need this check here, since it already
+		# happens in request_start_roll anyways
 		if not transients.has("ROLLING"):
 			if device_id == 0:
 				if Input.is_key_pressed(KEY_SHIFT):
@@ -190,15 +201,17 @@ func _physics_process(delta: float) -> void:
 			_on_transient_ended(transient_name)
 
 	if transients.has("ROLLING"):
+		sheath()
 		var roll_direction = direction
-		
 		if roll_direction == Vector2.ZERO:
 			if $AnimatedSprite2D.flip_h == true:
 				roll_direction = Vector2.LEFT
 			else:
 				roll_direction = Vector2.RIGHT
-
 		velocity = roll_direction * SPEED * 2.2
+	elif transients.has("EXHAUSTION"):
+		sheath()
+		velocity = direction * SPEED / 2.0
 	else:
 		velocity = direction * SPEED
 
@@ -226,33 +239,25 @@ func _physics_process(delta: float) -> void:
 		if item != null:
 			item.position = position + slot.offset
 
-func get_points_for_square_around_hero_closer():
+func get_points_for_polygon(vertices):
 	var points = []
-	for x in range(-5, 5, 1):
-		points.push_back(Vector2i(x, -5))
-	for y in range(-4, 5, 1):
-		points.push_back(Vector2i(4, y))
-	for x in range(3, -6, -1):
-		points.push_back(Vector2i(x, 4))
-	for y in range(3, -5, -1):
-		points.push_back(Vector2i(-5, y))
+	for v in vertices.size():
+		var segment = Geometry2D.bresenham_line(vertices[v], vertices[(v + 1) % vertices.size()])
+		# pop the last point as it will be the first point of the next segment
+		segment.pop_back()
+		points.append_array(segment)
 	return points
 
+func get_points_for_square_around_hero_closer():
+	return get_points_for_polygon([Vector2i(-5, -5), Vector2i(4, -5), Vector2i(4, 4), Vector2i(-5, 4)])
+
 func get_points_for_square_around_hero_further():
-	var points = []
-	for x in range(-6, 6, 1):
-		points.push_back(Vector2i(x, -6))
-	for y in range(-5, 6, 1):
-		points.push_back(Vector2i(5, y))
-	for x in range(4, -7, -1):
-		points.push_back(Vector2i(x, 5))
-	for y in range(4, -6, -1):
-		points.push_back(Vector2i(-6, y))
-	return points
+	return get_points_for_polygon([Vector2i(-6, -6), Vector2i(5, -6), Vector2i(5, 5), Vector2i(-6, 5)])
 
 func draw_marching_dashes_along_points(points, dash_length, gap_length, phase, color):
 	for i in points.size():
-		if abs((i + phase) % (dash_length + gap_length)) < dash_length:
+		# an increase phase marches clockwise, a decreasing phase marches counter-clockwise
+		if posmod(i + phase, dash_length + gap_length) < dash_length:
 			draw_rect(Rect2(points[i].x, points[i].y, 1, 1), color)
 
 func _draw():
@@ -338,9 +343,11 @@ func request_start_roll():
 	if not $RollCooldownTimer.is_stopped():
 		return
 
+	if transients.has("EXHAUSTION"):
+		return
+
 	if not transients.has("ROLLING"):
 		start_transient("ROLLING", ROLLING_TIME)
-		sheath()
 
 @rpc("any_peer", "call_local", "unreliable")
 func request_sheath():
@@ -361,6 +368,9 @@ func request_unsheath(angle):
 		return
 
 	if transients.has("ROLLING"):
+		return
+
+	if transients.has("EXHAUSTION"):
 		return
 
 	unsheath(angle)
@@ -402,6 +412,8 @@ func _on_hitbox_area_entered(area: Area2D) -> void:
 	var is_area_dweller = area.is_in_group("Dweller")
 	var is_body_dweller = area.get_parent().is_in_group("Dweller")
 	if (is_area_dweller or is_body_dweller) and health > 0:
+		if transients.has("KNOCKED"):
+			return
 		if transients.has("ROLLING"):
 			return
 		if transients.has("SHIELD"):
@@ -409,7 +421,8 @@ func _on_hitbox_area_entered(area: Area2D) -> void:
 
 		var dweller = area if area.is_in_group("Dweller") else area.get_parent()
 		health -= 1
-		# TODO: make some iframes!!!
+		start_transient("KNOCKED", KNOCKED_TIME)
+		
 		var collision_direction = (dweller.global_position - global_position).normalized()
 		move_and_collide(-4.0 * collision_direction)
 		if is_area_dweller:

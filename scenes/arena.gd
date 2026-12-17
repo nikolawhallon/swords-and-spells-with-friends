@@ -419,7 +419,6 @@ func request_process_command(command):
 								if other.hero_class == command.target:
 									other.health = other.max_health
 						if command.object == "SHIELD":
-							hero.start_transient("SHIELD", hero.SHIELD_TIME)
 							for other in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
 								if other.hero_class == command.target:
 									other.start_transient("SHIELD", hero.SHIELD_TIME)
@@ -427,6 +426,10 @@ func request_process_command(command):
 							for other in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
 								if other.hero_class == command.target:
 									other.health = other.max_health
+						if command.object == "SALVATION":
+							hero.start_transient("EXHAUSTION", hero.EXHAUSTION_TIME)
+							for other in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
+								other.health = other.max_health
 						if command.object == "POISE":
 							for other in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
 								if other.hero_class == command.target:
