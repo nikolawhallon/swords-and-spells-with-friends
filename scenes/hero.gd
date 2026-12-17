@@ -5,12 +5,16 @@ signal killed
 
 const SPEED = 50.0
 
+const ROLLING_TIME = 0.35
+const TAUNT_TIME = 10
+
 @export var peer_id = -1
 @export var device_id = -1
 @export var hero_class = "BARBARIAN"
 @export var names_of_spells_read = []
 @export var direction = Vector2.ZERO
 @export var rolling = false
+@export var transients = {}
 var rolling_angular_speed = 20
 # we are using NodePaths here - the same trick we did in Data Wars
 # in order to have the server and client agree about the object
@@ -34,19 +38,6 @@ var camera_vote = Vector2.ZERO
 		if is_node_ready():
 			queue_redraw()
 
-# I am using this in order to have clients start
-# timers when the server starts timers - servers
-# use the timers for game logic, while the client
-# might rely on the timer for visuals, for example
-@export var taunt_timer_active := false:
-	set(value):
-		if taunt_timer_active != value:
-			taunt_timer_active = value
-			if value == true:
-				$TauntTimer.start()
-			else:
-				$TauntTimer.stop()
-			queue_redraw()
 var taunt_radius = 12.0
 
 var num_torches_in = 0
@@ -56,6 +47,17 @@ func init(initial_peer_id, initial_device_id, initial_class, initial_global_posi
 	device_id = initial_device_id
 	hero_class = initial_class
 	global_position = initial_global_position
+
+func start_transient(name, seconds):
+	if not multiplayer.is_server():
+		return
+	transients[name] = seconds
+
+func _on_transient_ended(name):
+	if not multiplayer.is_server():
+		return
+	if name == "ROLLING":
+		$RollCooldownTimer.start()
 
 func spells_not_read_in_category(category):
 	return SpellDefinitions.spells.filter(func(spell): return spell.class == hero_class and spell.category == category and not names_of_spells_read.has(spell.name))
@@ -108,8 +110,8 @@ func _physics_process(delta: float) -> void:
 
 	$AnimatedSprite2D.play(hero_class.to_lower())
 
-	if not $TauntTimer.is_stopped():
-		taunt_radius = 12.0 + 4.0 * sin(10.0 * PI * $TauntTimer.time_left / $TauntTimer.wait_time)
+	if transients.has("TAUNT"):
+		taunt_radius = 12.0 + 4.0 * sin(10.0 * PI * transients["TAUNT"] / TAUNT_TIME)
 		queue_redraw()
 
 	if direction.x < 0.0:
@@ -117,7 +119,7 @@ func _physics_process(delta: float) -> void:
 	elif direction.x > 0.0:
 		$AnimatedSprite2D.flip_h = false
 
-	if rolling:
+	if transients.has("ROLLING"):
 		if $AnimatedSprite2D.material == null:
 			$AnimatedSprite2D.material = load("res://resources/white_flash_material.tres")
 		if $AnimatedSprite2D.flip_h:
@@ -133,7 +135,7 @@ func _physics_process(delta: float) -> void:
 
 	# handle input as long as there is no menu open in this client's arena
 	if multiplayer.get_unique_id() == peer_id and arena.stacked_menu == null:
-		if not rolling:
+		if not transients.has("ROLLING"):
 			if device_id == 0:
 				if Input.is_key_pressed(KEY_SHIFT):
 					request_start_roll.rpc_id(1)
@@ -176,7 +178,13 @@ func _physics_process(delta: float) -> void:
 	if not multiplayer.is_server():
 		return
 
-	if rolling:
+	for transient_name in transients.keys():
+		transients[transient_name] -= delta
+		if not transients[transient_name] > 0.0:
+			transients.erase(transient_name)
+			_on_transient_ended(transient_name)
+
+	if transients.has("ROLLING"):
 		var roll_direction = direction
 		
 		if roll_direction == Vector2.ZERO:
@@ -217,7 +225,7 @@ func _draw():
 	if health == 0:
 		return
 
-	if not $TauntTimer.is_stopped():
+	if transients.has("TAUNT"):
 		draw_circle(Vector2.ZERO, taunt_radius, Color("#FF004D"), false, 1.0)
 
 	var health_offset = int((max_health * 2.0 + max_health - 1.0) / 2.0)
@@ -287,9 +295,8 @@ func request_start_roll():
 	if not $RollCooldownTimer.is_stopped():
 		return
 
-	if $RollDurationTimer.is_stopped():
-		$RollDurationTimer.start()
-		rolling = true
+	if not transients.has("ROLLING"):
+		start_transient("ROLLING", ROLLING_TIME)
 		sheath()
 
 @rpc("any_peer", "call_local", "unreliable")
@@ -310,7 +317,7 @@ func request_unsheath(angle):
 	if peer_id != multiplayer.get_remote_sender_id():
 		return
 
-	if rolling:
+	if transients.has("ROLLING"):
 		return
 
 	unsheath(angle)
@@ -351,7 +358,7 @@ func _on_hitbox_area_entered(area: Area2D) -> void:
 	# there are two types of Dwellers - area (don't need move_and_slide) and body (do need move_and_slide)
 	var is_area_dweller = area.is_in_group("Dweller")
 	var is_body_dweller = area.get_parent().is_in_group("Dweller")
-	if (is_area_dweller or is_body_dweller) and health > 0 and not rolling:
+	if (is_area_dweller or is_body_dweller) and health > 0 and not transients.has("ROLLING"):
 		var dweller = area if area.is_in_group("Dweller") else area.get_parent()
 		health -= 1
 		# TODO: make some iframes!!!
@@ -372,27 +379,3 @@ func _on_hitbox_area_entered(area: Area2D) -> void:
 				if other_dweller.target == self:
 					other_dweller.target = null
 			emit_signal("killed")
-
-func _on_roll_duration_timer_timeout() -> void:
-	if not multiplayer.is_server():
-		return
-
-	$RollCooldownTimer.start()
-	rolling = false
-
-# TODO: this feels like it will become generic
-# but let's wait until we have a few timers before
-# deciding on how to do that
-func start_taunt_timer():
-	if not multiplayer.is_server():
-		return
-
-	$TauntTimer.start()
-
-	taunt_timer_active = true
-
-func _on_taunt_timer_timeout():
-	if not multiplayer.is_server():
-		return
-
-	taunt_timer_active = false

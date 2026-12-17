@@ -47,7 +47,7 @@ func _on_target_timer_timeout():
 
 		# TODO: consider, does Taunt work if you are in torch light?
 		for hero in heroes:
-			if not hero.get_node("TauntTimer").is_stopped():
+			if not hero.transients.has("TAUNT"):
 				target = hero
 				return
 

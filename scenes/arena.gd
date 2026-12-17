@@ -411,7 +411,7 @@ func request_process_command(command):
 					var spell = SpellDefinitions.spells.filter(func(s): return s.name == command.object)[0]
 					if spell_command_target_and_location_ok(command, spell):
 						if command.object == "TAUNT":
-							hero.start_taunt_timer()
+							hero.start_transient("TAUNT", hero.TAUNT_TIME)
 							for dweller in NodeUtils.get_nodes_in_group_for_node(self, "Dweller"):
 								dweller.target = hero
 						if command.object == "HEAL":

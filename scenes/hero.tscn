@@ -171,30 +171,27 @@ properties/8/replication_mode = 1
 properties/9/path = NodePath("Sword:rotation")
 properties/9/spawn = true
 properties/9/replication_mode = 1
-properties/10/path = NodePath(".:rolling")
+properties/10/path = NodePath(".:max_health")
 properties/10/spawn = true
 properties/10/replication_mode = 1
-properties/11/path = NodePath(".:max_health")
+properties/11/path = NodePath(".:hero_class")
 properties/11/spawn = true
 properties/11/replication_mode = 1
-properties/12/path = NodePath(".:hero_class")
+properties/12/path = NodePath(".:names_of_spells_read")
 properties/12/spawn = true
 properties/12/replication_mode = 1
-properties/13/path = NodePath(".:names_of_spells_read")
+properties/13/path = NodePath(".:item_slots")
 properties/13/spawn = true
 properties/13/replication_mode = 1
-properties/14/path = NodePath(".:taunt_timer_active")
+properties/14/path = NodePath(".:mana")
 properties/14/spawn = true
 properties/14/replication_mode = 1
-properties/15/path = NodePath(".:item_slots")
+properties/15/path = NodePath(".:max_mana")
 properties/15/spawn = true
 properties/15/replication_mode = 1
-properties/16/path = NodePath(".:mana")
+properties/16/path = NodePath(".:transients")
 properties/16/spawn = true
 properties/16/replication_mode = 1
-properties/17/path = NodePath(".:max_mana")
-properties/17/spawn = true
-properties/17/replication_mode = 1
 
 [node name="Hero" type="CharacterBody2D" unique_id=892979916 groups=["Carrier", "Hero"]]
 collision_layer = 2
@@ -226,18 +223,8 @@ position = Vector2(12, 0)
 [node name="Sword" parent="." unique_id=57290248 instance=ExtResource("8_lunib")]
 position = Vector2(8, 0)
 
-[node name="RollDurationTimer" type="Timer" parent="." unique_id=1810348289]
-wait_time = 0.35
-one_shot = true
-
 [node name="RollCooldownTimer" type="Timer" parent="." unique_id=24317645]
 wait_time = 0.1
 one_shot = true
 
-[node name="TauntTimer" type="Timer" parent="." unique_id=1590862138]
-wait_time = 10.0
-one_shot = true
-
 [connection signal="area_entered" from="Hitbox" to="." method="_on_hitbox_area_entered"]
-[connection signal="timeout" from="RollDurationTimer" to="." method="_on_roll_duration_timer_timeout"]
-[connection signal="timeout" from="TauntTimer" to="." method="_on_taunt_timer_timeout"]
