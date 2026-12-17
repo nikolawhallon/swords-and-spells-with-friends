@@ -483,7 +483,7 @@ var spells = [
 		"cost": 3,
 		"targets": [],
 		"locations": [],
-		"description": "RESTORES ALL HERO'S MANA",
+		"description": "RESTORES ALL OTHER HEROES' MANA",
 		"example": "CAST MUSE"
 	},
 	{

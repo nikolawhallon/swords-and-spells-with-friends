@@ -418,6 +418,17 @@ func request_process_command(command):
 							for other in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
 								if other.hero_class == command.target:
 									other.health = other.max_health
+						if command.object == "REVIVE":
+							for other in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
+								if other.hero_class == command.target:
+									other.health = other.max_health
+						if command.object == "MUSE":
+							for other in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
+								# TODO: technically, by construction, we could also just key off
+								# of whether or not this is the Dancer, but this feels safer
+								if other.peer_id == command.peer_id and other.device_id == command.device_id:
+									continue
+								other.mana = other.max_mana
 
 func get_spell_target_candidates(peer_id, spell):
 	if spell.targets.is_empty():

@@ -27,6 +27,13 @@ var camera_vote = Vector2.ZERO
 		if is_node_ready():
 			update_health_visuals()
 
+@export var max_mana = 3
+@export var mana = 3:
+	set(value):
+		mana = value
+		if is_node_ready():
+			queue_redraw()
+
 # I am using this in order to have clients start
 # timers when the server starts timers - servers
 # use the timers for game logic, while the client
@@ -81,6 +88,13 @@ func _ready():
 			{"offset" = Vector2(-8, 8), "item_path" = NodePath()},
 			{"offset" = Vector2(8, 8), "item_path" = NodePath()}
 		]
+	elif hero_class == "WIZARD":
+		max_mana = 4
+		mana = max_mana
+	elif hero_class == "DANCER":
+		max_mana = 4
+		mana = max_mana
+
 	var spells = SpellDefinitions.spells.filter(func(spell): return spell.class == hero_class)
 	print(spells)
 	for spell in spells:
@@ -210,10 +224,19 @@ func _draw():
 	if not $TauntTimer.is_stopped():
 		draw_circle(Vector2.ZERO, taunt_radius, Color("#FF004D"), false, 1.0)
 
-	var offset = int((max_health * 2.0 + max_health - 1.0) / 2.0)
+	var health_offset = int((max_health * 2.0 + max_health - 1.0) / 2.0)
 	for i in max_health:
 		var color = Color("#00E436") if i < health else Color("#5F574F")
-		draw_rect(Rect2(-offset + i * 3, -8, 2, 2), color)
+		draw_rect(Rect2(-health_offset + i * 3, -8, 2, 2), color)
+
+	var mana_offset = int((max_mana * 2.0 + max_mana - 1.0) / 2.0)
+	for i in max_mana:
+		var color = Color("#29ADFF")
+		if mana == 0:
+			color = Color("#83769C")
+		elif i > mana:
+			color = Color("#5F574F")
+		draw_rect(Rect2(-mana_offset + i * 3, 6, 2, 2), color)
 
 func calculate_new_direction():
 	var keyboard_input = Vector2.ZERO

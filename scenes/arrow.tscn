@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://b34hfabmq4p4j"]
+
+[ext_resource type="Script" uid="uid://bf3v71afglbps" path="res://scenes/arrow.gd" id="1_umosx"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_wyax8"]
+radius = 2.0
+
+[node name="Arrow" type="Area2D" unique_id=1590045047]
+script = ExtResource("1_umosx")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=519895481]
+shape = SubResource("CircleShape2D_wyax8")

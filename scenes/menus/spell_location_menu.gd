@@ -16,6 +16,10 @@ func build(extra):
 		button.text = candidate
 
 		# TODO: feel free to dedup shared logic whenever I feel like it
+		# we also need icons in other places, so we should have some table of
+		# icons and colors, it could just be called "icons_and_colors"
+		# and be icons_and_colors = [{"name":"POEM","icon":load("res://assets/poem/poem-1.png"),"color":Color("FFF1E8")}]
+		# and it can be a singleton called IconsAndColors
 		if candidate in ["BARBARIAN", "PALADIN", "RANGER", "ROGUE", "WIZARD", "DANCER"]:
 			button.icon = load("res://assets/heroes/%s/%s-1.png" % [candidate.to_lower(), candidate.to_lower()])
 			button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
