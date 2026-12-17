@@ -31,6 +31,8 @@ func init(initial_global_position):
 	global_position = initial_global_position
 
 func _ready():
+	if is_in_group("Glom"):
+		set_collision_mask_value(4, false)
 	if is_in_group("Flyer"):
 		collision_layer = 0
 		collision_mask = 0
