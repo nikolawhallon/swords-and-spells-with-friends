@@ -75,6 +75,9 @@ func die(slide):
 	if not multiplayer.is_server():
 		return
 
+	for slot in item_slots:
+		slot.item_path = NodePath()
+
 	$Hitbox.collision_layer = 0
 	$Hitbox.collision_mask = 0
 	start_transient("DIE", DIE_TIME)
