@@ -38,7 +38,7 @@ func _ready():
 func _physics_process(delta):
 	if transients.has("DIE"):
 		$AnimatedSprite2D.material = load("res://resources/white_black_flash_material.tres")
-		scale = (transients["DIE"] / DIE_TIME) * Vector2.ONE
+		$AnimatedSprite2D.scale = (transients["DIE"] / DIE_TIME) * Vector2.ONE
 
 	if not multiplayer.is_server():
 		return
@@ -73,6 +73,9 @@ func _physics_process(delta):
 
 func die(slide):
 	if not multiplayer.is_server():
+		return
+
+	if transients.has("DIE"):
 		return
 
 	for slot in item_slots:
