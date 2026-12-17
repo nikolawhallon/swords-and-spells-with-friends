@@ -93,7 +93,7 @@ func _ready():
 		mana = max_mana
 
 	var spells = SpellDefinitions.spells.filter(func(spell): return spell.class == hero_class)
-	print(spells)
+
 	for spell in spells:
 		names_of_spells_read.push_back(spell.name)
 

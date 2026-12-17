@@ -11,7 +11,7 @@ properties/0/replication_mode = 2
 [node name="Pipe" type="Node2D" unique_id=330108531 groups=["DwellerSpawner", "Pipe"]]
 script = ExtResource("1_arpqm")
 
-[node name="SpawnTimer" type="Timer" parent="." unique_id=1651856911]
+[node name="GlomTimer" type="Timer" parent="." unique_id=1651856911]
 wait_time = 2.0
 autostart = true
 
@@ -20,4 +20,4 @@ replication_config = SubResource("SceneReplicationConfig_3pjs8")
 
 [node name="MatchVisibility" parent="." unique_id=459758655 instance=ExtResource("6_ikulb")]
 
-[connection signal="timeout" from="SpawnTimer" to="." method="_on_spawn_timer_timeout"]
+[connection signal="timeout" from="GlomTimer" to="." method="_on_glom_timer_timeout"]

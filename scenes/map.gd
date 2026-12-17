@@ -40,7 +40,7 @@ func is_floor(tile):
 	return tile == GROUND or tile == DECORATION
 
 # the center of a random floor tile (never the border, which is always wall)
-func get_random_ground_position():
+func get_random_floor_position():
 	while true:
 		var pos = Vector2i(randi_range(border, mapw - border - 1), randi_range(border, maph - border - 1))
 		if is_floor(map_data[pos.x][pos.y]):

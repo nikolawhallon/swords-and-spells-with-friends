@@ -16,7 +16,7 @@ func init(initial_global_position, initial_orientation):
 	if orientation == "DOWN":
 		offset = Vector2(0, 8)
 
-func _on_spawn_timer_timeout() -> void:
+func _on_glom_timer_timeout() -> void:
 	if not multiplayer.is_server():
 		return
 

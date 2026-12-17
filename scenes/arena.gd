@@ -68,18 +68,18 @@ func get_spawn_position_for_peer(peer_id):
 	if view != null:
 		var inner = view.get_inner_rect()
 		for i in SPAWN_ATTEMPTS:
-			var pos = $World/Map.get_random_ground_position()
+			var pos = $World/Map.get_random_floor_position()
 			if inner.has_point(pos):
 				return pos
 
 	var heroes = get_heroes_to_center_on(peer_id)
 	if heroes.is_empty():
-		return $World/Map.get_random_ground_position()
+		return $World/Map.get_random_floor_position()
 
 	if view == null:
 		var center = get_hero_center_for_peer(peer_id)
 		for i in SPAWN_ATTEMPTS:
-			var pos = $World/Map.get_random_ground_position()
+			var pos = $World/Map.get_random_floor_position()
 			if pos.distance_to(center) <= SPAWN_RADIUS:
 				return pos
 
@@ -237,16 +237,16 @@ func announce_start_game(random_seed, level, _peers):
 			node.queue_free()
 
 	var key = load("res://scenes/key.tscn").instantiate()
-	key.global_position = $World/Map.get_random_ground_position()
+	key.global_position = $World/Map.get_random_floor_position()
 	$World/Replicated.add_child(key, true)
 
 	var door = load("res://scenes/door.tscn").instantiate()
-	door.init($World/Map.get_random_ground_position())
+	door.init($World/Map.get_random_floor_position())
 	$World/Replicated.add_child(door, true)
 
 	for i in level.random.cursed_torches:
 		var cursed_torch = load("res://scenes/cursed_torch.tscn").instantiate()
-		cursed_torch.global_position = $World/Map.get_random_ground_position()
+		cursed_torch.global_position = $World/Map.get_random_floor_position()
 		$World/Replicated.add_child(cursed_torch, true)
 
 	for pipe_tile in $World/Map.get_used_cells_by_id($World/Map.TILE_SOURCE_ID, $World/Map.PIPE_LEFT_ATLAS_COORDS):
@@ -268,7 +268,7 @@ func announce_start_game(random_seed, level, _peers):
 
 	for i in level.random.torches:
 		var torch = load("res://scenes/torch.tscn").instantiate()
-		torch.global_position = $World/Map.get_random_ground_position()
+		torch.global_position = $World/Map.get_random_floor_position()
 		$World/Replicated.add_child(torch, true)
 
 	if level.spawns.gosohs:
@@ -287,7 +287,7 @@ func announce_start_game(random_seed, level, _peers):
 
 	# the first Hero lands anywhere, then every View moves onto it, so everyone else spawns around it
 	if not heroes.is_empty():
-		heroes[0].position = $World/Map.get_random_ground_position()
+		heroes[0].position = $World/Map.get_random_floor_position()
 		for view in NodeUtils.get_nodes_in_group_for_node(self, "View"):
 			view.position = heroes[0].position
 		for hero in heroes.slice(1):
@@ -568,7 +568,7 @@ func _on_skele_timer_timeout() -> void:
 		return
 
 	var dweller = load("res://scenes/skele.tscn").instantiate()
-	var initial_global_position = get_random_ground_position_outside_all_views()
+	var initial_global_position = get_random_floor_position_outside_all_views()
 	if initial_global_position == null:
 		return
 	dweller.init(initial_global_position)
@@ -642,9 +642,9 @@ func get_random_position_around_map() -> Vector2:
 
 	return map_origin
 
-func get_random_ground_position_outside_all_views():
+func get_random_floor_position_outside_all_views():
 	for i in SPAWN_ATTEMPTS:
-		var pos = $World/Map.get_random_ground_position()
+		var pos = $World/Map.get_random_floor_position()
 		var pos_in_some_view = false
 		for view in NodeUtils.get_nodes_in_group_for_node(self, "View"):
 			if view.get_rect().has_point(pos):
