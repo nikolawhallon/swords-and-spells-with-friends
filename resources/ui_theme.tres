@@ -1,32 +1,34 @@
 [gd_resource type="Theme" format=3 uid="uid://c2xdl1m41iqqa"]
 
 [ext_resource type="FontFile" uid="uid://c0t3svin2bvld" path="res://assets/kongtext.ttf" id="1_cviax"]
+[ext_resource type="Texture2D" uid="uid://capq4nc85cm1a" path="res://assets/decrement.png" id="1_qosx5"]
+[ext_resource type="Texture2D" uid="uid://ck0ww1t73iu6h" path="res://assets/increment.png" id="2_m7jai"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qosx5"]
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
 bg_color = Color(0, 0, 0, 0)
-expand_margin_left = 2.0
-expand_margin_top = 2.0
-expand_margin_right = 2.0
-expand_margin_bottom = 2.0
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yl303"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nvthg"]
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
 bg_color = Color(0, 0, 0, 0)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
 border_color = Color(1, 0.94509804, 0.9098039, 1)
-expand_margin_left = 2.0
-expand_margin_top = 2.0
-expand_margin_right = 2.0
-expand_margin_bottom = 2.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cviax"]
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
 bg_color = Color(0, 0, 0, 0)
-expand_margin_left = 2.0
-expand_margin_top = 2.0
-expand_margin_right = 2.0
-expand_margin_bottom = 2.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_m7jai"]
 bg_color = Color(0, 0, 0, 0)
@@ -40,6 +42,21 @@ expand_margin_top = 2.0
 expand_margin_right = 2.0
 expand_margin_bottom = 2.0
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ufndy"]
+bg_color = Color(1, 0.94509804, 0.9098039, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ybqih"]
+bg_color = Color(1, 0.94509804, 0.9098039, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wp64m"]
+bg_color = Color(1, 0.94509804, 0.9098039, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jvwhf"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_r625f"]
+bg_color = Color(1, 0.94509804, 0.9098039, 1)
+
 [resource]
 default_font = ExtResource("1_cviax")
 default_font_size = 8
@@ -51,7 +68,18 @@ Button/colors/font_hover_pressed_color = Color(1, 0.94509804, 0.9098039, 1)
 Button/colors/font_outline_color = Color(0, 0, 0, 1)
 Button/colors/font_pressed_color = Color(1, 0.46666667, 0.65882355, 1)
 Button/styles/disabled = SubResource("StyleBoxFlat_qosx5")
-Button/styles/focus = SubResource("StyleBoxFlat_yl303")
+Button/styles/focus = SubResource("StyleBoxFlat_nvthg")
 Button/styles/normal = SubResource("StyleBoxFlat_cviax")
 Button/styles/pressed = SubResource("StyleBoxFlat_m7jai")
 Control/colors/font_color = Color(1, 0.94509804, 0.9098039, 1)
+ScrollContainer/constants/scrollbar_h_separation = 8
+ScrollContainer/constants/scrollbar_v_separation = 8
+VScrollBar/constants/padding_left = 0
+VScrollBar/constants/padding_right = 0
+VScrollBar/icons/decrement = ExtResource("1_qosx5")
+VScrollBar/icons/increment = ExtResource("2_m7jai")
+VScrollBar/styles/grabber = SubResource("StyleBoxFlat_ufndy")
+VScrollBar/styles/grabber_highlight = SubResource("StyleBoxFlat_ybqih")
+VScrollBar/styles/grabber_pressed = SubResource("StyleBoxFlat_wp64m")
+VScrollBar/styles/scroll = SubResource("StyleBoxFlat_jvwhf")
+VScrollBar/styles/scroll_focus = SubResource("StyleBoxFlat_r625f")

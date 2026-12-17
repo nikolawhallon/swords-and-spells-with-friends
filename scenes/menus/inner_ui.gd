@@ -44,9 +44,10 @@ func init(initial_peer_id, initial_device_id, extra):
 	peer_id = initial_peer_id
 	device_id = initial_device_id
 	build(extra)
-	default_focus()
 	await get_tree().process_frame
 	clamp_size()
+	await get_tree().process_frame
+	default_focus()
 
 func build(_extra):
 	pass

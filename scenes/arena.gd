@@ -420,135 +420,62 @@ func request_process_command(command):
 									other.health = other.max_health
 
 func get_spell_target_candidates(peer_id, spell):
-	var candidates = []
-	if spell.target_types.is_empty():
+	if spell.targets.is_empty():
 		return null
-	for target_type in spell.target_types:
-		if target_type == "HEROES":
-			var all_heroes_in_view = true
-			for hero in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
-				var in_view = position_in_view(peer_id, hero.global_position, spell.view_type)
-				if not in_view:
-					all_heroes_in_view = false
-					break
-			if all_heroes_in_view:
-				if not candidates.has("HEROES"):
-					candidates.push_back("HEROES")
-		if target_type == "ALIVE_HERO":
-			for hero in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
-				var in_view = position_in_view(peer_id, hero.global_position, spell.view_type)
-				if not in_view:
-					continue
-				if not hero.health > 0:
-					continue
-				if not candidates.has(hero.hero_class.to_upper()):
-					candidates.push_back(hero.hero_class.to_upper())
-		if target_type == "DEAD_HERO":
-			for hero in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
-				var in_view = position_in_view(peer_id, hero.global_position, spell.view_type)
-				if not in_view:
-					continue
-				if hero.health > 0:
-					continue
-				if not candidates.has(hero.hero_class.to_upper()):
-					candidates.push_back(hero.hero_class.to_upper())
-		if target_type == "HERO":
-			for hero in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
-				var in_view = position_in_view(peer_id, hero.global_position, spell.view_type)
-				if not in_view:
-					continue
-				if not candidates.has(hero.hero_class.to_upper()):
-					candidates.push_back(hero.hero_class.to_upper())
-		if target_type == "ITEM":
-			for item in NodeUtils.get_nodes_in_group_for_node(self, "Item"):
-				var in_view = position_in_view(peer_id, item.global_position, spell.view_type)
-				if not in_view:
-					continue
-				for item_group_name in ["Key", "Cordial", "Elixir", "Poem", "Epic", "Requiem", "Blueprint"]:
-					if item.is_in_group(item_group_name):
-						if not candidates.has(item_group_name.to_upper()):
-							candidates.push_back(item_group_name.to_upper())
-		if target_type == "ENEMY_HELD_ITEM":
-			for item in NodeUtils.get_nodes_in_group_for_node(self, "Item"):
-				var carrier = item.get_carrier()
-				if not is_instance_valid(carrier):
-					continue
-				for group in ["Dweller", "Riser", "Boss"]:
-					if carrier.is_in_group(group):
-						var in_view = position_in_view(peer_id, item.global_position, spell.view_type)
-						if not in_view:
-							continue
-						for item_group_name in ["Key", "Cordial", "Elixir", "Poem", "Epic", "Requiem", "Blueprint"]:
-							if item.is_in_group(item_group_name):
-								if not candidates.has(item_group_name.to_upper()):
-									candidates.push_back(item_group_name.to_upper())
-						break
-		if target_type == "DWELLER":
-			for dweller in NodeUtils.get_nodes_in_group_for_node(self, "Dweller"):
-				var in_view = position_in_view(peer_id, dweller.global_position, spell.view_type)
-				if not in_view:
-					continue
-				for dweller_group_name in ["Gosoh", "Skele", "Blofire", "Glom"]:
-					if dweller.is_in_group(dweller_group_name):
-						if not candidates.has(dweller_group_name.to_upper()):
-							candidates.push_back(dweller_group_name.to_upper())
-		if target_type == "HEALTH":
-			candidates.push_back("HEALTH")
-		if target_type == "MANA":
-			candidates.push_back("MANA")
-		if target_type == "DOOR":
-			for door in NodeUtils.get_nodes_in_group_for_node(self, "Door"):
-				var in_view = position_in_view(peer_id, door.global_position, spell.view_type)
-				if not in_view:
-					continue
-				if not candidates.has("DOOR"):
-					candidates.push_back("DOOR")
-
-	return candidates
-
+	return spell.targets.map(func(t): return t.name)
+	return get_spell_candidates(peer_id, spell.targets)
 
 func get_spell_location_candidates(peer_id, spell):
-	var candidates = []
-	if spell.location_types.is_empty():
+	if spell.locations.is_empty():
 		return null
-	for location_type in spell.location_types:
-		if location_type == "HERO":
-			for hero in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
-				var in_view = position_in_view(peer_id, hero.global_position, spell.view_type)
-				if not in_view:
-					continue
-				if not candidates.has(hero.hero_class.to_upper()):
-					candidates.push_back(hero.hero_class.to_upper())
-		if location_type == "ITEM":
-			for item in NodeUtils.get_nodes_in_group_for_node(self, "Item"):
-				var in_view = position_in_view(peer_id, item.global_position, spell.view_type)
-				if not in_view:
-					continue
-				for item_group_name in ["Key", "Cordial", "Elixir", "Poem", "Epic", "Requiem", "Blueprint"]:
-					if item.is_in_group(item_group_name):
-						if not candidates.has(item_group_name.to_upper()):
-							candidates.push_back(item_group_name.to_upper())
-		if location_type == "DOOR":
-			for door in NodeUtils.get_nodes_in_group_for_node(self, "Door"):
-				var in_view = position_in_view(peer_id, door.global_position, spell.view_type)
-				if not in_view:
-					continue
-				if not candidates.has("DOOR"):
-					candidates.push_back("DOOR")
-		if location_type == "CARDINAL":
-			candidates.push_back("WEST")
-			candidates.push_back("EAST")
-			candidates.push_back("NORTH")
-			candidates.push_back("SOUTH")
-		if location_type == "TORCH":
-			for torch in NodeUtils.get_nodes_in_group_for_node(self, "Torch"):
-				var in_view = position_in_view(peer_id, torch.global_position, spell.view_type)
-				if not in_view:
-					continue
-				if not candidates.has("TORCH"):
-					candidates.push_back("TORCH")
+	return spell.locations.map(func(l): return l.name)
+	return get_spell_candidates(peer_id, spell.locations)
 
+# entries is either a list of target candidates or location candidates
+# this function applies conditions to those candidates to filter them
+func get_spell_candidates(peer_id, entries):
+	var candidates = []
+	for entry in entries:
+		if entry.name in ["HEALTH", "MANA", "WEST", "EAST", "NORTH", "SOUTH"]:
+			candidates.push_back(entry.name)
+		elif entry.name == "HEROES":
+			var heroes = NodeUtils.get_nodes_in_group_for_node(self, "Hero")
+			if heroes.all(func(hero): return node_meets_conditions(peer_id, hero, entry.conditions)):
+				candidates.push_back(entry.name)
+		else:
+			var nodes = get_nodes_for_candidate_name(entry.name)
+			if nodes.any(func(node): return node_meets_conditions(peer_id, node, entry.conditions)):
+				candidates.push_back(entry.name)
 	return candidates
+
+# get the explicit nodes for candidates, in order to check their conditions
+func get_nodes_for_candidate_name(candidate_name):
+	if candidate_name in ["BARBARIAN", "PALADIN", "RANGER", "ROGUE", "WIZARD", "DANCER"]:
+		return NodeUtils.get_nodes_in_group_for_node(self, "Hero").filter(func(hero): return hero.hero_class.to_upper() == candidate_name)
+	# KEY, CORDIAL, ELIXIR, POEM, EPIC, REQUIEM, BLUEPRINT
+	# DOOR, TORCH
+	# GOSOH, SKELE, BLOFIRE, GLOM
+	return NodeUtils.get_nodes_in_group_for_node(self, candidate_name.capitalize())
+
+func node_meets_conditions(peer_id, node, conditions):
+	for condition in conditions:
+		match condition:
+			"ALIVE":
+				if not node.health > 0:
+					return false
+			"DEAD":
+				if node.health > 0:
+					return false
+			"IN_MY_VIEW", "IN_ALLY_VIEW":
+				if not position_in_view(peer_id, node.global_position, condition):
+					return false
+			"ENEMY_HELD":
+				var carrier = node.get_carrier()
+				if not is_instance_valid(carrier):
+					return false
+				if not ["Dweller", "Riser", "Boss"].any(func(group): return carrier.is_in_group(group)):
+					return false
+	return true
 
 func spell_command_target_and_location_ok(command, spell):
 	if not multiplayer.is_server():
@@ -701,15 +628,13 @@ func get_random_ground_position_outside_all_views():
 	return null
 
 # both clients and servers need to be able to call this
-func position_in_view(peer_id, pos, view_type):
-	if view_type == null:
-		return true
-	elif view_type == "SELF":
+func position_in_view(peer_id, pos, view_condition):
+	if view_condition == "IN_MY_VIEW":
 		for view in NodeUtils.get_nodes_in_group_for_node(self, "View"):
 			if view.peer_id == peer_id:
 				if view.get_rect().has_point(pos):
 					return true
-	elif view_type == "ANY":
+	elif view_condition == "IN_ALLY_VIEW":
 		for view in NodeUtils.get_nodes_in_group_for_node(self, "View"):
 			if view.get_rect().has_point(pos):
 				return true

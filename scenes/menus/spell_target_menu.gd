@@ -79,7 +79,7 @@ func build(extra):
 			for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
 				button.add_theme_color_override(color, Color("FFF1E8"))
 		if candidate == "GLOM":
-			button.icon = load("res://assets/blofire/glom-1.png")
+			button.icon = load("res://assets/glom/glom-1.png")
 			button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			button.add_theme_constant_override("h_separation", 4)
