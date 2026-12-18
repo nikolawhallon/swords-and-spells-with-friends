@@ -42,6 +42,9 @@ func _on_transient_ended(transient_name):
 	if transient_name == "TREMOR":
 		start_transient("FLEE", FLEE_TIME)
 		flee_from = tremor_epicenter
+		$AnimatedSprite2D.global_position = global_position
+	if transient_name == "THAW":
+		$AnimatedSprite2D.global_position = global_position
 
 	if transient_name == "FROZEN":
 		start_transient("THAW", THAW_TIME)
@@ -67,9 +70,9 @@ func _physics_process(delta):
 		$AnimatedSprite2D.stop()
 	elif transients.has("THAW"):
 		$AnimatedSprite2D.material = load("res://resources/freeze_material.tres")
-		$AnimatedSprite2D.global_position = global_position + 2.0 * Vector2(randf(), randf())
+		$AnimatedSprite2D.global_position = global_position + Vector2(randf_range(-2, 2), randf_range(-2, 2))
 	elif transients.has("TREMOR"):
-		$AnimatedSprite2D.global_position = global_position + 2.0 * Vector2(randf(), randf())
+		$AnimatedSprite2D.global_position = global_position + Vector2(randf_range(-2, 2), randf_range(-2, 2))
 	else:
 		$AnimatedSprite2D.material = null
 
