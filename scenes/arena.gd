@@ -456,6 +456,12 @@ func request_process_command(command):
 							for other in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
 								if other.hero_class == command.target:
 									other.start_transient("POISE", hero.POISE_TIME)
+						if command.object == "DELIRIUM":
+							for other in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
+								if other.hero_class == command.location:
+									for dweller in NodeUtils.get_nodes_in_group_for_node(self, "Dweller"):
+										if position_in_view(other.peer_id, dweller.global_position, "IN_ALLY_VIEW"):
+											dweller.start_transient("DELIRIUM", dweller.DELIRIUM_TIME)
 						if command.object == "MUSE":
 							for other in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
 								# TODO: technically, by construction, we could also just key off

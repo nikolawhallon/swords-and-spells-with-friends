@@ -18,9 +18,12 @@ const FLEE_TIME = 3.0 # torch, lantern, tremor
 const TREMOR_TIME = 1.0 # shakes, like thaw
 const FROZEN_TIME = 3.0 # can't move, apply freeze shader
 const THAW_TIME = 1.0 # shakes, like tremor
-const DELIRIUM_TIME = 3.0 # wanders in circles or figure eights, friendly fire on, confusion animation
+const DELIRIUM_TIME = 5.0 # wanders in circles or figure eights, friendly fire on, confusion animation
 
 var tremor_epicenter = null
+var delirium_radius = 16.0
+var delirium_angle = 0.0
+var delirium_center = Vector2(0, 0)
 var flee_from = null
 
 func start_transient(transient_name, seconds):
@@ -30,6 +33,9 @@ func start_transient(transient_name, seconds):
 
 	if transient_name == "TREMOR" and transients.has("FROZEN"):
 		die(Vector2.ZERO)
+
+	if transient_name == "DELIRIUM":
+		delirium_center = global_position + delirium_radius * Vector2(randf(), randf())
 
 func _on_transient_ended(transient_name):
 	if not multiplayer.is_server():
@@ -59,6 +65,7 @@ func _ready():
 		return
 
 func _physics_process(delta):
+	$AnimatedSprite2D.global_position = global_position
 	if transients.has("DIE"):
 		$AnimatedSprite2D.material = load("res://resources/white_black_flash_material.tres")
 		$AnimatedSprite2D.scale = (transients["DIE"] / DIE_TIME) * Vector2.ONE
@@ -72,8 +79,6 @@ func _physics_process(delta):
 		$AnimatedSprite2D.global_position = global_position + Vector2(randf_range(-2, 2), randf_range(-2, 2))
 	else:
 		$AnimatedSprite2D.material = null
-		# technically the sprite could still be offset while non-shake transients still run
-		$AnimatedSprite2D.global_position = global_position
 
 	if not multiplayer.is_server():
 		return
@@ -95,6 +100,11 @@ func _physics_process(delta):
 	if transients.has("FLEE") and flee_from != null:
 		target = null
 		velocity = speed * (global_position - flee_from).normalized()
+		move_and_slide()
+	elif transients.has("DELIRIUM"):
+		delirium_angle += 2.0 * delta
+		var delirium_position = delirium_center + delirium_radius * Vector2(cos(delirium_angle), sin(delirium_angle))
+		velocity = speed * (delirium_position - global_position).normalized()
 		move_and_slide()
 	elif is_instance_valid(target):
 		velocity = speed * (target.global_position - global_position).normalized()
@@ -135,6 +145,13 @@ func _on_hitbox_area_entered(area: Area2D) -> void:
 	if area.is_in_group("Sword"):
 		var slide = (global_position - area.global_position).normalized()
 		die(slide)
+
+	if transients.has("DELIRIUM"):
+		if area.get_parent().is_in_group("Dweller"):
+			var other = area.get_parent()
+			var slide = (global_position - other.global_position).normalized()
+			die(slide)
+			other.die(-slide)
 
 func _on_target_timer_timeout():
 	if not multiplayer.is_server():
