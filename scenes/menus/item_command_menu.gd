@@ -28,15 +28,17 @@ func build(extra):
 	if not give_recipient_exists:
 		give_button.disabled = true
 	else:
-		draft_command.verb = "GIVE"
-		give_button.set_meta("draft_command", draft_command)
+		var give_draft = draft_command.duplicate()
+		give_draft.verb = "GIVE"
+		give_button.set_meta("draft_command", give_draft)
 		give_button.gui_input.connect(_on_button_gui_input.bind(give_button))
 	buttons.add_child(give_button)
 
 	var drop_button = Button.new()
 	drop_button.text = "DROP"
-	draft_command.verb = "DROP"
-	drop_button.set_meta("draft_command", draft_command)
+	var drop_draft = draft_command.duplicate()
+	drop_draft.verb = "DROP"
+	drop_button.set_meta("draft_command", drop_draft)
 	drop_button.gui_input.connect(_on_button_gui_input.bind(drop_button))
 	buttons.add_child(drop_button)
 
@@ -45,8 +47,9 @@ func build(extra):
 	if item_name == "CORDIAL" or item_name == "ELIXIR":
 		var drink_button = Button.new()
 		drink_button.text = "DRINK"
-		draft_command.verb = "DRINK"
-		drink_button.set_meta("draft_command", draft_command)
+		var drink_draft = draft_command.duplicate()
+		drink_draft.verb = "DRINK"
+		drink_button.set_meta("draft_command", drink_draft)
 		drink_button.gui_input.connect(_on_button_gui_input.bind(drink_button))
 		buttons.add_child(drink_button)
 
@@ -57,8 +60,9 @@ func build(extra):
 			if read_all_spells_in_category(category):
 				read_button.disabled = true
 			else:
-				draft_command.verb = "READ"
-				read_button.set_meta("draft_command", draft_command)
+				var read_draft = draft_command.duplicate()
+				read_draft.verb = "READ"
+				read_button.set_meta("draft_command", read_draft)
 				read_button.gui_input.connect(_on_button_gui_input.bind(read_button))
 			buttons.add_child(read_button)
 

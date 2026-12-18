@@ -22,7 +22,7 @@ func build(extra):
 	else:
 		items_button.set_meta("next_scene", load("res://scenes/menus/item_menu.tscn"))
 		items_button.gui_input.connect(_on_button_gui_input.bind(items_button))
-	items_button.set_meta("draft_command", draft_command)
+	items_button.set_meta("draft_command", draft_command.duplicate())
 	buttons.add_child(items_button)
 
 	var spells_button = Button.new()
@@ -32,8 +32,9 @@ func build(extra):
 	else:
 		spells_button.set_meta("next_scene", load("res://scenes/menus/spell_menu.tscn"))
 		spells_button.gui_input.connect(_on_button_gui_input.bind(spells_button))
-	draft_command.verb = "CAST"
-	spells_button.set_meta("draft_command", draft_command)
+	var spells_draft = draft_command.duplicate()
+	spells_draft.verb = "CAST"
+	spells_button.set_meta("draft_command", spells_draft)
 	buttons.add_child(spells_button)
 
 func _on_button_gui_input(event, button):

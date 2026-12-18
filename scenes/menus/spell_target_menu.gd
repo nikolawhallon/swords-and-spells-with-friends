@@ -9,7 +9,8 @@ func build(extra):
 
 	var arena = NodeUtils.get_first_ancestor_in_group_for_node(self, "Arena")
 
-	var candidates = arena.get_spell_target_candidates(peer_id, spell)
+	var check_conditions = not draft_command.assign
+	var candidates = arena.get_spell_target_candidates(peer_id, spell, check_conditions)
 	if candidates == null:
 		# target is already null in draft_command
 		replace.emit(load("res://scenes/menus/spell_location_menu.tscn"), draft_command)
@@ -138,8 +139,9 @@ func build(extra):
 			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			button.add_theme_constant_override("h_separation", 4)
 
-		draft_command.target = candidate
-		button.set_meta("draft_command", draft_command)
+		var target_draft = draft_command.duplicate()
+		target_draft.target = candidate
+		button.set_meta("draft_command", target_draft)
 		button.gui_input.connect(_on_button_gui_input.bind(button))
 		buttons.add_child(button)
 

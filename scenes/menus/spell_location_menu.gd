@@ -9,7 +9,9 @@ func build(extra):
 	var spell = SpellDefinitions.spells.filter(func(s): return s.name == spell_name)[0]
 
 	var arena = NodeUtils.get_first_ancestor_in_group_for_node(self, "Arena")
-	var candidates = arena.get_spell_location_candidates(peer_id, spell)
+	
+	var check_conditions = not draft_command.assign
+	var candidates = arena.get_spell_location_candidates(peer_id, spell, check_conditions)
 	if candidates == null:
 		# location is already null in draft_command, and the command is no longer a draft!
 		var command = draft_command
@@ -126,8 +128,9 @@ func build(extra):
 			for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
 				button.add_theme_color_override(color, Color("FFEC27"))
 
-		draft_command.location = candidate
-		button.set_meta("draft_command", draft_command)
+		var location_draft = draft_command.duplicate()
+		location_draft.location = candidate
+		button.set_meta("draft_command", location_draft)
 		button.gui_input.connect(_on_button_gui_input.bind(button))
 		buttons.add_child(button)
 

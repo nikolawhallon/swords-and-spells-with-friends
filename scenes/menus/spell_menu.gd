@@ -10,8 +10,9 @@ func build(extra):
 			for spell_name in hero.names_of_spells_read:
 				var spell = SpellDefinitions.spells.filter(func(s): return s.name == spell_name)[0]
 
-				var target_candidates = arena.get_spell_target_candidates(peer_id, spell)
-				var location_candidates = arena.get_spell_location_candidates(peer_id, spell)
+				var check_conditions = not draft_command.assign
+				var target_candidates = arena.get_spell_target_candidates(peer_id, spell, check_conditions)
+				var location_candidates = arena.get_spell_location_candidates(peer_id, spell, check_conditions)
 
 				var button = Button.new()
 				button.text = spell.name
@@ -50,8 +51,9 @@ func build(extra):
 					button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 					button.add_theme_constant_override("h_separation", 4)
 
-				draft_command.object = spell.name
-				button.set_meta("draft_command", draft_command)
+				var spell_draft = draft_command.duplicate()
+				spell_draft.object = spell.name
+				button.set_meta("draft_command", spell_draft)
 				if not button.disabled:
 					button.gui_input.connect(_on_button_gui_input.bind(button))
 				buttons.add_child(button)

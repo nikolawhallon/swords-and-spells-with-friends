@@ -56,10 +56,11 @@ func build(extra):
 				button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 				button.add_theme_constant_override("h_separation", 4)
 				# NOTE: spells always have verb "CAST" but the verb for item commands
-				# isn't known until you pick the target (item), so the verb will be set
+				# isn't known until you pick the object (item), so the verb will be set
 				# in a subsequent menu
-				draft_command.object = item_name
-				button.set_meta("draft_command", draft_command)
+				var item_draft = draft_command.duplicate()
+				item_draft.object = item_name
+				button.set_meta("draft_command", item_draft)
 				button.gui_input.connect(_on_button_gui_input.bind(button))
 				buttons.add_child(button)
 

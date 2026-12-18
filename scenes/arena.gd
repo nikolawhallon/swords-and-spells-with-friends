@@ -474,32 +474,30 @@ func request_process_command(command):
 									continue
 								other.mana = other.max_mana
 
-func get_spell_target_candidates(peer_id, spell):
+func get_spell_target_candidates(peer_id, spell, check_conditions):
 	if spell.targets.is_empty():
 		return null
-	return spell.targets.map(func(t): return t.name)
-	return get_spell_candidates(peer_id, spell.targets)
+	return get_spell_candidates(peer_id, spell.targets, check_conditions)
 
-func get_spell_location_candidates(peer_id, spell):
+func get_spell_location_candidates(peer_id, spell, check_conditions):
 	if spell.locations.is_empty():
 		return null
-	return spell.locations.map(func(l): return l.name)
-	return get_spell_candidates(peer_id, spell.locations)
+	return get_spell_candidates(peer_id, spell.locations, check_conditions)
 
 # entries is either a list of target candidates or location candidates
 # this function applies conditions to those candidates to filter them
-func get_spell_candidates(peer_id, entries):
+func get_spell_candidates(peer_id, entries, check_conditions):
 	var candidates = []
 	for entry in entries:
 		if entry.name in ["HEALTH", "MANA", "WEST", "EAST", "NORTH", "SOUTH"]:
 			candidates.push_back(entry.name)
 		elif entry.name == "HEROES":
 			var heroes = NodeUtils.get_nodes_in_group_for_node(self, "Hero")
-			if heroes.all(func(hero): return node_meets_conditions(peer_id, hero, entry.conditions)):
+			if not check_conditions or heroes.all(func(hero): return node_meets_conditions(peer_id, hero, entry.conditions)):
 				candidates.push_back(entry.name)
 		else:
 			var nodes = get_nodes_for_candidate_name(entry.name)
-			if nodes.any(func(node): return node_meets_conditions(peer_id, node, entry.conditions)):
+			if not check_conditions or nodes.any(func(node): return node_meets_conditions(peer_id, node, entry.conditions)):
 				candidates.push_back(entry.name)
 	return candidates
 
@@ -536,8 +534,8 @@ func spell_command_target_and_location_ok(command, spell):
 	if not multiplayer.is_server():
 		return false
 
-	var target_candidates = get_spell_target_candidates(command.peer_id, spell)
-	var location_candidates = get_spell_location_candidates(command.peer_id, spell)
+	var target_candidates = get_spell_target_candidates(command.peer_id, spell, true)
+	var location_candidates = get_spell_location_candidates(command.peer_id, spell, true)
 
 	var target_ok = false
 	if command.target == null and target_candidates == null:

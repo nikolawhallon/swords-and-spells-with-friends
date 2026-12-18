@@ -21,8 +21,9 @@ func build(extra):
 			button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			button.add_theme_constant_override("h_separation", 4)
-			draft_command.location = hero.hero_class.to_upper()
-			button.set_meta("draft_command", draft_command)
+			var give_draft = draft_command.duplicate()
+			give_draft.location = hero.hero_class.to_upper()
+			button.set_meta("draft_command", give_draft)
 			button.gui_input.connect(_on_button_gui_input.bind(button))
 			buttons.add_child(button)
 
