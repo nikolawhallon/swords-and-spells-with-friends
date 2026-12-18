@@ -444,6 +444,12 @@ func request_process_command(command):
 							for dweller in NodeUtils.get_nodes_in_group_for_node(self, "Dweller"):
 								dweller.die(Vector2.ZERO)
 							hero.die()
+						if command.object == "FREEZE":
+							for other in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
+								if other.hero_class == command.location:
+									for dweller in NodeUtils.get_nodes_in_group_for_node(self, "Dweller"):
+										if position_in_view(other.peer_id, dweller.global_position, "IN_ALLY_VIEW"):
+											dweller.start_transient("FROZEN", dweller.FROZEN_TIME)
 						if command.object == "LANTERN":
 							hero.start_transient("LANTERN", hero.LANTERN_TIME)
 						if command.object == "POISE":

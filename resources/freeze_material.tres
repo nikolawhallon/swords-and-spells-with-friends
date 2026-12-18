@@ -1,0 +1,22 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://b66lbrals5lrx"]
+
+[ext_resource type="Shader" uid="uid://navkxv0eik5b" path="res://scenes/shaders/freeze.gdshader" id="1_qromu"]
+
+[resource]
+shader = ExtResource("1_qromu")
+shader_parameter/pal0 = Color(0.114, 0.169, 0.325, 1)
+shader_parameter/pal1 = Color(0.114, 0.169, 0.325, 1)
+shader_parameter/pal2 = Color(0.161, 0.678, 1, 1)
+shader_parameter/pal3 = Color(0.161, 0.678, 1, 1)
+shader_parameter/pal4 = Color(0.024, 0.353, 0.71, 1)
+shader_parameter/pal5 = Color(0.024, 0.353, 0.71, 1)
+shader_parameter/pal6 = Color(0.024, 0.353, 0.71, 1)
+shader_parameter/pal7 = Color(0.024, 0.353, 0.71, 1)
+shader_parameter/pal8 = Color(0.161, 0.678, 1, 1)
+shader_parameter/pal9 = Color(0.161, 0.678, 1, 1)
+shader_parameter/pal10 = Color(0.161, 0.678, 1, 1)
+shader_parameter/pal11 = Color(0.161, 0.678, 1, 1)
+shader_parameter/pal12 = Color(0.024, 0.353, 0.71, 1)
+shader_parameter/pal13 = Color(0.024, 0.353, 0.71, 1)
+shader_parameter/pal14 = Color(0.024, 0.353, 0.71, 1)
+shader_parameter/pal15 = Color(0.067, 0.114, 0.208, 1)

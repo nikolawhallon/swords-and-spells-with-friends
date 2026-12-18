@@ -28,6 +28,9 @@ func start_transient(transient_name, seconds):
 		return
 	transients[transient_name] = seconds
 
+	if transient_name == "TREMOR" and transients.has("FROZEN"):
+		die(Vector2.ZERO)
+
 func _on_transient_ended(transient_name):
 	if not multiplayer.is_server():
 		return
@@ -39,6 +42,10 @@ func _on_transient_ended(transient_name):
 	if transient_name == "TREMOR":
 		start_transient("FLEE", FLEE_TIME)
 		flee_from = tremor_epicenter
+
+	if transient_name == "FROZEN":
+		start_transient("THAW", THAW_TIME)
+		$AnimatedSprite2D.play()
 
 func init(initial_global_position):
 	global_position = initial_global_position
@@ -55,6 +62,16 @@ func _physics_process(delta):
 	if transients.has("DIE"):
 		$AnimatedSprite2D.material = load("res://resources/white_black_flash_material.tres")
 		$AnimatedSprite2D.scale = (transients["DIE"] / DIE_TIME) * Vector2.ONE
+	elif transients.has("FROZEN"):
+		$AnimatedSprite2D.material = load("res://resources/freeze_material.tres")
+		$AnimatedSprite2D.stop()
+	elif transients.has("THAW"):
+		$AnimatedSprite2D.material = load("res://resources/freeze_material.tres")
+		$AnimatedSprite2D.global_position = global_position + 2.0 * Vector2(randf(), randf())
+	elif transients.has("TREMOR"):
+		$AnimatedSprite2D.global_position = global_position + 2.0 * Vector2(randf(), randf())
+	else:
+		$AnimatedSprite2D.material = null
 
 	if not multiplayer.is_server():
 		return
@@ -70,8 +87,7 @@ func _physics_process(delta):
 		move_and_slide()
 		return
 
-	if transients.has("TREMOR"):
-		$AnimatedSprite2D.global_position = global_position + 2.0 * Vector2(randf(), randf())
+	if transients.has("FROZEN") or transients.has("THAW") or transients.has("TREMOR"):
 		return
 
 	if transients.has("FLEE") and flee_from != null:
