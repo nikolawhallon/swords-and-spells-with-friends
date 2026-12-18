@@ -414,6 +414,14 @@ func request_process_command(command):
 							hero.start_transient("TAUNT", hero.TAUNT_TIME)
 							for dweller in NodeUtils.get_nodes_in_group_for_node(self, "Dweller"):
 								dweller.target = hero
+						if command.object == "TREMOR":
+							for other in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
+								if other.hero_class == command.location:
+									for dweller in NodeUtils.get_nodes_in_group_for_node(self, "Dweller"):
+										if position_in_view(other.peer_id, dweller.global_position, "IN_ALLY_VIEW"):
+											dweller.start_transient("TREMOR", dweller.TREMOR_TIME)
+											# TODO: get the center of this particular view (maybe?)
+											dweller.tremor_epicenter = other.global_position
 						if command.object == "HEAL":
 							for other in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
 								if other.hero_class == command.target:

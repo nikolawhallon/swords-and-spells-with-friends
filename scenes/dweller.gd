@@ -20,6 +20,9 @@ const FROZEN_TIME = 3.0 # can't move, apply freeze shader
 const THAW_TIME = 1.0 # shakes, like tremor
 const DELIRIUM_TIME = 3.0 # wanders in circles or figure eights, friendly fire on, confusion animation
 
+var tremor_epicenter = null
+var flee_from = null
+
 func start_transient(transient_name, seconds):
 	if not multiplayer.is_server():
 		return
@@ -33,6 +36,10 @@ func _on_transient_ended(transient_name):
 		emit_signal("killed")
 		queue_free()
 
+	if transient_name == "TREMOR":
+		start_transient("FLEE", FLEE_TIME)
+		flee_from = tremor_epicenter
+
 func init(initial_global_position):
 	global_position = initial_global_position
 
@@ -40,6 +47,9 @@ func _ready():
 	if is_in_group("Flyer"):
 		collision_layer = 0
 		collision_mask = 0
+
+	if not multiplayer.is_server():
+		return
 
 func _physics_process(delta):
 	if transients.has("DIE"):
@@ -60,12 +70,20 @@ func _physics_process(delta):
 		move_and_slide()
 		return
 
-	if not is_instance_valid(target):
-		target = null
+	if transients.has("TREMOR"):
+		$AnimatedSprite2D.global_position = global_position + 2.0 * Vector2(randf(), randf())
 		return
 
-	velocity = speed * (target.global_position - global_position).normalized()
-	move_and_slide()
+	if transients.has("FLEE") and flee_from != null:
+		target = null
+		velocity = speed * (global_position - flee_from).normalized()
+		move_and_slide()
+	elif is_instance_valid(target):
+		velocity = speed * (target.global_position - global_position).normalized()
+		move_and_slide()
+	else:
+		target = null
+		return
 
 	for slot in item_slots:
 		var item = get_node_or_null(slot.item_path)
@@ -102,6 +120,9 @@ func _on_hitbox_area_entered(area: Area2D) -> void:
 
 func _on_target_timer_timeout():
 	if not multiplayer.is_server():
+		return
+
+	if transients.has("FLEE"):
 		return
 
 	if not is_instance_valid(target):
