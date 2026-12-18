@@ -86,6 +86,15 @@ func _physics_process(delta):
 	else:
 		$AnimatedSprite2D.material = null
 
+	# TODO: consider
+	# the way transients can stack, a dying Dweller can still be dizzy
+	# this is actually pretty cool, so I don't mind right now, but noting
+	# it in case I do later
+	if transients.has("DELIRIUM"):
+		$DizzyAnimation.visible = true
+	else:
+		$DizzyAnimation.visible = false
+
 	if not multiplayer.is_server():
 		return
 

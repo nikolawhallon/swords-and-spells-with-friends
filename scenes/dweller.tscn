@@ -1,7 +1,17 @@
 [gd_scene format=3 uid="uid://dp17y0304e"]
 
 [ext_resource type="Script" uid="uid://ic1sx7oqqqb7" path="res://scenes/dweller.gd" id="1_hlv0e"]
+[ext_resource type="Texture2D" uid="uid://bxgfbnkvfcp00" path="res://assets/dizzy/dizzy-1.png" id="3_5w24s"]
+[ext_resource type="Texture2D" uid="uid://d20wewk12wg6j" path="res://assets/dizzy/dizzy-2.png" id="4_e030x"]
 [ext_resource type="PackedScene" uid="uid://crfcwsne50c0c" path="res://scenes/helpers/match_visibility.tscn" id="4_hi2dd"]
+[ext_resource type="Texture2D" uid="uid://be5k46o4g7w7k" path="res://assets/dizzy/dizzy-3.png" id="5_l44ti"]
+[ext_resource type="Texture2D" uid="uid://l74rf12i1jrn" path="res://assets/dizzy/dizzy-4.png" id="6_hap5o"]
+[ext_resource type="Texture2D" uid="uid://d3w8mgxah4iyf" path="res://assets/dizzy/dizzy-5.png" id="7_qd20g"]
+[ext_resource type="Texture2D" uid="uid://crvj0h6a08vqn" path="res://assets/dizzy/dizzy-6.png" id="8_1gx0e"]
+[ext_resource type="Texture2D" uid="uid://jiugschxdwo6" path="res://assets/dizzy/dizzy-7.png" id="9_matdu"]
+[ext_resource type="Texture2D" uid="uid://cxclal2ybax46" path="res://assets/dizzy/dizzy-8.png" id="10_sx0g3"]
+[ext_resource type="Texture2D" uid="uid://ccdhnhhutn8ct" path="res://assets/dizzy/dizzy-9.png" id="11_fosd0"]
+[ext_resource type="Texture2D" uid="uid://dybgokjl8qwvp" path="res://assets/dizzy/dizzy-10.png" id="12_rxttk"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_pywx0"]
 size = Vector2(7, 7)
@@ -19,6 +29,44 @@ properties/1/replication_mode = 1
 properties/2/path = NodePath(".:transients")
 properties/2/spawn = true
 properties/2/replication_mode = 1
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_mka61"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_5w24s")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_e030x")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_l44ti")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_hap5o")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_qd20g")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_1gx0e")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_matdu")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_sx0g3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_fosd0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("12_rxttk")
+}],
+"loop": true,
+"name": &"default",
+"speed": 20.0
+}]
 
 [node name="Dweller" type="CharacterBody2D" unique_id=1933984540 groups=["Dweller"]]
 collision_layer = 2
@@ -42,6 +90,12 @@ replication_config = SubResource("SceneReplicationConfig_5bwqt")
 [node name="TargetTimer" type="Timer" parent="." unique_id=1309714545]
 wait_time = 2.0
 autostart = true
+
+[node name="DizzyAnimation" type="AnimatedSprite2D" parent="." unique_id=1641597023]
+visible = false
+position = Vector2(1, -8)
+sprite_frames = SubResource("SpriteFrames_mka61")
+autoplay = "default"
 
 [connection signal="area_entered" from="Hitbox" to="." method="_on_hitbox_area_entered"]
 [connection signal="timeout" from="TargetTimer" to="." method="_on_target_timer_timeout"]
