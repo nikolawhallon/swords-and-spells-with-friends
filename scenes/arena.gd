@@ -436,6 +436,8 @@ func request_process_command(command):
 							for dweller in NodeUtils.get_nodes_in_group_for_node(self, "Dweller"):
 								dweller.die(Vector2.ZERO)
 							hero.die()
+						if command.object == "LANTERN":
+							hero.start_transient("LANTERN", hero.LANTERN_TIME)
 						if command.object == "POISE":
 							for other in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
 								if other.hero_class == command.target:

@@ -1,0 +1,50 @@
+[gd_scene format=3 uid="uid://dmniber23rdbw"]
+
+[ext_resource type="Script" uid="uid://clb6k0mpj0mtj" path="res://scenes/lantern.gd" id="1_jdg25"]
+[ext_resource type="Shader" uid="uid://br4unwryb2f0l" path="res://scenes/shaders/lantern.gdshader" id="3_jdg25"]
+[ext_resource type="PackedScene" uid="uid://crfcwsne50c0c" path="res://scenes/helpers/match_visibility.tscn" id="6_r1nhv"]
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_3pjs8"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_jdg25"]
+shader = ExtResource("3_jdg25")
+shader_parameter/size = 80.0
+shader_parameter/pal0 = Color(0.635, 0.533, 0.475, 1)
+shader_parameter/pal1 = Color(1, 0.925, 0.153, 1)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_gybtl"]
+radius = 32.0
+
+[node name="Lantern" type="Node2D" unique_id=1388485661 groups=["Lantern"]]
+script = ExtResource("1_jdg25")
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=1265256368]
+replication_config = SubResource("SceneReplicationConfig_3pjs8")
+
+[node name="MatchVisibility" parent="." unique_id=459758655 instance=ExtResource("6_r1nhv")]
+
+[node name="BackBufferCopy" type="BackBufferCopy" parent="." unique_id=343581914]
+show_behind_parent = true
+z_index = -2
+copy_mode = 2
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=1374380134]
+show_behind_parent = true
+z_index = -2
+material = SubResource("ShaderMaterial_jdg25")
+offset_left = -40.0
+offset_top = -40.0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="Area2D" type="Area2D" parent="." unique_id=414965146]
+collision_layer = 4
+collision_mask = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=390672733]
+shape = SubResource("CircleShape2D_gybtl")
+
+[connection signal="area_entered" from="Area2D" to="." method="_on_area_2d_area_entered"]

@@ -45,16 +45,39 @@ const LANTERN_TIME = 10
 const EXHAUSTION_TIME = 5
 const KNOCKED_TIME = 0.5
 
+var lantern = null
+
+# this is not as nice as counting on area entered/exited, but with so few Lanterns
+# (really only one, but theoretically more), this is cheap, and with them popping in
+# and out of existance, unlike torches (until Tubelubes/Fourways at least), necessary
+func in_lantern_light():
+	var arena = NodeUtils.get_first_ancestor_in_group_for_node(self, "Arena")
+	for lantern in NodeUtils.get_nodes_in_group_for_node(arena, "Lantern"):
+		if global_position.distance_to(lantern.global_position) < lantern.get_node("Area2D/CollisionShape2D").shape.radius:
+			return true
+	return false
+
 func start_transient(transient_name, seconds):
 	if not multiplayer.is_server():
 		return
 	transients[transient_name] = seconds
+
+	if transient_name == "LANTERN":
+		if not is_instance_valid(lantern):
+			lantern = load("res://scenes/lantern.tscn").instantiate()
+			lantern.global_position = global_position
+			var arena = NodeUtils.get_first_ancestor_in_group_for_node(self, "Arena")
+			arena.get_node("World/Replicated").add_child(lantern, true)
 
 func _on_transient_ended(transient_name):
 	if not multiplayer.is_server():
 		return
 	if transient_name == "ROLLING":
 		$RollCooldownTimer.start()
+	if transient_name == "LANTERN":
+		if is_instance_valid(lantern):
+			lantern.queue_free()
+			lantern = null
 
 func init(initial_peer_id, initial_device_id, initial_class, initial_global_position):
 	peer_id = initial_peer_id
@@ -215,6 +238,9 @@ func _physics_process(delta: float) -> void:
 
 	var was = position
 	move_and_slide()
+
+	if is_instance_valid(lantern):
+		lantern.global_position = global_position
 
 	# the camera vote: where the Hero is trying to go, minus whatever walls stopped
 	var moved = get_real_velocity()
@@ -429,6 +455,8 @@ func _on_hitbox_area_entered(area: Area2D) -> void:
 
 func die():
 	health = 0
+	for transient_name in transients.keys():
+		_on_transient_ended(transient_name)
 	transients = {}
 	for slot in item_slots:
 		slot.item_path = NodePath()

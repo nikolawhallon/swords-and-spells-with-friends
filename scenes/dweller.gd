@@ -13,6 +13,12 @@ var item_slots = [
 
 @export var transients = {}
 const DIE_TIME = 1.0
+# TODO: implement/use
+const FLEE_TIME = 3.0 # torch, lantern, tremor
+const TREMOR_TIME = 1.0 # shakes, like thaw
+const FROZEN_TIME = 3.0 # can't move, apply freeze shader
+const THAW_TIME = 1.0 # shakes, like tremor
+const DELIRIUM_TIME = 3.0 # wanders in circles or figure eights, friendly fire on, confusion animation
 
 func start_transient(transient_name, seconds):
 	if not multiplayer.is_server():
@@ -106,9 +112,9 @@ func _on_target_timer_timeout():
 			if hero.transients.has("TAUNT"):
 				target = hero
 				return
-		
+
+		var candidates = heroes.filter(func(hero): return (not hero.in_lantern_light()))
 		if is_in_group("ScaredOfTorchLight"):
-			heroes = heroes.filter(func(hero): return hero.num_torches_in == 0)
-		if heroes.is_empty():
-			return
-		target = heroes.pick_random()
+			candidates = candidates.filter(func(hero): return (hero.num_torches_in == 0))
+		if not candidates.is_empty():
+			target = candidates.pick_random()

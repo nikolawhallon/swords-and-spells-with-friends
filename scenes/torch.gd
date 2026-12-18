@@ -1,16 +1,14 @@
 extends AnimatedSprite2D
 
 func _on_area_2d_area_entered(area: Area2D) -> void:
-	var is_area_dweller = area.is_in_group("Dweller")
-	var is_body_dweller = area.get_parent().is_in_group("Dweller")
-	if (is_area_dweller or is_body_dweller):
-		var dweller = area if area.is_in_group("Dweller") else area.get_parent()
+	if not multiplayer.is_server():
+		return
+
+	if area.get_parent().is_in_group("Dweller"):
+		var dweller = area.get_parent()
 		if dweller.is_in_group("ScaredOfTorchLight"):
 			var collision_direction = (dweller.global_position - global_position).normalized()
-			if is_area_dweller:
-				dweller.global_position += 4.0 * collision_direction
-			if is_body_dweller:
-				dweller.move_and_collide(4.0 * collision_direction)
+			dweller.move_and_collide(4.0 * collision_direction)
 			dweller.target = null
 
 	if area.get_parent().is_in_group("Hero"):
@@ -23,6 +21,9 @@ func _on_area_2d_area_entered(area: Area2D) -> void:
 				dweller.target = null
 
 func _on_area_2d_area_exited(area: Area2D) -> void:
+	if not multiplayer.is_server():
+		return
+
 	if area.get_parent().is_in_group("Hero"):
 		var hero = area.get_parent()
 		hero.num_torches_in -= 1
