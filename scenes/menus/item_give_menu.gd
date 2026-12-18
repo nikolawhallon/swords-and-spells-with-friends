@@ -1,7 +1,8 @@
 extends "res://scenes/menus/inner_ui.gd"
 
 func build(extra):
-	var item_name = extra
+	var draft_command = extra
+	var item_name = draft_command.object
 	label.text = "GIVE " + item_name + " TO"
 
 	var arena = NodeUtils.get_first_ancestor_in_group_for_node(self, "Arena")
@@ -20,12 +21,14 @@ func build(extra):
 			button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			button.add_theme_constant_override("h_separation", 4)
-			button.set_meta("location", hero.hero_class.to_upper())
-			button.set_meta("item_name", item_name)
+			draft_command.location = hero.hero_class.to_upper()
+			button.set_meta("draft_command", draft_command)
 			button.gui_input.connect(_on_button_gui_input.bind(button))
 			buttons.add_child(button)
 
 func _on_button_gui_input(event, button):
 	if event.is_action_pressed("ui_accept"):
 		accept_event()
-		action.emit({"peer_id": peer_id, "device_id": device_id, "verb": "GIVE", "object": button.get_meta("item_name"), "location": button.get_meta("location")})
+		# the command is no longer a draft!
+		var command = button.get_meta("draft_command")
+		action.emit(command)

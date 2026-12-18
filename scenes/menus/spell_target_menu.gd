@@ -1,15 +1,18 @@
 extends "res://scenes/menus/inner_ui.gd"
 
 func build(extra):
-	var spell_name = extra
+	var draft_command = extra
+	var spell_name = draft_command.object
 	label.text = "TARGET"
 
 	var spell = SpellDefinitions.spells.filter(func(s): return s.name == spell_name)[0]
 
 	var arena = NodeUtils.get_first_ancestor_in_group_for_node(self, "Arena")
+
 	var candidates = arena.get_spell_target_candidates(peer_id, spell)
 	if candidates == null:
-		replace.emit(load("res://scenes/menus/spell_location_menu.tscn"), [spell.name, null])
+		# target is already null in draft_command
+		replace.emit(load("res://scenes/menus/spell_location_menu.tscn"), draft_command)
 		return
 	for candidate in candidates:
 		var button = Button.new()
@@ -135,12 +138,12 @@ func build(extra):
 			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			button.add_theme_constant_override("h_separation", 4)
 
-		button.set_meta("target", candidate)
-		button.set_meta("spell_name", spell.name)
+		draft_command.target = candidate
+		button.set_meta("draft_command", draft_command)
 		button.gui_input.connect(_on_button_gui_input.bind(button))
 		buttons.add_child(button)
 
 func _on_button_gui_input(event, button):
 	if event.is_action_pressed("ui_accept"):
 		accept_event()
-		next.emit(load("res://scenes/menus/spell_location_menu.tscn"), [button.get_meta("spell_name"), button.get_meta("target")])
+		next.emit(load("res://scenes/menus/spell_location_menu.tscn"), button.get_meta("draft_command"))

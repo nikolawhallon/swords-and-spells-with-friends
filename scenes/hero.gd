@@ -47,6 +47,8 @@ const KNOCKED_TIME = 0.5
 
 var lantern = null
 
+var square_assignment = null
+
 # this is not as nice as counting on area entered/exited, but with so few Lanterns
 # (really only one, but theoretically more), this is cheap, and with them popping in
 # and out of existance, unlike torches (until Tubelubes/Fourways at least), necessary
@@ -170,6 +172,10 @@ func _physics_process(delta: float) -> void:
 
 	# handle input as long as there is no menu open in this client's arena
 	if multiplayer.get_unique_id() == peer_id and arena.stacked_menu == null:
+		if Input.is_joy_button_pressed(device_id, JOY_BUTTON_X):
+			print(square_assignment)
+			if square_assignment != null:
+				arena.request_process_command.rpc_id(1, square_assignment)
 		# TODO: I don't think I need this check here, since it already
 		# happens in request_start_roll anyways
 		if not transients.has("ROLLING"):

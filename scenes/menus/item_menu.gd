@@ -1,6 +1,8 @@
 extends "res://scenes/menus/inner_ui.gd"
 
-func build(_extra):
+func build(extra):
+	var draft_command = extra
+	
 	label.text = "ITEMS"
 
 	var arena = NodeUtils.get_first_ancestor_in_group_for_node(self, "Arena")
@@ -53,11 +55,15 @@ func build(_extra):
 				button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 				button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 				button.add_theme_constant_override("h_separation", 4)
-				button.set_meta("item_name", item_name)
+				# NOTE: spells always have verb "CAST" but the verb for item commands
+				# isn't known until you pick the target (item), so the verb will be set
+				# in a subsequent menu
+				draft_command.object = item_name
+				button.set_meta("draft_command", draft_command)
 				button.gui_input.connect(_on_button_gui_input.bind(button))
 				buttons.add_child(button)
 
 func _on_button_gui_input(event, button):
 	if event.is_action_pressed("ui_accept"):
 		accept_event()
-		next.emit(load("res://scenes/menus/item_command_menu.tscn"), button.get_meta("item_name"))
+		next.emit(load("res://scenes/menus/item_command_menu.tscn"), button.get_meta("draft_command"))

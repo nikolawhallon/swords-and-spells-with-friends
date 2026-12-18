@@ -360,6 +360,10 @@ func request_process_command(command):
 
 	for hero in heroes_for_peer:
 		if hero.device_id == command.device_id:
+			if command.assign:
+				command.assign = false
+				hero.square_assignment = command
+				return
 			match command.verb:
 				"DROP":
 					var object_group_name = command.object.to_pascal_case()

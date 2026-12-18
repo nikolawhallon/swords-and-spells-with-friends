@@ -1,6 +1,7 @@
 extends "res://scenes/menus/inner_ui.gd"
 
-func build(_extra):
+func build(extra):
+	var draft_command = extra
 	label.text = "COMMANDS"
 
 	var has_items = false
@@ -21,6 +22,7 @@ func build(_extra):
 	else:
 		items_button.set_meta("next_scene", load("res://scenes/menus/item_menu.tscn"))
 		items_button.gui_input.connect(_on_button_gui_input.bind(items_button))
+	items_button.set_meta("draft_command", draft_command)
 	buttons.add_child(items_button)
 
 	var spells_button = Button.new()
@@ -30,9 +32,11 @@ func build(_extra):
 	else:
 		spells_button.set_meta("next_scene", load("res://scenes/menus/spell_menu.tscn"))
 		spells_button.gui_input.connect(_on_button_gui_input.bind(spells_button))
+	draft_command.verb = "CAST"
+	spells_button.set_meta("draft_command", draft_command)
 	buttons.add_child(spells_button)
 
 func _on_button_gui_input(event, button):
 	if event.is_action_pressed("ui_accept"):
 		accept_event()
-		next.emit(button.get_meta("next_scene"), null)
+		next.emit(button.get_meta("next_scene"), button.get_meta("draft_command"))
