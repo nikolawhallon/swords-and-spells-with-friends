@@ -23,6 +23,7 @@ const DELIRIUM_TIME = 5.0 # wanders in circles or figure eights, friendly fire o
 var tremor_epicenter = null
 var delirium_radius = 16.0
 var delirium_angle = 0.0
+var delirium_clockwise = true
 var delirium_center = Vector2(0, 0)
 var flee_from = null
 
@@ -36,6 +37,11 @@ func start_transient(transient_name, seconds):
 
 	if transient_name == "DELIRIUM":
 		delirium_center = global_position + delirium_radius * Vector2(randf(), randf())
+		delirium_angle = 2 * PI * randf()
+		if randf() > 0.5:
+			delirium_clockwise = true
+		else:
+			delirium_clockwise = false
 
 func _on_transient_ended(transient_name):
 	if not multiplayer.is_server():
@@ -102,7 +108,10 @@ func _physics_process(delta):
 		velocity = speed * (global_position - flee_from).normalized()
 		move_and_slide()
 	elif transients.has("DELIRIUM"):
-		delirium_angle += 2.0 * delta
+		var angular_speed = speed / delirium_radius
+		if not delirium_clockwise:
+			angular_speed *= -1
+		delirium_angle += angular_speed * delta
 		var delirium_position = delirium_center + delirium_radius * Vector2(cos(delirium_angle), sin(delirium_angle))
 		velocity = speed * (delirium_position - global_position).normalized()
 		move_and_slide()
