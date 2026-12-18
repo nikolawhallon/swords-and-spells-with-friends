@@ -124,6 +124,9 @@ func _process(_delta: float) -> void:
 func _ready():
 	# run after the Heroes' _physics_process, so the camera votes counted are this frame's
 	process_physics_priority = 1
+	# overriding _input enables the SubViewportContainer's input forwarding, and it also forwards
+	# unhandled input by default, so every key/joypad event would reach the World twice
+	set_process_unhandled_input(false)
 
 func _physics_process(delta: float) -> void:
 	if not multiplayer.is_server():
