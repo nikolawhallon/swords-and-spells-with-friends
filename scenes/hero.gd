@@ -47,7 +47,7 @@ const KNOCKED_TIME = 0.5
 
 var lantern = null
 
-var square_assignment = null
+var hotkeys = {}
 
 func _input(event):
 	if multiplayer.get_unique_id() != peer_id:
@@ -59,17 +59,21 @@ func _input(event):
 
 	if event.device == device_id:
 		if event is InputEventJoypadButton and event.pressed:
-			if event.button_index == JOY_BUTTON_X:
-				if square_assignment != null:
-					arena.request_process_command.rpc_id(1, square_assignment)
+			if hotkeys.has(event.button_index):
+				arena.request_process_command.rpc_id(1, hotkeys[event.button_index])
+
+		if event is InputEventKey and event.is_pressed() and not event.is_echo():
+			if hotkeys.has(event.keycode):
+				arena.request_process_command.rpc_id(1, hotkeys[event.keycode])
 
 # this is not as nice as counting on area entered/exited, but with so few Lanterns
-# (really only one, but theoretically more), this is cheap, and with them popping in
-# and out of existance, unlike torches (until Tubelubes/Fourways at least), necessary
+# this is cheap, and with them popping in and out of existance, unlike torches
+# (until Tubelubes/Fourways at least), necessary - that said, an audit of area
+# entered/exited throughout the game would be worthwhile
 func in_lantern_light():
 	var arena = NodeUtils.get_first_ancestor_in_group_for_node(self, "Arena")
-	for lantern in NodeUtils.get_nodes_in_group_for_node(arena, "Lantern"):
-		if global_position.distance_to(lantern.global_position) < lantern.get_node("Area2D/CollisionShape2D").shape.radius:
+	for l in NodeUtils.get_nodes_in_group_for_node(arena, "Lantern"):
+		if global_position.distance_to(l.global_position) < l.get_node("Area2D/CollisionShape2D").shape.radius:
 			return true
 	return false
 

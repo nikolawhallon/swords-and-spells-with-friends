@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://b30d06uojgdqk"]
+
+[ext_resource type="PackedScene" uid="uid://dd0oksgjbnhnb" path="res://scenes/menus/inner_ui.tscn" id="1_0jeki"]
+[ext_resource type="Script" uid="uid://vbtem0d47xco" path="res://scenes/menus/assign_menu.gd" id="2_3c4q3"]
+
+[node name="AssignMenu" unique_id=1965905795 instance=ExtResource("1_0jeki")]
+script = ExtResource("2_3c4q3")

@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://dwild23x8f8e1"]
+
+[ext_resource type="Script" uid="uid://droqyor6br6cl" path="res://scenes/helpers/joypad.gd" id="1_lunil"]
+
+[node name="Joypad" type="Node" unique_id=640326487]
+script = ExtResource("1_lunil")

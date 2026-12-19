@@ -3,7 +3,6 @@ extends "res://scenes/menus/inner_ui.gd"
 func build(extra):
 	var draft_command = extra
 	label.text = "LOCATION"
-	var target = draft_command.target
 	var spell_name = draft_command.object
 
 	var spell = SpellDefinitions.spells.filter(func(s): return s.name == spell_name)[0]

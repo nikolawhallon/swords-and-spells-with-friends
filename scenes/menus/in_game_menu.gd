@@ -17,13 +17,10 @@ func build(_extra):
 
 	var assign_button = Button.new()
 	assign_button.text = "ASSIGN"
-	assign_button.set_meta("next_scene", load("res://scenes/menus/command_menu.tscn"))
-	var assign_draft = draft_command.duplicate()
-	assign_draft.assign = true
-	assign_button.set_meta("draft_command", assign_draft)
+	assign_button.set_meta("next_scene", load("res://scenes/menus/assign_menu.tscn"))
+	assign_button.set_meta("draft_command", draft_command.duplicate())
 	assign_button.gui_input.connect(_on_button_gui_input.bind(assign_button))
 	buttons.add_child(assign_button)
-
 
 func _on_button_gui_input(event, button):
 	if event.is_action_pressed("ui_accept"):
