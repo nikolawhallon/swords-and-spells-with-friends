@@ -32,6 +32,41 @@ var score = 0:
 		if is_node_ready():
 			$World/CanvasLayer/MarginContainer/VBoxContainer/ScoreLabel.text = "SCORE: %d" % score
 
+# TODO: handle late-comers
+# TODO: make a tile destroying animation
+@export var broken_tiles: Array[Vector2i] = []:
+	set(value):
+		broken_tiles = value
+		for cell in broken_tiles:
+			break_tile_at_cell(cell)
+
+func break_tile_at_cell(cell):
+	var pipe_tiles = [$World/Map.PIPE_LEFT, $World/Map.PIPE_RIGHT, $World/Map.PIPE_UP, $World/Map.PIPE_DOWN]
+	var cells_to_break = []
+	if $World/Map.map_data[cell.x][cell.y] == $World/Map.WALL:
+		cells_to_break.append(cell)
+		if $World/Map.map_data[cell.x - 1][cell.y] == $World/Map.PIPE_LEFT:
+			cells_to_break.append(Vector2i(cell.x - 1, cell.y))
+		if $World/Map.map_data[cell.x + 1][cell.y] == $World/Map.PIPE_RIGHT:
+			cells_to_break.append(Vector2i(cell.x + 1, cell.y))
+		if $World/Map.map_data[cell.x][cell.y - 1] == $World/Map.PIPE_UP:
+			cells_to_break.append(Vector2i(cell.x, cell.y - 1))
+		if $World/Map.map_data[cell.x][cell.y + 1] == $World/Map.PIPE_DOWN:
+			cells_to_break.append(Vector2i(cell.x, cell.y + 1))
+	elif pipe_tiles.has($World/Map.map_data[cell.x][cell.y]):
+		cells_to_break.append(cell)
+
+	for cell_to_break in cells_to_break:
+		$World/Map.map_data[cell_to_break.x][cell_to_break.y] = $World/Map.GROUND
+		$World/Map.decorate_all_possible_tiles()
+		if $World/Map.map_data[cell_to_break.x][cell_to_break.y] == $World/Map.GROUND:
+			$World/Map.set_cell(cell_to_break, $World/Map.TILE_SOURCE_ID, $World/Map.GROUND_ATLAS_COORDS)
+		elif $World/Map.map_data[cell_to_break.x][cell_to_break.y] == $World/Map.DECORATION:
+			$World/Map.set_cell(cell_to_break, $World/Map.TILE_SOURCE_ID, $World/Map.DECORATION_ATLAS_COORDS)
+		for pipe in NodeUtils.get_nodes_in_group_for_node(self, "Pipe"):
+			if pipe.global_position == $World/Map.map_to_local(cell_to_break):
+				pipe.queue_free()
+
 var stacked_menu = null
 
 func get_view_for_peer(peer_id):
@@ -86,6 +121,25 @@ func get_spawn_position_for_peer(peer_id):
 	# the area around the center is all walls - a hero is always standing on ground,
 	# so spawn on top of one of the heroes the center was based on
 	return heroes.pick_random().global_position
+
+func get_random_floor_position_near(pos):
+	return $World/Map.map_to_local(get_random_floor_tile_coords_near(pos))
+
+func get_random_floor_tile_coords_near(pos):
+	if not multiplayer.is_server():
+		return null
+
+	var center_tile_coords = $World/Map.local_to_map(pos)
+	while true:
+		var offset = Vector2i(randi_range(-2, 2), randi_range(-2, 2))
+		# TODO: add border guard?
+		# TODO: put in Map?
+		var candidate_tile_coords = center_tile_coords + offset
+		var tile = $World/Map.map_data[candidate_tile_coords.x][candidate_tile_coords.y]
+		if $World/Map.is_floor(tile):
+			return candidate_tile_coords
+
+	return null
 
 func _process(_delta: float) -> void:
 	if state == State.STARTING:
@@ -342,6 +396,7 @@ func request_spawn_hero(device_id):
 	hero.init(peer_id, device_id, available_classes.pick_random(), spawn_position)
 	hero.entered_door.connect(_on_hero_entered_door, CONNECT_DEFERRED)
 	hero.killed.connect(_on_hero_killed, CONNECT_DEFERRED)
+	hero.berserk_hit_tile.connect(_on_hero_berserk_hit_tile, CONNECT_DEFERRED)
 	$World/Replicated.add_child(hero, true)
 
 
@@ -430,6 +485,10 @@ func request_process_command(command):
 											dweller.start_transient("TREMOR", dweller.TREMOR_TIME)
 											# TODO: get the center of this particular view (maybe?)
 											dweller.tremor_epicenter = other.global_position
+						if command.object == "ENRAGE":
+							for other in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
+								if other.hero_class == command.target:
+									other.start_transient("BERSERK", hero.BERSERK_TIME)
 						if command.object == "HEAL":
 							for other in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
 								if other.hero_class == command.target:
@@ -452,6 +511,20 @@ func request_process_command(command):
 							for dweller in NodeUtils.get_nodes_in_group_for_node(self, "Dweller"):
 								dweller.die(Vector2.ZERO)
 							hero.die()
+						if command.object == "BLINK":
+							for target in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
+								if target.hero_class == command.target:
+									var location_position = null
+									# TODO: we could have a function to get the global_position of a location and use that universally
+									for location in ["CORDIAL", "ELIXIR", "POEM", "EPIC", "REQUIEM", "BLUEPRINT", "KEY", "DOOR", "TORCH"]:
+										if command.location == location:
+											for location_node in NodeUtils.get_nodes_in_group_for_node(self, location.to_pascal_case()):
+												if position_in_view(hero.peer_id, location_node.global_position, "IN_MY_VIEW"):
+													location_position = location_node.global_position
+									if location_position != null:
+										var blink_position = get_random_floor_position_near(location_position)
+										if blink_position != null:
+											target.global_position = blink_position
 						if command.object == "FREEZE":
 							for other in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
 								if other.hero_class == command.location:
@@ -631,6 +704,15 @@ func _on_hero_killed():
 
 	if get_living_heroes().is_empty():
 		emit_signal("all_heroes_killed")
+
+func _on_hero_berserk_hit_tile(coords):
+	if not multiplayer.is_server():
+		return
+
+	# in-place mutation doesn't trigger synchronization, so we duplicate and explicitly set
+	var broken_tiles_copy = broken_tiles.duplicate()
+	broken_tiles_copy.append(coords)
+	broken_tiles = broken_tiles_copy
 
 func get_random_position_in_map() -> Vector2:
 	var map_size = $World/Map.get_map_size()

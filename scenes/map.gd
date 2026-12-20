@@ -114,9 +114,17 @@ func init(random_seed, level):
 					"v": map_data[x][y] = PIPE_DOWN
 
 	# decoration pass
-	for x in range(border, mapw - border):
-		for y in range(border, maph - border):
-			if x % 8 == 0 and y % 8 == 0:
+	decorate_all_possible_tiles()
+
+	for i in level.random.pipes:
+		place_pipe()
+
+	apply_to_tilemap()
+
+func decorate_all_possible_tiles():
+	for x in range(0, mapw):
+		for y in range(0, maph):
+			if (x + 1) % 8 == 0 and (y + 1) % 8 == 0:
 				var points := [
 					Vector2i(x, y),
 					Vector2i(x + 1, y),
@@ -125,7 +133,7 @@ func init(random_seed, level):
 				]
 				for p in points:
 					decorate(p)
-			if (x + 4) % 8 == 0 and (y + 4) % 8 == 0:
+			if (x + 5) % 8 == 0 and (y + 5) % 8 == 0:
 				var points := [
 					Vector2i(x - 1, y - 1), Vector2i(x - 1, y),
 					Vector2i(x - 1, y + 1), Vector2i(x - 1, y + 2),
@@ -137,13 +145,8 @@ func init(random_seed, level):
 				for p in points:
 					decorate(p)
 
-	for i in level.random.pipes:
-		place_pipe()
-
-	apply_to_tilemap()
-
 func decorate(p):
-	if p.x >= border and p.y >= border and p.x < mapw - border and p.y < maph - border and map_data[p.x][p.y] == GROUND:
+	if p.x >= 0 and p.y >= 0 and p.x < mapw and p.y < maph and map_data[p.x][p.y] == GROUND:
 		map_data[p.x][p.y] = DECORATION
 
 func keep_largest_region():

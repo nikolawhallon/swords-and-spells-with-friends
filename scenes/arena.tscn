@@ -3,6 +3,12 @@
 [ext_resource type="Script" uid="uid://dn0a8nh72gupb" path="res://scenes/arena.gd" id="1_e05a3"]
 [ext_resource type="PackedScene" uid="uid://jt7vpdmpbw48" path="res://scenes/map.tscn" id="2_wl4x5"]
 [ext_resource type="LabelSettings" uid="uid://bw7f23l3xceoc" path="res://resources/label_8.tres" id="3_olpmc"]
+[ext_resource type="PackedScene" uid="uid://crfcwsne50c0c" path="res://scenes/helpers/match_visibility.tscn" id="4_xdvfk"]
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_7ft05"]
+properties/0/path = NodePath(".:broken_walls")
+properties/0/spawn = true
+properties/0/replication_mode = 1
 
 [node name="Arena" type="SubViewportContainer" unique_id=1945760612 groups=["Arena"]]
 anchors_preset = 15
@@ -62,6 +68,11 @@ layout_mode = 2
 size_flags_vertical = 0
 text = "SCORE: 0"
 label_settings = ExtResource("3_olpmc")
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=1053836581]
+replication_config = SubResource("SceneReplicationConfig_7ft05")
+
+[node name="MatchVisibility" parent="." unique_id=459758655 instance=ExtResource("4_xdvfk")]
 
 [connection signal="timeout" from="World/GosohTimer" to="." method="_on_gosoh_timer_timeout"]
 [connection signal="timeout" from="World/SkeleTimer" to="." method="_on_skele_timer_timeout"]

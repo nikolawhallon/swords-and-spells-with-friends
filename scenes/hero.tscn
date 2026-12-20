@@ -206,7 +206,7 @@ shape = SubResource("RectangleShape2D_14u3r")
 
 [node name="Hitbox" type="Area2D" parent="." unique_id=1740140947]
 collision_layer = 4
-collision_mask = 4
+collision_mask = 5
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=217226550]
 shape = SubResource("RectangleShape2D_9jnln")
@@ -227,3 +227,4 @@ wait_time = 0.1
 one_shot = true
 
 [connection signal="area_entered" from="Hitbox" to="." method="_on_hitbox_area_entered"]
+[connection signal="body_shape_entered" from="Hitbox" to="." method="_on_hitbox_body_shape_entered"]

@@ -2,6 +2,7 @@ extends CharacterBody2D
 
 signal entered_door
 signal killed
+signal berserk_hit_tile
 
 const SPEED = 50.0
 
@@ -44,6 +45,7 @@ const POISE_TIME = 10
 const LANTERN_TIME = 10
 const EXHAUSTION_TIME = 5
 const KNOCKED_TIME = 0.5
+const BERSERK_TIME = 300
 
 var lantern = null
 
@@ -89,6 +91,10 @@ func start_transient(transient_name, seconds):
 			var arena = NodeUtils.get_first_ancestor_in_group_for_node(self, "Arena")
 			arena.get_node("World/Replicated").add_child(lantern, true)
 
+	if transient_name == "BERSERK":
+		collision_layer = 0
+		collision_mask = 0
+
 func _on_transient_ended(transient_name):
 	if not multiplayer.is_server():
 		return
@@ -98,6 +104,10 @@ func _on_transient_ended(transient_name):
 		if is_instance_valid(lantern):
 			lantern.queue_free()
 			lantern = null
+	if transient_name == "BERSERK":
+		set_collision_layer_value(2, true)
+		set_collision_mask_value(1, true)
+		start_transient("EXHAUSTION", EXHAUSTION_TIME)
 
 func init(initial_peer_id, initial_device_id, initial_class, initial_global_position):
 	peer_id = initial_peer_id
@@ -145,6 +155,8 @@ func _ready():
 	if not multiplayer.is_server():
 		return
 
+	start_transient("BERSERK", BERSERK_TIME)
+
 	sheath()
 
 func _physics_process(delta: float) -> void:
@@ -176,10 +188,19 @@ func _physics_process(delta: float) -> void:
 	else:
 		$AnimatedSprite2D.rotation = 0
 
+	if transients.has("BERSERK"):
+		scale = 2.0 * Vector2.ONE
+	else:
+		scale = Vector2.ONE
+
+	# apply material according to transients
 	if transients.has("KNOCKED"):
 		$AnimatedSprite2D.material = load("res://resources/white_flash_material.tres")
 	elif transients.has("EXHAUSTION"):
 		$AnimatedSprite2D.material = load("res://resources/fade_flash_material.tres")
+	elif transients.has("BERSERK"):
+		# TODO: come up with a different material/shader for BERSERK
+		$AnimatedSprite2D.material = load("res://resources/white_flash_material.tres")
 	elif transients.has("ROLLING"):
 		$AnimatedSprite2D.material = load("res://resources/white_flash_material.tres")
 	else:
@@ -256,6 +277,9 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity = direction * SPEED
 
+	if transients.has("BERSERK"):
+		velocity *= 1.5
+
 	var was = position
 	move_and_slide()
 
@@ -281,7 +305,7 @@ func _physics_process(delta: float) -> void:
 	for slot in item_slots:
 		var item = get_node_or_null(slot.item_path)
 		if item != null:
-			item.position = position + slot.offset
+			item.position = position + scale * slot.offset
 
 func get_points_for_polygon(vertices):
 	var points = []
@@ -428,9 +452,9 @@ func sheath():
 func unsheath(angle):
 	assert(multiplayer.is_server())
 	$Sword.rotation = angle
-	$Sword.global_position = global_position + 8 * Vector2(cos(angle), sin(angle))
+	$Sword.global_position = global_position + 8 * Vector2(cos(angle), sin(angle)) * scale
 	$WindCut.rotation = angle
-	$WindCut.global_position = global_position + 12 * Vector2(cos(angle), sin(angle))
+	$WindCut.global_position = global_position + 12 * Vector2(cos(angle), sin(angle)) * scale
 	$WindCut.unsheath()
 
 func _on_hitbox_area_entered(area: Area2D) -> void:
@@ -454,6 +478,13 @@ func _on_hitbox_area_entered(area: Area2D) -> void:
 
 	var is_dweller = area.get_parent().is_in_group("Dweller")
 	if is_dweller and health > 0:
+		var dweller = area.get_parent()
+		var collision_direction = (dweller.global_position - global_position).normalized()
+
+		if transients.has("BERSERK"):
+			dweller.die(collision_direction)
+			return
+
 		if transients.has("KNOCKED"):
 			return
 		if transients.has("ROLLING"):
@@ -464,8 +495,6 @@ func _on_hitbox_area_entered(area: Area2D) -> void:
 		health -= 1
 		start_transient("KNOCKED", KNOCKED_TIME)
 		
-		var dweller = area.get_parent()
-		var collision_direction = (dweller.global_position - global_position).normalized()
 		move_and_collide(-4.0 * collision_direction)
 		dweller.move_and_collide(4.0 * collision_direction)
 		dweller.target = null
@@ -474,6 +503,9 @@ func _on_hitbox_area_entered(area: Area2D) -> void:
 			die()
 
 func die():
+	if not multiplayer.is_server():
+		return
+
 	health = 0
 	for transient_name in transients.keys():
 		_on_transient_ended(transient_name)
@@ -486,3 +518,17 @@ func die():
 			other_dweller.target = null
 
 	emit_signal("killed")
+
+func _on_hitbox_body_shape_entered(body_rid: RID, body: Node2D, _body_shape_index: int, _local_shape_index: int) -> void:
+	if not multiplayer.is_server():
+		return
+
+	if not transients.has("BERSERK"):
+		return
+
+	if not body is TileMapLayer:
+		return
+
+	var coords = body.get_coords_for_body_rid(body_rid)
+	
+	emit_signal("berserk_hit_tile", coords)
