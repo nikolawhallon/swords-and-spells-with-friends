@@ -26,6 +26,7 @@ var camera_vote = Vector2.ZERO
 		health = value
 		if is_node_ready():
 			queue_redraw()
+@export var health_doubled = false
 
 @export var max_mana = 3
 @export var mana = 3:
@@ -33,6 +34,7 @@ var camera_vote = Vector2.ZERO
 		mana = value
 		if is_node_ready():
 			queue_redraw()
+@export var mana_doubled = false
 
 var num_torches_in = 0
 
@@ -357,18 +359,44 @@ func _draw():
 		var phase = -int(transients["POISE"] * steps_per_second)
 		draw_marching_dashes_along_points(get_points_for_square_around_hero_further(), 2, 2, phase, Color("#FF77A8"))
 
-	var health_offset = int((max_health * 2.0 + max_health - 1.0) / 2.0)
-	for i in max_health:
-		var color = Color("#00E436") if i < health else Color("#5F574F")
+	var health_pips = max_health
+	if health_doubled:
+		health_pips = health_pips / 2
+		
+	var mana_pips = max_mana
+	if mana_doubled:
+		mana_pips = max_mana / 2
+
+	var health_offset = int((health_pips * 2.0 + health_pips - 1.0) / 2.0)
+
+	for i in health_pips:
+		var color = Color("#5F574F")
+		if health_doubled:
+			if i + 1 == (health + 1) / 2:
+				color = Color("#008751")
+			if i < health / 2:
+				color = Color("#00E436")
+		else:
+			if i < health:
+				color = Color("#00E436")
+
 		draw_rect(Rect2(-health_offset + i * 3, -8, 2, 2), color)
 
-	var mana_offset = int((max_mana * 2.0 + max_mana - 1.0) / 2.0)
-	for i in max_mana:
-		var color = Color("#29ADFF")
+	var mana_offset = int((mana_pips * 2.0 + mana_pips - 1.0) / 2.0)
+	for i in mana_pips:
+		var color = Color("#5F574F")
+		if mana_doubled:
+			if i + 1 == (mana + 1) / 2:
+				color = Color("#065ab5")
+			if i < mana / 2:
+				color = Color("#29ADFF")
+		else:
+			if i < mana:
+				color = Color("#29ADFF")
+		
 		if mana == 0:
 			color = Color("#83769C")
-		elif i >= mana:
-			color = Color("#5F574F")
+
 		draw_rect(Rect2(-mana_offset + i * 3, 6, 2, 2), color)
 
 func calculate_new_direction():
@@ -473,6 +501,34 @@ func unsheath(angle):
 	$WindCut.rotation = angle
 	$WindCut.global_position = global_position + 12 * Vector2(cos(angle), sin(angle)) * scale
 	$WindCut.unsheath()
+
+func double_health():
+	if health_doubled:
+		return
+	max_health *= 2
+	health *= 2
+	health_doubled = true
+
+func double_mana():
+	if mana_doubled:
+		return
+	max_mana *= 2
+	mana *= 2
+	mana_doubled = true
+
+func halve_health():
+	if not health_doubled:
+		return
+	max_health /= 2
+	health /= 2
+	health_doubled = false
+
+func halve_mana():
+	if not mana_doubled:
+		return
+	max_mana /= 2
+	mana /= 2
+	mana_doubled = true
 
 func _on_hitbox_area_entered(area: Area2D) -> void:
 	if not multiplayer.is_server():

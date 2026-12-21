@@ -29,6 +29,9 @@ func _on_glom_timer_timeout() -> void:
 		return
 
 	for hero in living_heroes:
+		if hero.transients.has("VANISH"):
+			continue
+
 		if self.global_position.distance_to(hero.global_position) < 64:
 			var glom = load("res://scenes/glom.tscn").instantiate()
 			glom.init(global_position + offset)

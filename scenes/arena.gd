@@ -362,6 +362,8 @@ func announce_start_game(random_seed, level, _peers, initial_broken_tiles: Array
 
 	var heroes = NodeUtils.get_nodes_in_group_for_node(self, "Hero")
 	for hero in heroes:
+		hero.halve_health()
+		hero.halve_mana()
 		hero.health = hero.max_health
 
 	# the first Hero lands anywhere, then every View moves onto it, so everyone else spawns around it
@@ -658,6 +660,26 @@ func request_process_command(command):
 								if other.peer_id == command.peer_id and other.device_id == command.device_id:
 									continue
 								other.mana = other.max_mana
+						if command.object == "AMPLIFY":
+							for other in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
+								if other.hero_class == command.location:
+									if command.target == "HEALTH":
+										if other.health_doubled != true:
+											other.double_health()
+											hero.start_transient("EXHAUSTION", hero.EXHAUSTION_TIME)
+									if command.target == "MANA":
+										if other.mana_doubled != true:
+											other.double_mana()
+											hero.start_transient("EXHAUSTION", hero.EXHAUSTION_TIME)
+						if command.object == "EUPHORIA":
+							# even though the Hero dies, we do this in case they get resurrected
+							hero.double_health()
+							hero.double_mana()
+							for other in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
+								other.double_health()
+								other.double_mana()
+								# TODO: there is no concept of regen yet
+							hero.die()
 
 func get_spell_target_candidates(peer_id, spell, check_conditions):
 	if spell.targets.is_empty():
@@ -897,3 +919,16 @@ func announce_update_score(new_score: int) -> void:
 @rpc("authority", "reliable")
 func announce_update_level(new_campaign_level_number: int) -> void:
 	campaign_level_number = new_campaign_level_number
+
+'''
+Spells to finish for parity:
+Scout
+Trickshot
+Rebirth
+
+for Scout, I will need to know the following:
+
+var texture = animated_sprite.sprite_frames.get_frame_texture(animated_sprite.animation, animated_sprite.frame)
+
+draw_texture(texture, position)
+'''

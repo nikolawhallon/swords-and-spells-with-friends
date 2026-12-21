@@ -10,6 +10,9 @@ func _on_blofire_timer_timeout() -> void:
 		return
 
 	for hero in living_heroes:
+		if hero.transients.has("VANISH"):
+			continue
+
 		if self.global_position.distance_to(hero.global_position) < 64:
 			var dweller = load("res://scenes/blofire.tscn").instantiate()
 			dweller.init(global_position)

@@ -79,18 +79,28 @@ We need a "rejuvenation" effect - I think it should be done as a transient.
 
 We need a "respawn" effect. This effect should also occur on level restarts.
 
-## Vanish (not implemented yet)
+# Potential Future Spells
 
-Vanish makes enemies not target the Rogue, and also make the Rogue invincible, for a short
-amount of time. This feels lazy and off. Maybe we keep the un-targetability and invincibility
-but we cancel Vanish as soon as an item is held or the sword is used. This would help with
-the stealth-nature of the spell, but Vanishing to search for the key, then using Steal to grab
-it, and then having the Wizard Zoom the Rogue to the door could be too powerful. Maybe
-we keep un-targetability, give Vanish a long time, still undo it with sword or items, but
-remove invincibility? Then the challenge is in getting to the key via your dexterity.
-That might be too stressful, given how chaotic the field can get - and the more I think
-about it, the more I feel the Vanish-Steal-Zoom combo is perfectly reasonable.
+## Paladin
 
-## Amplify and Euphoria
+* Consecrate
+* Miracle
 
-Require double stat implementation first.
+## Ranger
+
+* Flare
+* Beacon
+
+## Rogue
+
+* Lockpick
+
+## Wizard
+
+* Swap
+* Duplicate
+* Transform
+
+## Dancer
+
+* Mesmerize
