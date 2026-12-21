@@ -70,6 +70,6 @@ void fragment() {
 	vec4 c = texture(TEXTURE, UV);
 	if (sin(30.0 * PI * TIME) > 0.0) {
 		vec3 new_rgb = swap(c.rgb);
-		COLOR = vec4(new_rgb.x, new_rgb.y, new_rgb.z, 1.0);
+		COLOR = vec4(new_rgb.x, new_rgb.y, new_rgb.z, c.a);
 	}
 }

@@ -45,7 +45,7 @@ const POISE_TIME = 10
 const LANTERN_TIME = 10
 const EXHAUSTION_TIME = 5
 const KNOCKED_TIME = 0.5
-const BERSERK_TIME = 300
+const BERSERK_TIME = 10
 
 var lantern = null
 
@@ -155,8 +155,6 @@ func _ready():
 	if not multiplayer.is_server():
 		return
 
-	start_transient("BERSERK", BERSERK_TIME)
-
 	sheath()
 
 func _physics_process(delta: float) -> void:
@@ -199,8 +197,7 @@ func _physics_process(delta: float) -> void:
 	elif transients.has("EXHAUSTION"):
 		$AnimatedSprite2D.material = load("res://resources/fade_flash_material.tres")
 	elif transients.has("BERSERK"):
-		# TODO: come up with a different material/shader for BERSERK
-		$AnimatedSprite2D.material = load("res://resources/white_flash_material.tres")
+		$AnimatedSprite2D.material = load("res://resources/berserk_material.tres")
 	elif transients.has("ROLLING"):
 		$AnimatedSprite2D.material = load("res://resources/white_flash_material.tres")
 	else:

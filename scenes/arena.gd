@@ -399,7 +399,6 @@ func request_spawn_hero(device_id):
 	hero.berserk_hit_tile.connect(_on_hero_berserk_hit_tile, CONNECT_DEFERRED)
 	$World/Replicated.add_child(hero, true)
 
-
 @rpc("any_peer", "call_local", "reliable")
 func request_process_command(command):
 	if not multiplayer.is_server():
@@ -512,19 +511,18 @@ func request_process_command(command):
 								dweller.die(Vector2.ZERO)
 							hero.die()
 						if command.object == "BLINK":
-							for target in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
-								if target.hero_class == command.target:
-									var location_position = null
-									# TODO: we could have a function to get the global_position of a location and use that universally
-									for location in ["CORDIAL", "ELIXIR", "POEM", "EPIC", "REQUIEM", "BLUEPRINT", "KEY", "DOOR", "TORCH"]:
-										if command.location == location:
-											for location_node in NodeUtils.get_nodes_in_group_for_node(self, location.to_pascal_case()):
-												if position_in_view(hero.peer_id, location_node.global_position, "IN_MY_VIEW"):
-													location_position = location_node.global_position
-									if location_position != null:
-										var blink_position = get_random_floor_position_near(location_position)
+							# TODO: handle West, East, North, South
+							var target = get_nodes_for_candidate_name(command.target)
+							if target.size() != 1:
+								return
+							target = target[0]
+							var locations = get_nodes_for_candidate_name(command.location)
+							for location in locations:
+								if position_in_view(hero.peer_id, location.global_position, "IN_MY_VIEW"):
+										var blink_position = get_random_floor_position_near(location.global_position)
 										if blink_position != null:
 											target.global_position = blink_position
+											return
 						if command.object == "FREEZE":
 							for other in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
 								if other.hero_class == command.location:
@@ -586,6 +584,7 @@ func get_nodes_for_candidate_name(candidate_name):
 	# DOOR, TORCH
 	# GOSOH, SKELE, BLOFIRE, GLOM
 	return NodeUtils.get_nodes_in_group_for_node(self, candidate_name.capitalize())
+	# NOTE: West, East, North, and South will return null
 
 func node_meets_conditions(peer_id, node, conditions):
 	for condition in conditions:
