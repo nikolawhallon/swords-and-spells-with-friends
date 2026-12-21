@@ -358,7 +358,7 @@ func mark_match_ready_for_peer(peer_id, match_id):
 	# a late joiner - the match is already running, so just start it for them
 	if matches[match_id]["state"] == "playing":
 		if peer_id != 1 and multiplayer.get_peers().has(peer_id):
-			arena.announce_start_game.rpc_id(peer_id, random_seed, level, peers)
+			arena.announce_start_game.rpc_id(peer_id, random_seed, level, peers, arena.broken_tiles)
 			arena.announce_update_score.rpc_id(peer_id, arena.score)
 			arena.announce_update_level.rpc_id(peer_id, arena.campaign_level_number)
 		return

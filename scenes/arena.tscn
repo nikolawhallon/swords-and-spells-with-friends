@@ -8,7 +8,7 @@
 [sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_7ft05"]
 properties/0/path = NodePath(".:broken_tiles")
 properties/0/spawn = true
-properties/0/replication_mode = 1
+properties/0/replication_mode = 2
 
 [node name="Arena" type="SubViewportContainer" unique_id=1945760612 groups=["Arena"]]
 anchors_preset = 15

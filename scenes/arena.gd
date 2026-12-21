@@ -32,7 +32,6 @@ var score = 0:
 		if is_node_ready():
 			$World/CanvasLayer/MarginContainer/VBoxContainer/ScoreLabel.text = "SCORE: %d" % score
 
-# TODO: handle late-comers
 # TODO: make a tile destroying animation
 @export var broken_tiles: Array[Vector2i] = []:
 	set(value):
@@ -41,8 +40,13 @@ var score = 0:
 			break_tile_at_cell(cell)
 
 func break_tile_at_cell(cell):
+	# this can occur if there is a late joiner
+	if $World/Map.map_data.is_empty():
+		return
+
 	if cell.x < 1 or cell.x >= $World/Map.mapw - 1 or cell.y < 1 or cell.y >= $World/Map.maph - 1:
 		return
+
 	var pipe_tiles = [$World/Map.PIPE_LEFT, $World/Map.PIPE_RIGHT, $World/Map.PIPE_UP, $World/Map.PIPE_DOWN]
 	var cells_to_break = []
 	if $World/Map.map_data[cell.x][cell.y] == $World/Map.WALL:
@@ -291,16 +295,16 @@ func _on_stacked_menu_action(command):
 
 # why is _peers never used?
 @rpc("authority", "reliable")
-func announce_start_game(random_seed, level, _peers):
+func announce_start_game(random_seed, level, _peers, initial_broken_tiles = []):
 	state = State.STARTING
 	$World/Map.init(random_seed, level)
+	broken_tiles = initial_broken_tiles
 
 	if not multiplayer.is_server():
 		return
 
 	# a new level - clear out the all objects from the last level except the Heroes
 	# and what the Heroes may be carrying
-	broken_tiles = []
 	for group in ["Key", "Door", "Dweller", "DwellerSpawner", "Torch"]:
 		for node in NodeUtils.get_nodes_in_group_for_node(self, group):
 			node.queue_free()
@@ -541,7 +545,7 @@ func request_process_command(command):
 						if command.object == "VOLLEY":
 							hero.start_transient("EXHAUSTION", hero.EXHAUSTION_TIME)
 							for other in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
-								if other.hero_class == command.target:
+								if other.hero_class == command.location:
 									for dweller in NodeUtils.get_nodes_in_group_for_node(self, "Dweller"):
 										if position_in_view(other.peer_id, dweller.global_position, "IN_ALLY_VIEW"):
 											var arrow = load("res://scenes/arrow.tscn").instantiate()
