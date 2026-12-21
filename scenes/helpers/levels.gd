@@ -81,8 +81,8 @@ var campaign_levels = [
 		"random": {
 			"walls": true,
 			"torches": 12,
-			"cursed_torches": 24,
-			"pipes": 24
+			"cursed_torches": 0,
+			"pipes": 0
 		}
 	},
 	{
