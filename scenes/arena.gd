@@ -295,7 +295,7 @@ func _on_stacked_menu_action(command):
 
 # why is _peers never used?
 @rpc("authority", "reliable")
-func announce_start_game(random_seed, level, _peers, initial_broken_tiles):
+func announce_start_game(random_seed, level, _peers, initial_broken_tiles: Array[Vector2i]):
 	state = State.STARTING
 	$World/Map.init(random_seed, level)
 	broken_tiles = initial_broken_tiles
@@ -571,15 +571,21 @@ func request_process_command(command):
 									if carrier != null:
 										if carrier.is_in_group("Dweller"):
 											if position_in_view(peer_id, carrier.global_position, "IN_MY_VIEW"):
-												for carrier_slot in carrier.item_slots:
-													if carrier_slot.item_path == item.get_path():
-														for hero_slot in hero.item_slots:
-															if hero_slot.item_path.is_empty():
-																hero_slot.item_path = item.get_path()
-																carrier_slot.item_path = NodePath()
-																return
+												for hero_slot in hero.item_slots:
+													if hero_slot.item_path.is_empty():
+														hero_slot.item_path = item.get_path()
+														item.remove_carrier()
+														return
+						if command.object == "ASSASSINATE":
+							for enemy in NodeUtils.get_nodes_in_group_for_node(self, command.target.to_pascal_case()):
+								if position_in_view(peer_id, enemy.global_position, "IN_MY_VIEW"):
+									enemy.die(Vector2.ZERO)
+									hero.start_transient("EXHAUSTION", hero.EXHAUSTION_TIME)
+									return
 						if command.object == "HEIST":
 							var locations = get_nodes_for_candidate_name(command.location)
+							# TODO: if the "location" was, like, a Torch, then there could be several
+							# Torches that are viable - the best may be to pick a random one 
 							for location in locations:
 								for item in NodeUtils.get_nodes_in_group_for_node(self, "Item"):
 									var heist_position = get_random_floor_position_near(location.global_position)
@@ -588,16 +594,13 @@ func request_process_command(command):
 										continue
 									var carrier = item.get_carrier()
 									if carrier == null:
+										item.remove_carrier()
 										item.global_position = heist_position
+										continue
 									if not carrier.is_in_group("Hero"):
 										item.global_position = heist_position
+								return
 							hero.die()
-						if command.object == "ASSASSINATE":
-							for enemy in NodeUtils.get_nodes_in_group_for_node(self, command.target.to_pascal_case()):
-								if position_in_view(peer_id, enemy.global_position, "IN_MY_VIEW"):
-									enemy.die(Vector2.ZERO)
-									hero.start_transient("EXHAUSTION", hero.EXHAUSTION_TIME)
-									return
 						if command.object == "BLINK":
 							# TODO: handle West, East, North, South
 							var target = get_nodes_for_candidate_name(command.target)
@@ -605,12 +608,24 @@ func request_process_command(command):
 								return
 							target = target[0]
 							var locations = get_nodes_for_candidate_name(command.location)
+							# TODO: maybe pick a random location
 							for location in locations:
-								if position_in_view(hero.peer_id, location.global_position, "IN_MY_VIEW"):
-										var blink_position = get_random_floor_position_near(location.global_position)
-										if blink_position != null:
-											target.global_position = blink_position
-											return
+								var blink_position = get_random_floor_position_near(location.global_position)
+								if blink_position != null:
+									target.global_position = blink_position
+									return
+						if command.object == "ZOOM":
+							hero.start_transient("EXHAUSTION", hero.EXHAUSTION_TIME)
+							var targets = get_nodes_for_candidate_name(command.target)
+							if targets.is_empty():
+								return
+							var locations = get_nodes_for_candidate_name(command.location)
+							for location in locations:
+								for target in targets:
+									var zoom_position = get_random_floor_position_near(location.global_position)
+									if zoom_position != null:
+										target.global_position = zoom_position
+										# TODO: what if one of these fails?
 						if command.object == "FREEZE":
 							for other in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
 								if other.hero_class == command.location:
