@@ -53,13 +53,6 @@ design elsewhere.
 
 ## Lantern
 
-Right now Dwellers who touch a Lantern flee from it, as they do from Torches.
-However, since Lanterns move with Heroes, this gives Heroes the ability to
-effectively "push" Dwellers - even frozen or shaking or delirius Dwellers.
-This could get solved if I make it such that Dwellers die when they touch
-Lantern light - however, I feel like that suggests that Dwellers should flee
-from Lantern light well before they are touched by it.
-
 This spell has an issue since elsewhere in the code - if a Dweller is
 in Lantern light when the Lantern spawns, the `area_entered` signal doesn't
 fire, so they just get stuck with ill-defined behavior.

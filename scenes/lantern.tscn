@@ -18,6 +18,9 @@ shader_parameter/pal1 = Color(1, 0.925, 0.153, 1)
 [sub_resource type="CircleShape2D" id="CircleShape2D_gybtl"]
 radius = 32.0
 
+[sub_resource type="CircleShape2D" id="CircleShape2D_jdg25"]
+radius = 64.0
+
 [node name="Lantern" type="Node2D" unique_id=1388485661 groups=["Lantern"]]
 script = ExtResource("1_jdg25")
 
@@ -40,11 +43,19 @@ offset_top = -40.0
 offset_right = 40.0
 offset_bottom = 40.0
 
-[node name="Area2D" type="Area2D" parent="." unique_id=414965146]
+[node name="Light" type="Area2D" parent="." unique_id=414965146]
 collision_layer = 4
 collision_mask = 4
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=390672733]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Light" unique_id=390672733]
 shape = SubResource("CircleShape2D_gybtl")
 
-[connection signal="area_entered" from="Area2D" to="." method="_on_area_2d_area_entered"]
+[node name="FleeZone" type="Area2D" parent="." unique_id=1731115141]
+collision_layer = 4
+collision_mask = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FleeZone" unique_id=109857738]
+shape = SubResource("CircleShape2D_jdg25")
+
+[connection signal="area_entered" from="Light" to="." method="_on_area_2d_area_entered"]
+[connection signal="area_entered" from="FleeZone" to="." method="_on_flee_zone_area_entered"]

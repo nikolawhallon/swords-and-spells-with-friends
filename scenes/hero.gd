@@ -45,6 +45,7 @@ const TAUNT_TIME = 10
 const SHIELD_TIME = 10
 const POISE_TIME = 10
 const LANTERN_TIME = 10
+const LANTERN_SHRINK_TIME = 2
 const EXHAUSTION_TIME = 5
 const KNOCKED_TIME = 0.5
 const BERSERK_TIME = 10
@@ -78,7 +79,7 @@ func _input(event):
 func in_lantern_light():
 	var arena = NodeUtils.get_first_ancestor_in_group_for_node(self, "Arena")
 	for l in NodeUtils.get_nodes_in_group_for_node(arena, "Lantern"):
-		if global_position.distance_to(l.global_position) < l.get_node("Area2D/CollisionShape2D").shape.radius:
+		if global_position.distance_to(l.global_position) < l.get_node("Light/CollisionShape2D").shape.radius:
 			return true
 	return false
 
@@ -112,6 +113,8 @@ func _on_transient_ended(transient_name):
 	if transient_name == "ROLLING":
 		$RollCooldownTimer.start()
 	if transient_name == "LANTERN":
+		start_transient("LANTERN_SHRINK", LANTERN_SHRINK_TIME)
+	if transient_name == "LANTERN_SHRINK":
 		if is_instance_valid(lantern):
 			lantern.queue_free()
 			lantern = null
@@ -176,6 +179,10 @@ func _physics_process(delta: float) -> void:
 		return
 
 	$AnimatedSprite2D.play(hero_class.to_lower())
+
+	if transients.has("LANTERN_SHRINK"):
+		if is_instance_valid(lantern):
+			lantern.scale = Vector2.ONE * transients["LANTERN_SHRINK"] / LANTERN_SHRINK_TIME
 
 	if transients.has("TAUNT"):
 		queue_redraw()
@@ -528,7 +535,7 @@ func halve_mana():
 		return
 	max_mana /= 2
 	mana /= 2
-	mana_doubled = true
+	mana_doubled = false
 
 func _on_hitbox_area_entered(area: Area2D) -> void:
 	if not multiplayer.is_server():
