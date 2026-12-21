@@ -65,9 +65,11 @@ func break_tile_at_cell(cell):
 			$World/Map.set_cell(cell_to_break, $World/Map.TILE_SOURCE_ID, $World/Map.GROUND_ATLAS_COORDS)
 		elif $World/Map.map_data[cell_to_break.x][cell_to_break.y] == $World/Map.DECORATION:
 			$World/Map.set_cell(cell_to_break, $World/Map.TILE_SOURCE_ID, $World/Map.DECORATION_ATLAS_COORDS)
-		for pipe in NodeUtils.get_nodes_in_group_for_node(self, "Pipe"):
-			if pipe.global_position == $World/Map.map_to_local(cell_to_break):
-				pipe.queue_free()
+
+		if multiplayer.is_server():
+			for pipe in NodeUtils.get_nodes_in_group_for_node(self, "Pipe"):
+				if pipe.global_position == $World/Map.map_to_local(cell_to_break):
+					pipe.queue_free()
 
 var stacked_menu = null
 
@@ -297,9 +299,17 @@ func announce_start_game(random_seed, level, _peers):
 		return
 
 	# a new level - clear out the all objects from the last level except the Heroes
+	# and what the Heroes may be carrying
+	broken_tiles = []
 	for group in ["Key", "Door", "Dweller", "DwellerSpawner", "Torch"]:
 		for node in NodeUtils.get_nodes_in_group_for_node(self, group):
 			node.queue_free()
+	for item in NodeUtils.get_nodes_in_group_for_node(self, "Item"):
+		var carrier = item.get_carrier()
+		if is_instance_valid(carrier):
+			if carrier.is_in_group("Hero"):
+				continue
+		item.queue_free()
 
 	var key = load("res://scenes/key.tscn").instantiate()
 	key.global_position = $World/Map.get_random_floor_position()
@@ -528,6 +538,15 @@ func request_process_command(command):
 									$World/Replicated.add_child(arrow, true)
 									return
 						# can't really implement Trickshot until we have Risers and Bosses
+						if command.object == "VOLLEY":
+							hero.start_transient("EXHAUSTION", hero.EXHAUSTION_TIME)
+							for other in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
+								if other.hero_class == command.target:
+									for dweller in NodeUtils.get_nodes_in_group_for_node(self, "Dweller"):
+										if position_in_view(other.peer_id, dweller.global_position, "IN_ALLY_VIEW"):
+											var arrow = load("res://scenes/arrow.tscn").instantiate()
+											arrow.init(hero.global_position, dweller)
+											$World/Replicated.add_child(arrow, true)
 						if command.object == "SAGITTARIUS":
 							for dweller in NodeUtils.get_nodes_in_group_for_node(self, "Dweller"):
 								var arrow = load("res://scenes/arrow.tscn").instantiate()

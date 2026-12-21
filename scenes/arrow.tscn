@@ -1,9 +1,18 @@
 [gd_scene format=3 uid="uid://b34hfabmq4p4j"]
 
 [ext_resource type="Script" uid="uid://bf3v71afglbps" path="res://scenes/arrow.gd" id="1_umosx"]
+[ext_resource type="PackedScene" uid="uid://crfcwsne50c0c" path="res://scenes/helpers/match_visibility.tscn" id="2_23jat"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_wyax8"]
 radius = 2.0
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_q8ifc"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath(".:angle")
+properties/1/spawn = true
+properties/1/replication_mode = 1
 
 [node name="Arrow" type="Area2D" unique_id=1590045047]
 collision_layer = 4
@@ -12,5 +21,10 @@ script = ExtResource("1_umosx")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=519895481]
 shape = SubResource("CircleShape2D_wyax8")
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=1157942869]
+replication_config = SubResource("SceneReplicationConfig_q8ifc")
+
+[node name="MatchVisibility" parent="." unique_id=459758655 instance=ExtResource("2_23jat")]
 
 [connection signal="area_entered" from="." to="." method="_on_area_entered"]
