@@ -14,9 +14,9 @@ func get_layout_for_device_id(device_id):
 	if not joy_info.has("vendor_id"):
 		return "MICROSOFT"
 		
-	if joy_info.vendor_id == 1356:
+	if joy_info.vendor_id == "1356":
 		return "SONY"
-	elif joy_info.vendor_id == 1406:
+	elif joy_info.vendor_id == "1406":
 		return "NINTENDO"
 	else:
 		return "MICROSOFT"

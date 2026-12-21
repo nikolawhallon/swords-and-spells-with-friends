@@ -10,7 +10,7 @@ func build(_extra):
 	commands_button.text = "COMMANDS"
 	commands_button.set_meta("next_scene", load("res://scenes/menus/command_menu.tscn"))
 	var commands_draft = draft_command.duplicate()
-	commands_draft.assign = false
+	commands_draft.assign = null
 	commands_button.set_meta("draft_command", commands_draft)
 	commands_button.gui_input.connect(_on_button_gui_input.bind(commands_button))
 	buttons.add_child(commands_button)

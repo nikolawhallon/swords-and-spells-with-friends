@@ -439,9 +439,9 @@ func request_process_command(command):
 
 	for hero in heroes_for_peer:
 		if hero.device_id == command.device_id:
-			if command.assign:
+			if command.assign != null:
 				var hotkey = command.assign
-				command.assign = false
+				command.assign = null
 				hero.hotkeys[hotkey] = command
 				return
 			match command.verb:
@@ -563,7 +563,7 @@ func request_process_command(command):
 								var arrow = load("res://scenes/arrow.tscn").instantiate()
 								arrow.init(hero.global_position, dweller)
 								$World/Replicated.add_child(arrow, true)
-								# hero.die()
+							hero.die()
 						if command.object == "STEAL":
 							for item in NodeUtils.get_nodes_in_group_for_node(self, "Item"):
 								if item.is_in_group(command.target.to_pascal_case()):
