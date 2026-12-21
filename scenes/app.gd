@@ -377,9 +377,9 @@ func mark_match_ready_for_peer(peer_id, match_id):
 	for id in peer_ids:
 		if id == 1:
 			continue
-		arena.announce_start_game.rpc_id(id, random_seed, level, peers, [])
+		arena.announce_start_game.rpc_id(id, random_seed, level, peers, Array([], TYPE_VECTOR2I, &"", null))
 
-	arena.announce_start_game(random_seed, level, peers, [])
+	arena.announce_start_game(random_seed, level, peers, Array([], TYPE_VECTOR2I, &"", null))
 
 func _on_arena_exit_requested(arena):
 	if multiplayer.is_server():
@@ -401,9 +401,9 @@ func _on_arena_door_entered(arena):
 	for peer_id in get_peer_ids_for_match(arena.match_id):
 		if peer_id == 1:
 			continue
-		arena.announce_start_game.rpc_id(peer_id, random_seed, level, peers, [])
+		arena.announce_start_game.rpc_id(peer_id, random_seed, level, peers, Array([], TYPE_VECTOR2I, &"", null))
 
-	arena.announce_start_game(random_seed, level, peers, [])
+	arena.announce_start_game(random_seed, level, peers, Array([], TYPE_VECTOR2I, &"", null))
 
 func _on_arena_all_heroes_killed(arena):
 	if not multiplayer.is_server():
@@ -416,9 +416,9 @@ func _on_arena_all_heroes_killed(arena):
 	for peer_id in get_peer_ids_for_match(arena.match_id):
 		if peer_id == 1:
 			continue
-		arena.announce_start_game.rpc_id(peer_id, random_seed, level, peers, [])
+		arena.announce_start_game.rpc_id(peer_id, random_seed, level, peers, Array([], TYPE_VECTOR2I, &"", null))
 
-	arena.announce_start_game(random_seed, level, peers, [])
+	arena.announce_start_game(random_seed, level, peers, Array([], TYPE_VECTOR2I, &"", null))
 
 @rpc("any_peer", "reliable")
 func request_leave_match(match_id):

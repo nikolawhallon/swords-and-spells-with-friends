@@ -573,8 +573,8 @@ func request_process_command(command):
 											if position_in_view(peer_id, carrier.global_position, "IN_MY_VIEW"):
 												for hero_slot in hero.item_slots:
 													if hero_slot.item_path.is_empty():
-														hero_slot.item_path = item.get_path()
 														item.remove_carrier()
+														hero_slot.item_path = item.get_path()
 														return
 						if command.object == "ASSASSINATE":
 							for enemy in NodeUtils.get_nodes_in_group_for_node(self, command.target.to_pascal_case()):
@@ -594,12 +594,12 @@ func request_process_command(command):
 										continue
 									var carrier = item.get_carrier()
 									if carrier == null:
-										item.remove_carrier()
 										item.global_position = heist_position
 										continue
 									if not carrier.is_in_group("Hero"):
+										item.remove_carrier()
 										item.global_position = heist_position
-								return
+								break
 							hero.die()
 						if command.object == "BLINK":
 							# TODO: handle West, East, North, South
@@ -610,10 +610,11 @@ func request_process_command(command):
 							var locations = get_nodes_for_candidate_name(command.location)
 							# TODO: maybe pick a random location
 							for location in locations:
-								var blink_position = get_random_floor_position_near(location.global_position)
-								if blink_position != null:
-									target.global_position = blink_position
-									return
+								if position_in_view(hero.peer_id, location.global_position, "IN_MY_VIEW"):
+									var blink_position = get_random_floor_position_near(location.global_position)
+									if blink_position != null:
+										target.global_position = blink_position
+										return
 						if command.object == "ZOOM":
 							hero.start_transient("EXHAUSTION", hero.EXHAUSTION_TIME)
 							var targets = get_nodes_for_candidate_name(command.target)
@@ -626,6 +627,7 @@ func request_process_command(command):
 									if zoom_position != null:
 										target.global_position = zoom_position
 										# TODO: what if one of these fails?
+								break
 						if command.object == "FREEZE":
 							for other in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
 								if other.hero_class == command.location:
@@ -681,6 +683,8 @@ func get_spell_candidates(peer_id, entries, check_conditions):
 
 # get the explicit nodes for candidates, in order to check their conditions
 func get_nodes_for_candidate_name(candidate_name):
+	if candidate_name == "HEROES":
+		return NodeUtils.get_nodes_in_group_for_node(self, "Hero")
 	if candidate_name in ["BARBARIAN", "PALADIN", "RANGER", "ROGUE", "WIZARD", "DANCER"]:
 		return NodeUtils.get_nodes_in_group_for_node(self, "Hero").filter(func(hero): return hero.hero_class.to_upper() == candidate_name)
 	# KEY, CORDIAL, ELIXIR, POEM, EPIC, REQUIEM, BLUEPRINT
