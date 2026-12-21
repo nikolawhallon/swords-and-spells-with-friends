@@ -91,15 +91,6 @@ remove invincibility? Then the challenge is in getting to the key via your dexte
 That might be too stressful, given how chaotic the field can get - and the more I think
 about it, the more I feel the Vanish-Steal-Zoom combo is perfectly reasonable.
 
-## Blink, Zoom, and Heist
-
-These will require a new function similar to `get_random_floor_position_outside_all_views`
-but more like `get_random_floor_position_near_position`.
-
-## Enrage, Fury, and the Haven spells
-
-These require destroying tiles, so I need to figure out how to manage that first.
-
 ## Amplify and Euphoria
 
 Require double stat implementation first.

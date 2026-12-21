@@ -141,9 +141,9 @@ func get_random_floor_tile_coords_near(pos):
 		return null
 
 	var center_tile_coords = $World/Map.local_to_map(pos)
-	var attempts = 25
+	var attempts = 50
 	for i in attempts:
-		var offset = Vector2i(randi_range(-2, 2), randi_range(-2, 2))
+		var offset = Vector2i(randi_range(-4, 4), randi_range(-4, 4))
 		var candidate_tile_coords = center_tile_coords + offset
 		if candidate_tile_coords.x < 0 or candidate_tile_coords.x >= $World/Map.mapw:
 			continue
@@ -295,7 +295,7 @@ func _on_stacked_menu_action(command):
 
 # why is _peers never used?
 @rpc("authority", "reliable")
-func announce_start_game(random_seed, level, _peers, initial_broken_tiles = []):
+func announce_start_game(random_seed, level, _peers, initial_broken_tiles):
 	state = State.STARTING
 	$World/Map.init(random_seed, level)
 	broken_tiles = initial_broken_tiles
@@ -512,6 +512,13 @@ func request_process_command(command):
 									other.start_transient("BERSERK", hero.BERSERK_TIME)
 									if other.health > 1:
 										other.health = floor(other.health / 2)
+						if command.object == "FURY":
+							for other in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
+								other.start_transient("BERSERK", hero.BERSERK_TIME)
+								if other.health > 1:
+									other.health = floor(other.health / 2)
+									# TODO: when Windcut isn't always granted, grant one here
+							hero.die()
 						if command.object == "HEAL":
 							for other in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
 								if other.hero_class == command.target:
@@ -571,6 +578,20 @@ func request_process_command(command):
 																hero_slot.item_path = item.get_path()
 																carrier_slot.item_path = NodePath()
 																return
+						if command.object == "HEIST":
+							var locations = get_nodes_for_candidate_name(command.location)
+							for location in locations:
+								for item in NodeUtils.get_nodes_in_group_for_node(self, "Item"):
+									var heist_position = get_random_floor_position_near(location.global_position)
+									if heist_position == null:
+										# TODO: technically, all transportations are likely to fail in this event
+										continue
+									var carrier = item.get_carrier()
+									if carrier == null:
+										item.global_position = heist_position
+									if not carrier.is_in_group("Hero"):
+										item.global_position = heist_position
+							hero.die()
 						if command.object == "ASSASSINATE":
 							for enemy in NodeUtils.get_nodes_in_group_for_node(self, command.target.to_pascal_case()):
 								if position_in_view(peer_id, enemy.global_position, "IN_MY_VIEW"):
