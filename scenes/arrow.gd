@@ -1,10 +1,27 @@
 extends Area2D
 
-func draw_arrow(head: Vector2i, target: Vector2i, length: int) -> void:
-	# TODO: what if head and target are too close?
-	
-	var offset := Vector2(target - head).normalized() * length
-	var tail := head + Vector2i(offset.round())
+var speed = 200.0
+var target = null
+
+func init(initial_global_position, initial_target):
+	global_position = initial_global_position
+	target = initial_target
+
+func _physics_process(delta):
+	if not multiplayer.is_server():
+		return
+
+	if target != null:
+		global_position += delta * speed * (target.global_position - global_position).normalized()
+		queue_redraw()
+	else:
+		queue_free()
+
+func draw_arrow(angle, length):
+	var offset = length * Vector2(cos(angle), sin(angle))
+
+	var head = Vector2i.ZERO
+	var tail = head + Vector2i(offset.round())
 
 	var points = Geometry2D.bresenham_line(head, tail)
 
@@ -14,4 +31,11 @@ func draw_arrow(head: Vector2i, target: Vector2i, length: int) -> void:
 	draw_rect(Rect2(points[-1].x, points[-1].y, 1, 1), Color("#FF004D"))
 
 func _draw():
-	draw_arrow(Vector2i(0, 0), Vector2i(3, 4), 6)
+	if target != null:
+		draw_arrow((global_position - target.global_position).angle(), 6)
+
+func _on_area_entered(area):
+	if area.get_parent().is_in_group("Dweller"):
+		var dweller = area.get_parent()
+		dweller.die((dweller.global_position - global_position).normalized())
+		queue_free()

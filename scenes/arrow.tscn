@@ -6,7 +6,11 @@
 radius = 2.0
 
 [node name="Arrow" type="Area2D" unique_id=1590045047]
+collision_layer = 4
+collision_mask = 4
 script = ExtResource("1_umosx")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=519895481]
 shape = SubResource("CircleShape2D_wyax8")
+
+[connection signal="area_entered" from="." to="." method="_on_area_entered"]

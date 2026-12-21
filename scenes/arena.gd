@@ -41,6 +41,8 @@ var score = 0:
 			break_tile_at_cell(cell)
 
 func break_tile_at_cell(cell):
+	if cell.x < 1 or cell.x >= $World/Map.mapw - 1 or cell.y < 1 or cell.y >= $World/Map.maph - 1:
+		return
 	var pipe_tiles = [$World/Map.PIPE_LEFT, $World/Map.PIPE_RIGHT, $World/Map.PIPE_UP, $World/Map.PIPE_DOWN]
 	var cells_to_break = []
 	if $World/Map.map_data[cell.x][cell.y] == $World/Map.WALL:
@@ -123,18 +125,24 @@ func get_spawn_position_for_peer(peer_id):
 	return heroes.pick_random().global_position
 
 func get_random_floor_position_near(pos):
-	return $World/Map.map_to_local(get_random_floor_tile_coords_near(pos))
+	var floor_tile_coords = get_random_floor_tile_coords_near(pos)
+	if floor_tile_coords == null:
+		return null
+	return $World/Map.map_to_local(floor_tile_coords)
 
 func get_random_floor_tile_coords_near(pos):
 	if not multiplayer.is_server():
 		return null
 
 	var center_tile_coords = $World/Map.local_to_map(pos)
-	while true:
+	var attempts = 25
+	for i in attempts:
 		var offset = Vector2i(randi_range(-2, 2), randi_range(-2, 2))
-		# TODO: add border guard?
-		# TODO: put in Map?
 		var candidate_tile_coords = center_tile_coords + offset
+		if candidate_tile_coords.x < 0 or candidate_tile_coords.x >= $World/Map.mapw:
+			continue
+		if candidate_tile_coords.y < 0 or candidate_tile_coords.y >= $World/Map.maph:
+			continue
 		var tile = $World/Map.map_data[candidate_tile_coords.x][candidate_tile_coords.y]
 		if $World/Map.is_floor(tile):
 			return candidate_tile_coords
@@ -488,6 +496,8 @@ func request_process_command(command):
 							for other in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
 								if other.hero_class == command.target:
 									other.start_transient("BERSERK", hero.BERSERK_TIME)
+									if other.health > 1:
+										other.health = floor(other.health / 2)
 						if command.object == "HEAL":
 							for other in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
 								if other.hero_class == command.target:
@@ -510,6 +520,40 @@ func request_process_command(command):
 							for dweller in NodeUtils.get_nodes_in_group_for_node(self, "Dweller"):
 								dweller.die(Vector2.ZERO)
 							hero.die()
+						if command.object == "BULLSEYE":
+							for enemy in NodeUtils.get_nodes_in_group_for_node(self, command.target.to_pascal_case()):
+								if position_in_view(peer_id, enemy.global_position, "IN_ALLY_VIEW"):
+									var arrow = load("res://scenes/arrow.tscn").instantiate()
+									arrow.init(hero.global_position, enemy)
+									$World/Replicated.add_child(arrow, true)
+									return
+						# can't really implement Trickshot until we have Risers and Bosses
+						if command.object == "SAGITTARIUS":
+							for dweller in NodeUtils.get_nodes_in_group_for_node(self, "Dweller"):
+								var arrow = load("res://scenes/arrow.tscn").instantiate()
+								arrow.init(hero.global_position, dweller)
+								$World/Replicated.add_child(arrow, true)
+								# hero.die()
+						if command.object == "STEAL":
+							for item in NodeUtils.get_nodes_in_group_for_node(self, "Item"):
+								if item.is_in_group(command.target.to_pascal_case()):
+									var carrier = item.get_carrier()
+									if carrier != null:
+										if carrier.is_in_group("Dweller"):
+											if position_in_view(peer_id, carrier.global_position, "IN_MY_VIEW"):
+												for carrier_slot in carrier.item_slots:
+													if carrier_slot.item_path == item.get_path():
+														for hero_slot in hero.item_slots:
+															if hero_slot.item_path.is_empty():
+																hero_slot.item_path = item.get_path()
+																carrier_slot.item_path = NodePath()
+																return
+						if command.object == "ASSASSINATE":
+							for enemy in NodeUtils.get_nodes_in_group_for_node(self, command.target.to_pascal_case()):
+								if position_in_view(peer_id, enemy.global_position, "IN_MY_VIEW"):
+									enemy.die(Vector2.ZERO)
+									hero.start_transient("EXHAUSTION", hero.EXHAUSTION_TIME)
+									return
 						if command.object == "BLINK":
 							# TODO: handle West, East, North, South
 							var target = get_nodes_for_candidate_name(command.target)
