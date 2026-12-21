@@ -187,7 +187,7 @@ func _on_target_timer_timeout():
 				target = hero
 				return
 
-		var candidates = heroes.filter(func(hero): return (not hero.in_lantern_light()))
+		var candidates = heroes.filter(func(hero): return (not hero.in_lantern_light() and not hero.transients.has("VANISH")))
 		if is_in_group("ScaredOfTorchLight"):
 			candidates = candidates.filter(func(hero): return (hero.num_torches_in == 0))
 		if not candidates.is_empty():

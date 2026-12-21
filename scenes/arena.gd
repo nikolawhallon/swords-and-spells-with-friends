@@ -576,6 +576,11 @@ func request_process_command(command):
 														item.remove_carrier()
 														hero_slot.item_path = item.get_path()
 														return
+						if command.object == "VANISH":
+							hero.start_transient("VANISH", hero.VANISH_TIME)
+							for dweller in NodeUtils.get_nodes_in_group_for_node(self, "Dweller"):
+								if dweller.target == hero:
+									dweller.target = null
 						if command.object == "ASSASSINATE":
 							for enemy in NodeUtils.get_nodes_in_group_for_node(self, command.target.to_pascal_case()):
 								if position_in_view(peer_id, enemy.global_position, "IN_MY_VIEW"):

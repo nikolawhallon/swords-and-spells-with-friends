@@ -1,0 +1,7 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://brwusyjm5fn1b"]
+
+[ext_resource type="Shader" uid="uid://da5hiqmur732l" path="res://scenes/shaders/vanish.gdshader" id="1_gv752"]
+
+[resource]
+shader = ExtResource("1_gv752")
+shader_parameter/outline_color = Color(0.761, 0.765, 0.78, 1)

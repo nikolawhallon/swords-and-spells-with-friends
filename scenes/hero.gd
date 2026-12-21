@@ -46,6 +46,7 @@ const LANTERN_TIME = 10
 const EXHAUSTION_TIME = 5
 const KNOCKED_TIME = 0.5
 const BERSERK_TIME = 10
+const VANISH_TIME = 300
 
 var lantern = null
 
@@ -94,6 +95,14 @@ func start_transient(transient_name, seconds):
 	if transient_name == "BERSERK":
 		collision_layer = 0
 		collision_mask = 0
+
+	if transient_name == "VANISH":
+		for slot in item_slots:
+			var item = get_node_or_null(slot.item_path)
+			if item != null:
+				var recoil_direction = (global_position - item.global_position).normalized()
+				item.global_position -= 8.0 * recoil_direction
+				slot.item_path = NodePath()
 
 func _on_transient_ended(transient_name):
 	if not multiplayer.is_server():
@@ -192,7 +201,9 @@ func _physics_process(delta: float) -> void:
 		scale = Vector2.ONE
 
 	# apply material according to transients
-	if transients.has("KNOCKED"):
+	if transients.has("VANISH"):
+		$AnimatedSprite2D.material = load("res://resources/vanish_material.tres")
+	elif transients.has("KNOCKED"):
 		$AnimatedSprite2D.material = load("res://resources/white_flash_material.tres")
 	elif transients.has("EXHAUSTION"):
 		$AnimatedSprite2D.material = load("res://resources/fade_flash_material.tres")
@@ -303,6 +314,11 @@ func _physics_process(delta: float) -> void:
 		var item = get_node_or_null(slot.item_path)
 		if item != null:
 			item.position = position + scale * slot.offset
+			# Heroes can get Items a few different ways, so let's just
+			# do this check here
+			if transients.has("VANISH"):
+				_on_transient_ended("VANISH")
+				transients.erase("VANISH")
 
 func get_points_for_polygon(vertices):
 	var points = []
@@ -440,6 +456,10 @@ func request_unsheath(angle):
 
 	unsheath(angle)
 
+	if transients.has("VANISH"):
+		_on_transient_ended("VANISH")
+		transients.erase("VANISH")
+
 func sheath():
 	assert(multiplayer.is_server())
 	$Sword.global_position = Vector2(-1024.0, -1024.0)
@@ -487,6 +507,8 @@ func _on_hitbox_area_entered(area: Area2D) -> void:
 		if transients.has("ROLLING"):
 			return
 		if transients.has("SHIELD"):
+			return
+		if transients.has("VANISH"):
 			return
 
 		health -= 1
