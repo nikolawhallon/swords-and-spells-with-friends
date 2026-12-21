@@ -180,10 +180,6 @@ func _physics_process(delta: float) -> void:
 
 	$AnimatedSprite2D.play(hero_class.to_lower())
 
-	if transients.has("LANTERN_SHRINK"):
-		if is_instance_valid(lantern):
-			lantern.scale = Vector2.ONE * transients["LANTERN_SHRINK"] / LANTERN_SHRINK_TIME
-
 	if transients.has("TAUNT"):
 		queue_redraw()
 	if transients.has("SHIELD"):
@@ -272,6 +268,10 @@ func _physics_process(delta: float) -> void:
 
 	if not multiplayer.is_server():
 		return
+
+	if transients.has("LANTERN_SHRINK"):
+		if is_instance_valid(lantern):
+			lantern.scale = Vector2.ONE * transients["LANTERN_SHRINK"] / LANTERN_SHRINK_TIME
 
 	for transient_name in transients.keys():
 		transients[transient_name] -= delta
@@ -592,6 +592,10 @@ func die():
 	for transient_name in transients.keys():
 		_on_transient_ended(transient_name)
 	transients = {}
+	if is_instance_valid(lantern):
+		lantern.queue_free()
+		lantern = null
+
 	for slot in item_slots:
 		slot.item_path = NodePath()
 	var arena = NodeUtils.get_first_ancestor_in_group_for_node(self, "Arena")
