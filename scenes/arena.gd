@@ -305,7 +305,7 @@ func announce_start_game(random_seed, level, _peers, initial_broken_tiles: Array
 
 	# a new level - clear out the all objects from the last level except the Heroes
 	# and what the Heroes may be carrying
-	for group in ["Key", "Door", "Dweller", "DwellerSpawner", "Torch"]:
+	for group in ["Key", "Door", "Dweller", "DwellerSpawner", "Torch", "ScoutMarker"]:
 		for node in NodeUtils.get_nodes_in_group_for_node(self, group):
 			node.queue_free()
 	for item in NodeUtils.get_nodes_in_group_for_node(self, "Item"):
@@ -546,6 +546,10 @@ func request_process_command(command):
 							for dweller in NodeUtils.get_nodes_in_group_for_node(self, "Dweller"):
 								dweller.die(Vector2.ZERO)
 							hero.die()
+						if command.object == "SCOUT":
+								var scout_marker = load("res://scenes/scout_marker.tscn").instantiate()
+								$World/Replicated.add_child(scout_marker, true)
+								scout_marker.init(command.target)
 						if command.object == "BULLSEYE":
 							for enemy in NodeUtils.get_nodes_in_group_for_node(self, command.target.to_pascal_case()):
 								if position_in_view(peer_id, enemy.global_position, "IN_ALLY_VIEW"):
@@ -927,16 +931,3 @@ func announce_update_score(new_score: int) -> void:
 @rpc("authority", "reliable")
 func announce_update_level(new_campaign_level_number: int) -> void:
 	campaign_level_number = new_campaign_level_number
-
-'''
-Spells to finish for parity:
-Scout
-Trickshot
-Rebirth
-
-for Scout, I will need to know the following:
-
-var texture = animated_sprite.sprite_frames.get_frame_texture(animated_sprite.animation, animated_sprite.frame)
-
-draw_texture(texture, position)
-'''

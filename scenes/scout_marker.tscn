@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://btgkwfcq0k0f0"]
+
+[ext_resource type="Script" uid="uid://ctingwvwa6goj" path="res://scenes/scout_marker.gd" id="1_5fidr"]
+
+[node name="ScoutMarker" type="Node2D" unique_id=1201225647 groups=["ScoutMarker"]]
+script = ExtResource("1_5fidr")
