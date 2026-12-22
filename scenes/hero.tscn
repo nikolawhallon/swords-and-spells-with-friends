@@ -24,10 +24,14 @@
 [ext_resource type="Texture2D" uid="uid://b8vshodog2d1m" path="res://assets/heroes/rogue/rogue-2.png" id="19_tsxnk"]
 [ext_resource type="Texture2D" uid="uid://bjry6a8jahba8" path="res://assets/heroes/rogue/rogue-3.png" id="20_6xrt3"]
 [ext_resource type="Texture2D" uid="uid://ccub06qbux7ly" path="res://assets/heroes/rogue/rogue-4.png" id="21_54d4v"]
+[ext_resource type="Texture2D" uid="uid://cqtjxno3ervc2" path="res://assets/heroes/wizard/white-wizard-1.png" id="22_48qaf"]
 [ext_resource type="Texture2D" uid="uid://edhr5jqo5r1t" path="res://assets/heroes/wizard/wizard-1.png" id="22_m72ym"]
 [ext_resource type="Texture2D" uid="uid://c4od2j1svy2g3" path="res://assets/heroes/wizard/wizard-2.png" id="23_5e70t"]
+[ext_resource type="Texture2D" uid="uid://dexm7sdja4jkm" path="res://assets/heroes/wizard/white-wizard-2.png" id="23_delsk"]
 [ext_resource type="Texture2D" uid="uid://b1du78mmwhip0" path="res://assets/heroes/wizard/wizard-3.png" id="24_5dxqo"]
+[ext_resource type="Texture2D" uid="uid://kgwtw2qciedy" path="res://assets/heroes/wizard/white-wizard-3.png" id="24_158md"]
 [ext_resource type="Texture2D" uid="uid://bvkglofvxrp62" path="res://assets/heroes/wizard/wizard-4.png" id="25_4v2qv"]
+[ext_resource type="Texture2D" uid="uid://qxin1tjiqu2c" path="res://assets/heroes/wizard/white-wizard-4.png" id="25_j0f64"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_mvyd6"]
 animations = [{
@@ -118,6 +122,23 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
+"texture": ExtResource("22_48qaf")
+}, {
+"duration": 1.0,
+"texture": ExtResource("23_delsk")
+}, {
+"duration": 1.0,
+"texture": ExtResource("24_158md")
+}, {
+"duration": 1.0,
+"texture": ExtResource("25_j0f64")
+}],
+"loop": true,
+"name": &"white_wizard",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
 "texture": ExtResource("22_m72ym")
 }, {
 "duration": 1.0,
@@ -199,7 +220,7 @@ script = ExtResource("1_n40cg")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=240989202]
 sprite_frames = SubResource("SpriteFrames_mvyd6")
-animation = &"rogue"
+animation = &"white_wizard"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=357245551]
 shape = SubResource("RectangleShape2D_14u3r")

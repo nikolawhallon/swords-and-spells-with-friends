@@ -52,6 +52,8 @@ const BERSERK_TIME = 10
 const VANISH_TIME = 300
 
 var lantern = null
+var will_rebirth = false
+var reborn = false
 
 var hotkeys = {}
 
@@ -178,7 +180,10 @@ func _physics_process(delta: float) -> void:
 		$AnimatedSprite2D.stop()
 		return
 
-	$AnimatedSprite2D.play(hero_class.to_lower())
+	if reborn and hero_class == "WIZARD":
+		$AnimatedSprite2D.play("white_wizard")
+	else:
+		$AnimatedSprite2D.play(hero_class.to_lower())
 
 	if transients.has("TAUNT"):
 		queue_redraw()
@@ -604,6 +609,16 @@ func die():
 			other_dweller.target = null
 
 	emit_signal("killed")
+
+func revive():
+	if not multiplayer.is_server():
+		return
+
+	health = max_health
+
+	if will_rebirth:
+		will_rebirth = false
+		reborn = true
 
 func _on_hitbox_body_shape_entered(body_rid: RID, body: Node2D, _body_shape_index: int, _local_shape_index: int) -> void:
 	if not multiplayer.is_server():

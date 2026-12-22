@@ -364,7 +364,10 @@ func announce_start_game(random_seed, level, _peers, initial_broken_tiles: Array
 	for hero in heroes:
 		hero.halve_health()
 		hero.halve_mana()
+		if not hero.health > 0:
+			hero.revive()
 		hero.health = hero.max_health
+		hero.mana = hero.max_mana
 
 	# the first Hero lands anywhere, then every View moves onto it, so everyone else spawns around it
 	if not heroes.is_empty():
@@ -532,14 +535,14 @@ func request_process_command(command):
 						if command.object == "REVIVE":
 							for other in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
 								if other.hero_class == command.target:
-									other.health = other.max_health
+									other.revive()
 						if command.object == "SALVATION":
 							hero.start_transient("EXHAUSTION", hero.EXHAUSTION_TIME)
 							for other in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
-								other.health = other.max_health
+								other.revive()
 						if command.object == "RAPTURE":
 							for other in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
-								other.health = other.max_health
+								other.revive()
 							for dweller in NodeUtils.get_nodes_in_group_for_node(self, "Dweller"):
 								dweller.die(Vector2.ZERO)
 							hero.die()
@@ -622,6 +625,14 @@ func request_process_command(command):
 									if blink_position != null:
 										target.global_position = blink_position
 										return
+						if command.object == "FREEZE":
+							for other in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
+								if other.hero_class == command.location:
+									for dweller in NodeUtils.get_nodes_in_group_for_node(self, "Dweller"):
+										if position_in_view(other.peer_id, dweller.global_position, "IN_ALLY_VIEW"):
+											dweller.start_transient("FROZEN", dweller.FROZEN_TIME)
+						if command.object == "LANTERN":
+							hero.start_transient("LANTERN", hero.LANTERN_TIME)
 						if command.object == "ZOOM":
 							hero.start_transient("EXHAUSTION", hero.EXHAUSTION_TIME)
 							var targets = get_nodes_for_candidate_name(command.target)
@@ -635,14 +646,11 @@ func request_process_command(command):
 										target.global_position = zoom_position
 										# TODO: what if one of these fails?
 								break
-						if command.object == "FREEZE":
+						if command.object == "REBIRTH":
 							for other in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
-								if other.hero_class == command.location:
-									for dweller in NodeUtils.get_nodes_in_group_for_node(self, "Dweller"):
-										if position_in_view(other.peer_id, dweller.global_position, "IN_ALLY_VIEW"):
-											dweller.start_transient("FROZEN", dweller.FROZEN_TIME)
-						if command.object == "LANTERN":
-							hero.start_transient("LANTERN", hero.LANTERN_TIME)
+								other.start_transient("LANTERN", hero.LANTERN_TIME)
+							hero.will_rebirth = true
+							hero.die()
 						if command.object == "POISE":
 							for other in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
 								if other.hero_class == command.target:
