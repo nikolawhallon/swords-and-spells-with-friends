@@ -22,31 +22,11 @@ func build(extra):
 				if location_candidates != null and location_candidates.is_empty():
 					button.disabled = true
 
-				if spell.category == "POEM":
+				if IconsAndColors.icons_and_colors.has(spell.category):
+					var icon_and_color = IconsAndColors.icons_and_colors[spell.category]
 					for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
-						if not button.disabled: button.add_theme_color_override(color, Color("FFF1E8"))
-					button.icon = load("res://assets/poem/poem-1.png")
-					button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-					button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-					button.add_theme_constant_override("h_separation", 4)
-				if spell.category == "EPIC":
-					for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
-						if not button.disabled: button.add_theme_color_override(color, Color("FFCCAA"))
-					button.icon = load("res://assets/epic/epic-1.png")
-					button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-					button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-					button.add_theme_constant_override("h_separation", 4)
-				if spell.category == "REQUIEM":
-					for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
-						if not button.disabled: button.add_theme_color_override(color, Color("754665"))
-					button.icon = load("res://assets/requiem/requiem-1.png")
-					button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-					button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-					button.add_theme_constant_override("h_separation", 4)
-				if spell.category == "BLUEPRINT":
-					for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
-						if not button.disabled: button.add_theme_color_override(color, Color("29ADFF"))
-					button.icon = load("res://assets/blueprint/blueprint-1.png")
+						if not button.disabled: button.add_theme_color_override(color, icon_and_color.color)
+					button.icon = load(icon_and_color.icon_path)
 					button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 					button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 					button.add_theme_constant_override("h_separation", 4)

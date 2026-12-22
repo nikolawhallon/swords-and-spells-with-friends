@@ -16,41 +16,15 @@ func build(extra):
 				var button = Button.new()
 				# TODO: see if there is a better way to do this
 				var item_name = null
-				if item.is_in_group("Key"):
-					item_name = "KEY"
-					button.icon = load("res://assets/key/key-1.png")
+				for candidate_name in ["KEY", "CORDIAL", "ELIXIR", "POEM", "EPIC", "REQUIEM", "BLUEPRINT"]:
+					if item.is_in_group(candidate_name.capitalize()):
+						item_name = candidate_name
+						break
+				if item_name != null:
+					var icon_and_color = IconsAndColors.icons_and_colors[item_name]
+					button.icon = load(icon_and_color.icon_path)
 					for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
-						button.add_theme_color_override(color, Color("#FFEC27"))
-				if item.is_in_group("Cordial"):
-					item_name = "CORDIAL"
-					button.icon = load("res://assets/cordial/cordial-1.png")
-					for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
-						button.add_theme_color_override(color, Color("#FF004D"))
-				if item.is_in_group("Elixir"):
-					item_name = "ELIXIR"
-					button.icon = load("res://assets/elixir/elixir-1.png")
-					for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
-						button.add_theme_color_override(color, Color("#29ADFF"))
-				if item.is_in_group("Poem"):
-					item_name = "POEM"
-					for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
-						button.add_theme_color_override(color, Color("FFF1E8"))
-					button.icon = load("res://assets/poem/poem-1.png")
-				if item.is_in_group("Epic"):
-					item_name = "EPIC"
-					for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
-						button.add_theme_color_override(color, Color("FFCCAA"))
-					button.icon = load("res://assets/epic/epic-1.png")
-				if item.is_in_group("Requiem"):
-					item_name = "REQUIEM"
-					for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
-						button.add_theme_color_override(color, Color("754665"))
-					button.icon = load("res://assets/requiem/requiem-1.png")
-				if item.is_in_group("Blueprint"):
-					item_name = "BLUEPRINT"
-					for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
-						button.add_theme_color_override(color, Color("29ADFF"))
-					button.icon = load("res://assets/blueprint/blueprint-1.png")
+						button.add_theme_color_override(color, icon_and_color.color)
 				button.text = item_name
 				button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 				button.alignment = HORIZONTAL_ALIGNMENT_LEFT

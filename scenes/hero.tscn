@@ -213,6 +213,9 @@ properties/15/replication_mode = 1
 properties/16/path = NodePath(".:transients")
 properties/16/spawn = true
 properties/16/replication_mode = 1
+properties/17/path = NodePath(".:reborn")
+properties/17/spawn = true
+properties/17/replication_mode = 1
 
 [node name="Hero" type="CharacterBody2D" unique_id=892979916 groups=["Carrier", "Hero"]]
 collision_layer = 2

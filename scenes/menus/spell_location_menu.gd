@@ -20,112 +20,14 @@ func build(extra):
 		var button = Button.new()
 		button.text = candidate
 
-		# TODO: feel free to dedup shared logic whenever I feel like it
-		# we also need icons in other places, so we should have some table of
-		# icons and colors, it could just be called "icons_and_colors"
-		# and be icons_and_colors = [{"name":"POEM","icon":load("res://assets/poem/poem-1.png"),"color":Color("FFF1E8")}]
-		# and it can be a singleton called IconsAndColors
-		if candidate in ["BARBARIAN", "PALADIN", "RANGER", "ROGUE", "WIZARD", "DANCER"]:
-			button.icon = load("res://assets/heroes/%s/%s-1.png" % [candidate.to_lower(), candidate.to_lower()])
-			button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			button.add_theme_constant_override("h_separation", 4)
-
-		if candidate == "POEM":
-			button.icon = load("res://assets/poem/poem-1.png")
+		if IconsAndColors.icons_and_colors.has(candidate):
+			var icon_and_color = IconsAndColors.icons_and_colors[candidate]
+			button.icon = load(icon_and_color.icon_path)
 			button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			button.add_theme_constant_override("h_separation", 4)
 			for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
-				button.add_theme_color_override(color, Color("FFF1E8"))
-		if candidate == "EPIC":
-			button.icon = load("res://assets/epic/epic-1.png")
-			button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			button.add_theme_constant_override("h_separation", 4)
-			for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
-				button.add_theme_color_override(color, Color("FFCCAA"))
-		if candidate == "REQUIEM":
-			button.icon = load("res://assets/requiem/requiem-1.png")
-			button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			button.add_theme_constant_override("h_separation", 4)
-			for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
-				button.add_theme_color_override(color, Color("754665"))
-		if candidate == "BLUEPRINT":
-			button.icon = load("res://assets/blueprint/blueprint-1.png")
-			button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			button.add_theme_constant_override("h_separation", 4)
-			for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
-				button.add_theme_color_override(color, Color("29ADFF"))
-
-		if candidate == "KEY":
-			button.icon = load("res://assets/key/key-1.png")
-			button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			button.add_theme_constant_override("h_separation", 4)
-			for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
-				button.add_theme_color_override(color, Color("#FFEC27"))
-		if candidate == "DOOR":
-			button.icon = load("res://assets/door.png")
-			button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			button.add_theme_constant_override("h_separation", 4)
-			for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
-				button.add_theme_color_override(color, Color("#FFEC27"))
-
-		if candidate == "CORDIAL":
-			button.icon = load("res://assets/cordial/cordial-1.png")
-			button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			button.add_theme_constant_override("h_separation", 4)
-			for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
-				button.add_theme_color_override(color, Color("#FF004D"))
-		if candidate == "ELIXIR":
-			button.icon = load("res://assets/elixir/elixir-1.png")
-			button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			button.add_theme_constant_override("h_separation", 4)
-			for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
-				button.add_theme_color_override(color, Color("#29ADFF"))
-
-		if candidate == "WEST":
-			button.icon = load("res://assets/west.png")
-			button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			button.add_theme_constant_override("h_separation", 4)
-			for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
-				button.add_theme_color_override(color, Color("FFF1E8"))
-		if candidate == "EAST":
-			button.icon = load("res://assets/east.png")
-			button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			button.add_theme_constant_override("h_separation", 4)
-			for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
-				button.add_theme_color_override(color, Color("FFF1E8"))
-		if candidate == "NORTH":
-			button.icon = load("res://assets/north.png")
-			button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			button.add_theme_constant_override("h_separation", 4)
-			for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
-				button.add_theme_color_override(color, Color("FFF1E8"))
-		if candidate == "SOUTH":
-			button.icon = load("res://assets/south.png")
-			button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			button.add_theme_constant_override("h_separation", 4)
-			for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
-				button.add_theme_color_override(color, Color("FFF1E8"))
-
-		if candidate == "TORCH":
-			button.icon = load("res://assets/torch/torch-1.png")
-			button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			button.add_theme_constant_override("h_separation", 4)
-			for color in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
-				button.add_theme_color_override(color, Color("FFEC27"))
+				button.add_theme_color_override(color, icon_and_color.color)
 
 		var location_draft = draft_command.duplicate()
 		location_draft.location = candidate

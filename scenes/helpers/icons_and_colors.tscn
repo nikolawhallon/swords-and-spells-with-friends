@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bmfa5m58tymwq"]
+
+[ext_resource type="Script" uid="uid://dfwex0g6cgdio" path="res://scenes/helpers/icons_and_colors.gd" id="1_i83g2"]
+
+[node name="IconsAndColors" type="Node" unique_id=1173551261]
+script = ExtResource("1_i83g2")

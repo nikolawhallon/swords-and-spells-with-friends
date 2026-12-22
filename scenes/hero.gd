@@ -53,7 +53,7 @@ const VANISH_TIME = 300
 
 var lantern = null
 var will_rebirth = false
-var reborn = false
+@export var reborn = false
 
 var hotkeys = {}
 

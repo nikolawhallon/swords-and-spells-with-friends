@@ -16,7 +16,8 @@ func build(extra):
 		if not (hero.peer_id == peer_id and hero.device_id == device_id) and hero.health > 0:
 			var button = Button.new()
 			# TODO: consider fallen Heroes or the White Wizard
-			button.icon = load("res://assets/heroes/%s/%s-1.png" % [hero.hero_class.to_lower(), hero.hero_class.to_lower()])
+			var icon_and_color = IconsAndColors.icons_and_colors[hero.hero_class]
+			button.icon = load(icon_and_color.icon_path)
 			button.text = hero.hero_class
 			button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
