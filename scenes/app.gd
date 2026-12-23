@@ -76,6 +76,34 @@ func _ready():
 
 	add_stacked_menu()
 
+	if OS.has_feature("web"):
+		request_wake_lock()
+
+func request_wake_lock():
+	JavaScriptBridge.eval("""
+		window.wakeLockSentinel = null;
+		async function lockScreen() {
+			if (!('wakeLock' in navigator) || document.visibilityState !== 'visible') {
+				return;
+			}
+			// already holding one
+			if (window.wakeLockSentinel !== null && !window.wakeLockSentinel.released) {
+				return;
+			}
+			try {
+				window.wakeLockSentinel = await navigator.wakeLock.request('screen');
+			} catch (err) {
+				console.warn('Wake Lock error:', err.name, err.message);
+			}
+		}
+		lockScreen();
+
+		// the browser drops the lock when the tab is hidden, so take it again on return
+		document.addEventListener('visibilitychange', lockScreen);
+		// some browsers want an interaction first, so retry on clicks and keys too
+		window.addEventListener('pointerdown', lockScreen);
+		window.addEventListener('keydown', lockScreen);
+	""")
 
 func add_stacked_menu():
 	stacked_menu = load("res://scenes/menus/stacked_menu.tscn").instantiate()
