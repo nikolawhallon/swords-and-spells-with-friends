@@ -27,6 +27,7 @@ var camera_vote = Vector2.ZERO
 		if is_node_ready():
 			queue_redraw()
 @export var health_doubled = false
+@export var health_regen = false
 
 @export var max_mana = 3
 @export var mana = 3:
@@ -35,6 +36,7 @@ var camera_vote = Vector2.ZERO
 		if is_node_ready():
 			queue_redraw()
 @export var mana_doubled = false
+@export var mana_regen = true
 
 var num_torches_in = 0
 
@@ -50,6 +52,9 @@ const EXHAUSTION_TIME = 5
 const KNOCKED_TIME = 0.5
 const BERSERK_TIME = 10
 const VANISH_TIME = 300
+const INSUFFICIENT_MANA_TIME = 0.5
+const MANA_REGEN_TIME = 10
+const HEALTH_REGEN_TIME = 10
 
 var lantern = null
 var will_rebirth = false
@@ -125,6 +130,11 @@ func _on_transient_ended(transient_name):
 		set_collision_mask_value(1, true)
 		start_transient("EXHAUSTION", EXHAUSTION_TIME)
 
+	if transient_name == "MANA_REGEN" and mana < max_mana and mana != 0:
+		mana += 1
+	if transient_name == "HEALTH_REGEN" and health < max_health and health != 0:
+		health += 1
+
 func init(initial_peer_id, initial_device_id, initial_class, initial_global_position):
 	peer_id = initial_peer_id
 	device_id = initial_device_id
@@ -191,6 +201,18 @@ func _physics_process(delta: float) -> void:
 		queue_redraw()
 	if transients.has("POISE"):
 		queue_redraw()
+	if transients.has("INSUFFICIENT_MANA"):
+		queue_redraw()
+
+	if transients.has("MANA_REGEN"):
+		queue_redraw()
+	elif mana < max_mana and mana_regen:
+		start_transient("MANA_REGEN", MANA_REGEN_TIME)
+
+	if transients.has("HEALTH_REGEN"):
+		queue_redraw()
+	elif health < max_health and health_regen:
+		start_transient("HEALTH_REGEN", HEALTH_REGEN_TIME)
 
 	if direction.x < 0.0:
 		$AnimatedSprite2D.flip_h = true
@@ -273,6 +295,11 @@ func _physics_process(delta: float) -> void:
 
 	if not multiplayer.is_server():
 		return
+
+	if mana == 0:
+		mana_regen = false
+	else:
+		mana_regen = true
 
 	if transients.has("LANTERN_SHRINK"):
 		if is_instance_valid(lantern):
@@ -371,6 +398,7 @@ func _draw():
 		var phase = -int(transients["POISE"] * steps_per_second)
 		draw_marching_dashes_along_points(get_points_for_square_around_hero_further(), 2, 2, phase, Color("#FF77A8"))
 
+	# TODO: health and mana are implemented identically, so this could be deduped
 	var health_pips = max_health
 	if health_doubled:
 		health_pips = health_pips / 2
@@ -383,31 +411,44 @@ func _draw():
 
 	for i in health_pips:
 		var color = Color("#5F574F")
+		var display_health = health
+		if transients.has("HEALTH_REGEN") and sin(1.0 * PI * transients["HEALTH_REGEN"]) > 0.0:
+			display_health = health + 1
 		if health_doubled:
-			if i + 1 == (health + 1) / 2:
+			if i + 1 == (display_health + 1) / 2:
 				color = Color("#008751")
-			if i < health / 2:
+			if i < display_health / 2:
 				color = Color("#00E436")
 		else:
-			if i < health:
+			if i < display_health:
 				color = Color("#00E436")
+
+		# this technically does nothing, but I like the concept of health and mana being implemented equivalently
+		if health == 0:
+			color = Color("#83769C")
 
 		draw_rect(Rect2(-health_offset + i * 3, -8, 2, 2), color)
 
 	var mana_offset = int((mana_pips * 2.0 + mana_pips - 1.0) / 2.0)
 	for i in mana_pips:
 		var color = Color("#5F574F")
+		var display_mana = mana
+		if transients.has("MANA_REGEN") and sin(1.0 * PI * transients["MANA_REGEN"]) > 0.0:
+			display_mana = mana + 1
 		if mana_doubled:
-			if i + 1 == (mana + 1) / 2:
+			if i + 1 == (display_mana + 1) / 2:
 				color = Color("#065ab5")
-			if i < mana / 2:
+			if i < display_mana / 2:
 				color = Color("#29ADFF")
 		else:
-			if i < mana:
+			if i < display_mana:
 				color = Color("#29ADFF")
 		
 		if mana == 0:
 			color = Color("#83769C")
+
+		if transients.has("INSUFFICIENT_MANA") and sin(30.0 * PI * transients["INSUFFICIENT_MANA"]) > 0.0:
+			color = Color("#FFF1E8")
 
 		draw_rect(Rect2(-mana_offset + i * 3, 6, 2, 2), color)
 

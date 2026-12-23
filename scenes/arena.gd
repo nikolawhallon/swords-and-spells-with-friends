@@ -364,6 +364,7 @@ func announce_start_game(random_seed, level, _peers, initial_broken_tiles: Array
 	for hero in heroes:
 		hero.halve_health()
 		hero.halve_mana()
+		hero.health_regen = false
 		if not hero.health > 0:
 			hero.revive()
 		hero.health = hero.max_health
@@ -489,6 +490,11 @@ func request_process_command(command):
 								# animation and some shader flashes?
 								hero.health = hero.max_health
 								return
+							if command.object == "ELIXIR":
+								# TODO: have the hero handle this, including triggering some
+								# animation and some shader flashes?
+								hero.mana = hero.max_mana
+								return
 				"READ":
 					var object_group_name = command.object.to_pascal_case()
 					for slot in hero.item_slots:
@@ -504,6 +510,16 @@ func request_process_command(command):
 				"CAST":
 					var spell = SpellDefinitions.spells.filter(func(s): return s.name == command.object)[0]
 					if spell_command_target_and_location_ok(command, spell):
+						# at this point, we have verified that the spell can go through
+						if (spell.cost != null and spell.cost > hero.mana) or (spell.category == "EPIC" and hero.mana != hero.max_mana):
+							if spell.cost > hero.mana:
+								hero.start_transient("INSUFFICIENT_MANA", hero.INSUFFICIENT_MANA_TIME)
+								return
+						if spell.cost != null:
+							hero.mana -= spell.cost
+						if spell.category == "EPIC":
+							hero.mana = 0
+
 						if command.object == "TAUNT":
 							hero.start_transient("TAUNT", hero.TAUNT_TIME)
 							for dweller in NodeUtils.get_nodes_in_group_for_node(self, "Dweller"):
@@ -647,6 +663,7 @@ func request_process_command(command):
 											dweller.start_transient("FROZEN", dweller.FROZEN_TIME)
 						if command.object == "LANTERN":
 							hero.start_transient("LANTERN", hero.LANTERN_TIME)
+						# TODO: Zoom doesn't play well with the View - that should be easy to fix
 						if command.object == "ZOOM":
 							hero.start_transient("EXHAUSTION", hero.EXHAUSTION_TIME)
 							var targets = get_nodes_for_candidate_name(command.target)
@@ -697,10 +714,11 @@ func request_process_command(command):
 							# even though the Hero dies, we do this in case they get resurrected
 							hero.double_health()
 							hero.double_mana()
+							hero.health_regen = true
 							for other in NodeUtils.get_nodes_in_group_for_node(self, "Hero"):
 								other.double_health()
 								other.double_mana()
-								# TODO: there is no concept of regen yet
+								other.health_regen = true
 							hero.die()
 
 func get_spell_target_candidates(peer_id, spell, check_conditions):
