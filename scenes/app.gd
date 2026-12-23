@@ -16,6 +16,7 @@ enum State {
 
 var state = State.DEFAULT
 var quick_text_input = null
+var stacked_menu = null
 
 func get_arena_for_peer(peer_id):
 	for match_id in matches:
@@ -73,48 +74,31 @@ func _ready():
 		if host_game(port):
 			state = State.WAITING
 
-	if OS.get_name() == "Web":
-		$LobbyUI/HotKeyMarginContainer/Label.text = "[S]   SOLO\n[Q]   QUEUE\n[ESC] CANCEL"
-	else:
-		$LobbyUI/HotKeyMarginContainer/Label.text = "[S]   SOLO\n[H]   HOST\n[C]   CONNECT\n[Q]   QUEUE\n[ESC] CANCEL"
+	add_stacked_menu()
 
-func _process(_delta: float) -> void:
-	if DisplayServer.get_name() == "headless":
-		return
 
-	if state != State.PLAYING and Input.is_action_just_pressed("cancel"):
-		state = State.DEFAULT
-		reset_multiplayer_peer()
-		$LobbyUI/InfoMarginContainer/Label.text = ""
-		if quick_text_input != null:
-			quick_text_input.queue_free()
+func add_stacked_menu():
+	stacked_menu = load("res://scenes/menus/stacked_menu.tscn").instantiate()
+	stacked_menu.action.connect(_on_stacked_menu_action)
+	add_child(stacked_menu, true)
+	stacked_menu.init(-1, -1)
+	stacked_menu.push_menu(load("res://scenes/menus/main_menu.tscn"), null)
 
-	if state == State.DEFAULT and Input.is_action_just_pressed("host"):
-		state = State.HOST_PRESSED
-		quick_text_input = load("res://scenes/quick_text_input.tscn").instantiate()
-		quick_text_input.set_placeholder("PORT")
-		quick_text_input.text_submitted.connect(_on_host_text_submitted)
-		$LobbyUI.add_child(quick_text_input, true)
-		quick_text_input.grab_focus()
+func remove_stacked_menu():
+	stacked_menu.queue_free()
+	stacked_menu = null
 
-	if state == State.DEFAULT and Input.is_action_just_pressed("connect"):
-		state = State.CONNECT_PRESSED
-		quick_text_input = load("res://scenes/quick_text_input.tscn").instantiate()
-		quick_text_input.set_placeholder("IP:PORT")
-		quick_text_input.text_submitted.connect(_on_connect_text_submitted)
-		$LobbyUI.add_child(quick_text_input, true)
-		quick_text_input.grab_focus()
-
-	if state == State.DEFAULT and Input.is_action_just_pressed("queue"):
+func _on_stacked_menu_action(action):
+	if action[0] == "QUEUE":
 		if queue_game():
 			state = State.WAITING
 			$LobbyUI/InfoMarginContainer/Label.text = "WAITING FOR OPPONENT"
+			remove_stacked_menu()
 		else:
 			$LobbyUI/InfoMarginContainer/Label.text = "FAILED TO QUEUE"
 			reset_multiplayer_peer()
 			state = State.DEFAULT
-
-	if state == State.DEFAULT and Input.is_action_just_pressed("solo"):
+	elif action[0] == "SOLO":
 		state = State.PLAYING
 
 		var peers = [
@@ -131,6 +115,7 @@ func _process(_delta: float) -> void:
 		}
 
 		announce_boot_arena(match_id)
+		remove_stacked_menu()
 
 func _on_peer_connected(peer_id: int) -> void:
 	print("Peer connected: ", peer_id)
@@ -386,6 +371,7 @@ func _on_arena_exit_requested(arena):
 		remove_peer_from_match(multiplayer.get_unique_id())
 	else:
 		request_leave_match.rpc_id(1, arena.match_id)
+	add_stacked_menu()
 
 func _on_arena_door_entered(arena):
 	if not multiplayer.is_server():

@@ -3,6 +3,7 @@ extends Area2D
 var speed = 200.0
 var target = null
 @export var angle = 0.0
+var length = 6
 
 func init(initial_global_position, initial_target):
 	global_position = initial_global_position
@@ -20,7 +21,7 @@ func _physics_process(delta):
 	else:
 		queue_free()
 
-func draw_arrow(angle, length):
+func _draw():
 	var offset = length * Vector2(cos(angle), sin(angle))
 
 	var head = Vector2i.ZERO
@@ -32,9 +33,6 @@ func draw_arrow(angle, length):
 	for point in points.slice(1, -1):
 		draw_rect(Rect2(point.x, point.y, 1, 1), Color("#AB5236"))
 	draw_rect(Rect2(points[-1].x, points[-1].y, 1, 1), Color("#FF004D"))
-
-func _draw():
-	draw_arrow(angle, 6)
 
 func _on_area_entered(area):
 	if not multiplayer.is_server():

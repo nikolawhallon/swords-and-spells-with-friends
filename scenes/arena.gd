@@ -450,6 +450,11 @@ func request_process_command(command):
 				hero.hotkeys[hotkey] = command
 				return
 			match command.verb:
+				"LEAVE":
+					# TODO: just make the requesting Hero leave
+					# (this will require spawning into the game with at least one Hero
+					# and if all Heroes have left the game, THEN the peer leaves)
+					emit_signal("exit_requested")
 				"DROP":
 					var object_group_name = command.object.to_pascal_case()
 					for slot in hero.item_slots:
@@ -547,9 +552,9 @@ func request_process_command(command):
 								dweller.die(Vector2.ZERO)
 							hero.die()
 						if command.object == "SCOUT":
-								var scout_marker = load("res://scenes/scout_marker.tscn").instantiate()
-								$World/Replicated.add_child(scout_marker, true)
-								scout_marker.init(command.target)
+							var scout_marker = load("res://scenes/scout_marker.tscn").instantiate()
+							$World/Replicated.add_child(scout_marker, true)
+							scout_marker.init(command.target)
 						if command.object == "BULLSEYE":
 							for enemy in NodeUtils.get_nodes_in_group_for_node(self, command.target.to_pascal_case()):
 								if position_in_view(peer_id, enemy.global_position, "IN_ALLY_VIEW"):
@@ -572,6 +577,11 @@ func request_process_command(command):
 								var arrow = load("res://scenes/arrow.tscn").instantiate()
 								arrow.init(hero.global_position, dweller)
 								$World/Replicated.add_child(arrow, true)
+							for thing in ["KEY", "DOOR"]:
+								var scout_marker = load("res://scenes/scout_marker.tscn").instantiate()
+								$World/Replicated.add_child(scout_marker, true)
+								scout_marker.init(thing)
+								scout_marker.get_node("Timer").stop()
 							hero.die()
 						if command.object == "STEAL":
 							for item in NodeUtils.get_nodes_in_group_for_node(self, "Item"):

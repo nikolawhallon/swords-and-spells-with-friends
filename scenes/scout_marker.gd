@@ -56,3 +56,8 @@ func _draw_marker(view, target_position, marker_color):
 
 	if not view.get_rect().has_point(target_position):
 		draw_texture(texture, marker_position + 26.0 * inward - Vector2(4, 4))
+
+func _on_timer_timeout():
+	if not multiplayer.is_server():
+		return
+	queue_free()

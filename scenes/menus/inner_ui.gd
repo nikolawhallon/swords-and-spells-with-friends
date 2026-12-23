@@ -19,7 +19,7 @@ var device_id = -1
 @onready var label := $OuterContainer/InnerContainer/LabelAndButtons/Label
 
 func _input(event: InputEvent) -> void:
-	if event.device != device_id:
+	if device_id != -1 and event.device != device_id:
 		if (event.is_action("ui_up") or event.is_action("ui_down") or
 			event.is_action("ui_left") or event.is_action("ui_right") or
 			event.is_action("ui_accept") or event.is_action("ui_cancel")):
@@ -44,6 +44,7 @@ func init(initial_peer_id, initial_device_id, extra):
 	peer_id = initial_peer_id
 	device_id = initial_device_id
 	build(extra)
+	label.visible = label.text != ""
 	await get_tree().process_frame
 	clamp_size()
 	await get_tree().process_frame
