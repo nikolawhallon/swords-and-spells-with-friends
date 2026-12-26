@@ -1,0 +1,42 @@
+[gd_scene format=3 uid="uid://b2sjdpwkvt5rw"]
+
+[ext_resource type="PackedScene" uid="uid://bo8ogl3rx68ty" path="res://scenes/soul.tscn" id="1_hb6gk"]
+[ext_resource type="Script" uid="uid://5vtgnx6gily0" path="res://scenes/shade.gd" id="1_pqa6p"]
+[ext_resource type="Shader" uid="uid://chbed7u4j4ne3" path="res://scenes/shaders/shade.gdshader" id="1_q7f58"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_pqa6p"]
+shader = ExtResource("1_q7f58")
+shader_parameter/size = 32.0
+shader_parameter/pal0 = Color(0, 0, 0, 1)
+shader_parameter/pal1 = Color(0.114, 0.169, 0.325, 1)
+shader_parameter/pal2 = Color(0.373, 0.341, 0.31, 1)
+shader_parameter/pal3 = Color(0.761, 0.765, 0.78, 1)
+shader_parameter/pal4 = Color(0.114, 0.169, 0.325, 1)
+shader_parameter/pal5 = Color(0.114, 0.169, 0.325, 1)
+shader_parameter/pal6 = Color(0.114, 0.169, 0.325, 1)
+shader_parameter/pal7 = Color(0.114, 0.169, 0.325, 1)
+shader_parameter/pal8 = Color(0.494, 0.145, 0.325, 1)
+shader_parameter/pal9 = Color(0.494, 0.145, 0.325, 1)
+shader_parameter/pal10 = Color(0.671, 0.322, 0.212, 1)
+shader_parameter/pal11 = Color(0.671, 0.322, 0.212, 1)
+shader_parameter/pal12 = Color(0.373, 0.341, 0.31, 1)
+shader_parameter/pal13 = Color(0, 0, 0, 1)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_q7f58"]
+radius = 16.0
+
+[node name="Shade" type="Area2D" unique_id=1208577120]
+position = Vector2(100, 100)
+script = ExtResource("1_pqa6p")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=1510191283]
+material = SubResource("ShaderMaterial_pqa6p")
+offset_left = -16.0
+offset_top = -16.0
+offset_right = 16.0
+offset_bottom = 16.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1262343842]
+shape = SubResource("CircleShape2D_q7f58")
+
+[node name="Soul" parent="." unique_id=929969602 instance=ExtResource("1_hb6gk")]

@@ -79,6 +79,7 @@ func _ready():
 	if OS.has_feature("web"):
 		request_wake_lock()
 
+# TODO/NOTE: this actually doesn't work on itch.io because they forbid wake lock requests
 func request_wake_lock():
 	JavaScriptBridge.eval("""
 		window.wakeLockSentinel = null;
